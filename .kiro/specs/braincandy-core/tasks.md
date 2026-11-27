@@ -67,5 +67,5 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 9.1 ASSETS.md, README, architecture notes, known limitations
 - [ ] 9.2 Accessibility and license review with project agents
 - [x] 9.0 GitHub Actions: checks and production build on every push
-- [ ] 9.3 Deployment (Vercel preview links, needs owner login)
+- [x] 9.3 Deployment: Vercel, Turso database, daily Vercel Cron job
 - [ ] 9.4 License flip (see main-rules.md reminders)
