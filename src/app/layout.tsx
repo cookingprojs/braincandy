@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Literata } from "next/font/google";
+import { KiroweenDecor } from "@/components/layout/KiroweenDecor";
 import { currentTheme } from "@/lib/themes/current";
 import "./globals.css";
 
@@ -13,10 +14,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f0e4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0c16" },
-  ],
+  themeColor: "#11131a",
   width: "device-width",
   initialScale: 1,
 };
@@ -25,7 +23,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const theme = await currentTheme();
   return (
     <html lang="en" data-look={theme.look} className={`${fraunces.variable} ${literata.variable} ${inter.variable}`}>
-      <body>{children}</body>
+      <body>
+        {theme.look === "kiroween" ? <KiroweenDecor /> : null}
+        {children}
+      </body>
     </html>
   );
 }

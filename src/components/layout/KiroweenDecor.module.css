@@ -1,0 +1,184 @@
+.decor {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Pumpkins sit in the bottom corners, glowing softly. */
+.pumpkinShape {
+  position: absolute;
+  bottom: 10px;
+  width: 44px;
+  filter: drop-shadow(0 0 10px rgba(255, 140, 50, 0.35));
+}
+
+.pumpkinLeft {
+  left: 12px;
+  transform: rotate(-6deg);
+}
+
+.pumpkinRight {
+  right: 14px;
+  width: 34px;
+  transform: rotate(5deg);
+}
+
+.pumpkin {
+  fill: #ff8a2b;
+  stroke: #c45a10;
+  stroke-width: 1.4;
+}
+
+.rib {
+  fill: none;
+  stroke: #c45a10;
+  stroke-width: 1.2;
+}
+
+.stem {
+  fill: none;
+  stroke: #6fbf5b;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.face {
+  fill: #ffe07a;
+  animation: flicker 3.2s ease-in-out infinite;
+}
+
+/* Two small bats glide slowly across the top of the screen. */
+.batShape {
+  position: absolute;
+  width: 38px;
+  filter: drop-shadow(0 0 6px rgba(155, 107, 255, 0.45));
+}
+
+.bat {
+  fill: #3b2a63;
+  stroke: #b48cff;
+  stroke-width: 0.9;
+}
+
+.batOne {
+  top: 84px;
+  left: -40px;
+  animation: glide 26s linear infinite;
+}
+
+.batTwo {
+  top: 128px;
+  left: -40px;
+  width: 28px;
+  animation: glide 34s linear 9s infinite;
+}
+
+.cobweb {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  width: 70px;
+  opacity: 0.5;
+}
+
+.web {
+  fill: none;
+  stroke: #b9a7d9;
+  stroke-width: 0.7;
+}
+
+.candy {
+  position: absolute;
+  width: 12px;
+  opacity: 0.85;
+}
+
+.candyOne {
+  bottom: 18px;
+  left: 64px;
+  transform: rotate(18deg);
+}
+
+.candyTwo {
+  bottom: 14px;
+  right: 54px;
+  transform: rotate(-22deg);
+}
+
+.cornTip {
+  fill: #fff6e0;
+}
+
+.cornMiddle {
+  fill: #ff9a3d;
+}
+
+.cornBase {
+  fill: #ffcc4d;
+}
+
+@keyframes glide {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(30vw, -10px);
+  }
+  50% {
+    transform: translate(60vw, 6px);
+  }
+  75% {
+    transform: translate(90vw, -8px);
+  }
+  100% {
+    transform: translate(calc(100vw + 80px), 0);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.75;
+  }
+  55% {
+    opacity: 0.9;
+  }
+}
+
+/* Wider screens have room for slightly larger details. */
+@media (min-width: 900px) {
+  .pumpkinShape {
+    width: 60px;
+  }
+
+  .pumpkinRight {
+    width: 46px;
+  }
+
+  .cobweb {
+    width: 110px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .batOne {
+    left: auto;
+    right: 90px;
+    animation: none;
+  }
+
+  .batTwo {
+    left: auto;
+    right: 140px;
+    animation: none;
+  }
+
+  .face {
+    animation: none;
+  }
+}
