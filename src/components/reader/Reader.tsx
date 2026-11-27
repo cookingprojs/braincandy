@@ -7,6 +7,7 @@ import { useReaderSettings } from "@/lib/reading/settings";
 import { ContentsPanel } from "./ContentsPanel";
 import { FollowAlongBar } from "./FollowAlongBar";
 import { PageView } from "./PageView";
+import { PerformView } from "./perform/PerformView";
 import { ReaderSettingsPanel } from "./ReaderSettingsPanel";
 import { ReaderToolbar } from "./ReaderToolbar";
 import { ScrollView } from "./ScrollView";
@@ -29,7 +30,7 @@ interface ReaderProps {
  * and restored on the next visit, so switching modes or coming back keeps the place.
  */
 export function Reader({ bookId, title, author }: ReaderProps) {
-  const { chapters, contents, state, openAt, openAtStart, appendNext, finished } = useBookChapters(bookId);
+  const { chapters, contents, state, storyStart, openAt, openAtStart, appendNext, finished } = useBookChapters(bookId);
   const settings = useReaderSettings();
   const { hidden, onPageTap } = useAutoHide();
   const [panel, setPanel] = useState<"settings" | "contents" | null>(null);
@@ -40,10 +41,12 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const view = useRef<ReaderViewHandle | null>(null);
   const follow = useFollowAlong(chapters, view, finished);
 
-  // Switching between scroll and pages opens the new mode at the current place.
+  // Switching modes opens the new mode at the current place. Perform moves the place by
+  // itself, so follow-along stops there.
   if (shownLayout !== settings.layout) {
     setShownLayout(settings.layout);
     if (chapters.length > 0) setTarget({ ...current, key: (target?.key ?? 0) + 1 });
+    if (settings.layout === "perform" && follow.active) follow.stop();
   }
 
   // Open the book where the reader left off.
@@ -87,6 +90,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
     "--reading-font": settings.font === "sans" ? "var(--font-ui)" : "var(--font-reading)",
   } as React.CSSProperties;
   const paged = settings.layout === "page";
+  const performing = settings.layout === "perform";
   const viewProps = {
     ref: view,
     chapters,
@@ -101,7 +105,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
 
   return (
     <div
-      className={`${styles.reader} ${styles[settings.width]} ${paged ? styles.paged : ""}`}
+      className={`${styles.reader} ${styles[settings.width]} ${paged || performing ? styles.fixed : ""}`}
       data-reader-theme={settings.theme}
       data-following={follow.active || undefined}
       style={readingStyle}
@@ -114,6 +118,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         marked={marked}
         ready={chapters.length > 0}
         following={follow.active}
+        canFollow={!performing}
         onContents={() => setPanel("contents")}
         onBookmark={toggleBookmark}
         onFollow={follow.active ? follow.stop : follow.start}
@@ -124,6 +129,14 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         <div className={styles.status} role="status">
           {state === "error" ? "This book is unavailable right now. Please try again shortly." : `Opening ${title}…`}
         </div>
+      ) : performing ? (
+        <PerformView
+          {...viewProps}
+          controlsHidden={hidden}
+          storyStart={storyStart}
+          openChapter={openAt}
+          appendNext={appendNext}
+        />
       ) : paged ? (
         <PageView
           {...viewProps}

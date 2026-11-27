@@ -11,6 +11,8 @@ interface ReaderToolbarProps {
   /** False until the book's text is on screen. */
   ready: boolean;
   following: boolean;
+  /** Perform mode moves through the book by itself, so follow-along is not offered there. */
+  canFollow: boolean;
   onContents: () => void;
   onBookmark: () => void;
   onFollow: () => void;
@@ -25,6 +27,7 @@ export function ReaderToolbar({
   marked,
   ready,
   following,
+  canFollow,
   onContents,
   onBookmark,
   onFollow,
@@ -59,17 +62,19 @@ export function ReaderToolbar({
       >
         {marked ? <BookmarkCheck aria-hidden="true" size={20} /> : <Bookmark aria-hidden="true" size={20} />}
       </button>
-      <button
-        type="button"
-        className={styles.toolButton}
-        onClick={onFollow}
-        disabled={!ready}
-        aria-pressed={following}
-        aria-label="Follow along"
-        title="Follow along"
-      >
-        <Highlighter aria-hidden="true" size={20} />
-      </button>
+      {canFollow ? (
+        <button
+          type="button"
+          className={styles.toolButton}
+          onClick={onFollow}
+          disabled={!ready}
+          aria-pressed={following}
+          aria-label="Follow along"
+          title="Follow along"
+        >
+          <Highlighter aria-hidden="true" size={20} />
+        </button>
+      ) : null}
       <button
         type="button"
         className={styles.toolButton}
