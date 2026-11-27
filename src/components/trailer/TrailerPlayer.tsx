@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play, RotateCcw, Repeat } from "lucide-react";
+import { Play, RotateCcw, Repeat } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookCover, coverTitle } from "@/components/covers/BookCover";
 import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
@@ -95,7 +95,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
 
   return (
     <section
-      className={`${styles.player} ${styles[variant]} ${styles[style.textMotion] ?? ""}`}
+      className={`${styles.player} ${styles[variant]} ${styles[style.textMotion] ?? ""} ${playing ? "" : styles.paused}`}
       style={{ "--trailer-accent": style.accent, "--trailer-glow": style.glow } as React.CSSProperties}
       aria-label={`Trailer for ${title}`}
     >
@@ -133,35 +133,35 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
         ))}
       </ul>
 
-      <div className={styles.controls}>
-        {finished ? (
-          <button type="button" className={styles.control} onClick={restart} aria-label="Replay trailer">
-            <RotateCcw aria-hidden="true" size={16} />
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={styles.control}
-            onClick={() => setPausedByReader((p) => !p)}
-            aria-label={pausedByReader ? "Play trailer" : "Pause trailer"}
-          >
-            {pausedByReader ? <Play aria-hidden="true" size={16} /> : <Pause aria-hidden="true" size={16} />}
-          </button>
-        )}
+      {/*
+        The whole trailer is one button, as on social apps: tap to pause or play, and tap a
+        finished trailer to watch it again. Controls stay hidden while it plays.
+      */}
+      <button
+        type="button"
+        className={styles.surface}
+        onClick={finished ? restart : () => setPausedByReader((p) => !p)}
+        aria-label={finished ? "Replay trailer" : pausedByReader ? "Play trailer" : "Pause trailer"}
+      >
+        {pausedByReader || finished ? (
+          <span className={styles.centerIcon} aria-hidden="true">
+            {finished ? <RotateCcw size={28} /> : <Play size={30} />}
+          </span>
+        ) : null}
+      </button>
+
+      {/* Only while paused or finished: the autoplay switch. */}
+      {pausedByReader || finished ? (
         <button
           type="button"
-          className={`${styles.control} ${autoplay ? styles.on : ""}`}
+          className={`${styles.autoplay} ${autoplay ? styles.on : ""}`}
           onClick={() => setAutoplay(!autoplay)}
           aria-pressed={autoplay}
-          aria-label="Autoplay next trailer"
-          title={autoplay ? "Autoplay is on" : "Autoplay is off"}
         >
-          <Repeat aria-hidden="true" size={16} />
+          <Repeat aria-hidden="true" size={14} />
+          <span>{autoplay ? "Autoplay on" : "Autoplay off"}</span>
         </button>
-        <div className={styles.progress} aria-hidden="true">
-          <div className={styles.progressBar} style={{ width: `${Math.min(100, (elapsed / total) * 100)}%` }} />
-        </div>
-      </div>
+      ) : null}
     </section>
   );
 }

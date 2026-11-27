@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
+import { loadTrailer } from "@/components/trailer/useTrailer";
 import type { FeedBook } from "@/components/discover/types";
 import { prefetchOpening } from "@/lib/reading/prefetch";
 import type { ThemeLook } from "@/lib/themes/themes";
@@ -17,6 +18,11 @@ export function HomeHero({ books, look }: { books: FeedBook[]; look: ThemeLook }
   const [current, setCurrent] = useState(0);
   const book = books[current];
   const next = useCallback(() => setCurrent((i) => (books.length > 1 ? (i + 1) % books.length : i)), [books.length]);
+
+  // Every featured trailer loads up front, so switching between them never waits.
+  useEffect(() => {
+    books.forEach((b) => void loadTrailer(b.id));
+  }, [books]);
 
   useEffect(() => {
     if (book) prefetchOpening(book.id);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
+import { loadTrailer } from "@/components/trailer/useTrailer";
 import { HalloweenCreature } from "./HalloweenCreature";
 import { prefetchOpening } from "@/lib/reading/prefetch";
 import type { ThemeLook } from "@/lib/themes/themes";
@@ -12,6 +13,9 @@ import styles from "./FeedView.module.css";
 const PAGE_SIZE = 8;
 /** Start loading the next page when the reader is this many cards from the end. */
 const LOAD_AHEAD = 3;
+/** Trailers and openings of the next few books load while the current one plays. */
+const TRAILERS_AHEAD = 3;
+const OPENINGS_AHEAD = 2;
 const RETRY_MS = 4_000;
 
 const SOURCE_NAMES: Record<string, string> = {
@@ -78,10 +82,12 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
           if (!entry.isIntersecting) continue;
           const index = Number((entry.target as HTMLElement).dataset.index);
           setActiveIndex(index);
-          const here = books[index];
-          const next = books[index + 1];
-          if (here) prefetchOpening(here.id);
-          if (next) prefetchOpening(next.id);
+          for (let ahead = 0; ahead <= TRAILERS_AHEAD; ahead++) {
+            const book = books[index + ahead];
+            if (!book) break;
+            void loadTrailer(book.id);
+            if (ahead <= OPENINGS_AHEAD) prefetchOpening(book.id);
+          }
           if (index >= books.length - LOAD_AHEAD) void loadMore();
         }
       },
