@@ -1,30 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { BookCover } from "@/components/covers/BookCover";
+import { useCallback, useEffect, useState } from "react";
+import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
 import type { FeedBook } from "@/components/discover/types";
 import { prefetchOpening } from "@/lib/reading/prefetch";
 import type { ThemeLook } from "@/lib/themes/themes";
 import styles from "./HomeHero.module.css";
 
-const ROTATE_MS = 9_000;
-
 /**
- * The featured area at the top of the desktop home. It moves to the next featured book on
- * its own, pauses while the pointer is over it, and the reader can pick a book directly.
- * When trailers exist, the trailer plays in the media area.
+ * The featured area at the top of the desktop home. The featured book's trailer plays; when
+ * it ends (and autoplay is on) the next featured book's trailer starts. The reader can pause,
+ * turn autoplay off, or pick a book directly.
  */
 export function HomeHero({ books, look }: { books: FeedBook[]; look: ThemeLook }) {
   const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
   const book = books[current];
-
-  useEffect(() => {
-    if (paused || books.length < 2) return;
-    const timer = setTimeout(() => setCurrent((i) => (i + 1) % books.length), ROTATE_MS);
-    return () => clearTimeout(timer);
-  }, [current, paused, books.length]);
+  const next = useCallback(() => setCurrent((i) => (books.length > 1 ? (i + 1) % books.length : i)), [books.length]);
 
   useEffect(() => {
     if (book) prefetchOpening(book.id);
@@ -34,22 +26,9 @@ export function HomeHero({ books, look }: { books: FeedBook[]; look: ThemeLook }
   const title = book.title.split(/[;:]/)[0];
 
   return (
-    <section
-      className={styles.hero}
-      aria-roledescription="carousel"
-      aria-label="Featured books"
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
+    <section className={styles.hero} aria-roledescription="carousel" aria-label="Featured books">
       <div className={styles.media} key={book.id}>
-        <BookCover
-          bookId={book.id}
-          title={book.title}
-          author={book.author}
-          theme={look === "kiroween" ? "kiroween" : "standard"}
-        />
+        <TrailerPlayer key={book.id} book={book} look={look} variant="hero" active onEnded={next} />
       </div>
       <div className={styles.info} key={`${book.id}-info`} aria-live="polite">
         <p className={styles.eyebrow}>Featured</p>
