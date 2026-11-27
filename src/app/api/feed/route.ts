@@ -1,7 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { topUpPool } from "@/lib/catalog/service";
 import { feedPage } from "@/lib/recommend/feed";
-import { recommendationTheme } from "@/lib/themes/themes";
+import { currentTheme } from "@/lib/themes/current";
 
 /** Books kept verified beyond what a reader has seen, so scrolling never waits on a check. */
 const AHEAD = 20;
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const params = request.nextUrl.searchParams;
   const offset = Math.max(0, Number(params.get("offset")) || 0);
   const limit = Math.min(MAX_LIMIT, Math.max(1, Number(params.get("limit")) || 8));
-  const theme = recommendationTheme();
+  const theme = await currentTheme();
 
   const page = await feedPage(theme.id, offset, limit);
   if (page.poolSize < offset + limit + AHEAD) {

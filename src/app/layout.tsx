@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Literata } from "next/font/google";
+import { currentTheme } from "@/lib/themes/current";
 import "./globals.css";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
@@ -12,14 +13,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f0d14",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f0e4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f0c16" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const theme = await currentTheme();
   return (
-    <html lang="en" className={`${fraunces.variable} ${literata.variable} ${inter.variable}`}>
+    <html lang="en" data-look={theme.look} className={`${fraunces.variable} ${literata.variable} ${inter.variable}`}>
       <body>{children}</body>
     </html>
   );

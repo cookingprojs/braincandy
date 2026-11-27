@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import { BookCover } from "@/components/covers/BookCover";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getCatalogBook } from "@/lib/catalog/store";
+import { currentTheme } from "@/lib/themes/current";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function BookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const book = await getCatalogBook(decodeURIComponent(id));
+  const [book, theme] = await Promise.all([getCatalogBook(decodeURIComponent(id)), currentTheme()]);
   if (!book || book.status !== "ready") notFound();
   const title = book.title.split(/[;:]/)[0]!.trim();
 
@@ -17,7 +18,12 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
     <main className={styles.page}>
       <SiteHeader />
       <div className={styles.layout}>
-        <BookCover bookId={book.id} title={book.title} author={book.author} />
+        <BookCover
+          bookId={book.id}
+          title={book.title}
+          author={book.author}
+          theme={theme.look === "kiroween" ? "kiroween" : "standard"}
+        />
         <article className={styles.info}>
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.author}>{book.author}</p>

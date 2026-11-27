@@ -193,6 +193,13 @@ Powers install globally, not per repository, so there is nothing to commit for t
 
 ---
 
+**2026-11-27, themes, continuous feed, and search.**
+
+- Built: Everyday and Kiroween themes, each with its own look and its own feed, switched by one icon with a hover label. Search by title or author with live library results.
+- Challenge: the feed stopped at 8 books. It was set up to watch for the end of the list before any cards existed, so it never saw the reader scroll. It now watches every card, and a browser test loaded 24 cards while scrolling.
+- Challenge: switching themes changed the colours but kept the old books. The feed now reloads with the new theme's books.
+- Verified with a headless browser at phone size: theme switch, hover labels, continuous loading, search results.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

@@ -11,6 +11,7 @@ import { ARCHIVE_PUBLIC_DOMAIN_STATUS, latestPublicDomainYear } from "./rights";
  */
 const BASE = "https://archive.org";
 const FICTION_SUBJECTS = "(fiction OR stories OR tales OR novel OR novels OR romance)";
+const SEARCH_FIELDS = ["identifier", "title", "creator", "subject", "downloads", "year"];
 
 interface SearchDoc {
   identifier: string;
@@ -48,15 +49,32 @@ function publicationYear(value: string): number | null {
   return year >= 1000 ? year : null;
 }
 
-function searchQuery(tags: string[]): string {
+/** The rights conditions every query includes. */
+function rightsFilter(): string {
   return [
-    `subject:(${tags.join(" OR ")})`,
-    `subject:${FICTION_SUBJECTS}`,
     "mediatype:texts",
     `possible-copyright-status:${ARCHIVE_PUBLIC_DOMAIN_STATUS}`,
     `year:[1500 TO ${latestPublicDomainYear()}]`,
     "language:(eng OR English)",
   ].join(" AND ");
+}
+
+/** Keeps only letters, digits, and spaces, so reader input cannot change the query syntax. */
+export function safeSearchTerms(text: string): string {
+  return text
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 8)
+    .join(" ");
+}
+
+async function runQuery(q: string, page: number, limit: number): Promise<SearchResponse> {
+  const params = new URLSearchParams({ q, rows: String(limit), page: String(page), output: "json" });
+  for (const field of SEARCH_FIELDS) params.append("fl[]", field);
+  params.append("sort[]", "downloads desc");
+  return fetchJson<SearchResponse>(`${BASE}/advancedsearch.php?${params}`);
 }
 
 function toSourceBook(doc: SearchDoc): SourceBook {
@@ -86,19 +104,17 @@ export const archiveAdapter: SourceAdapter = {
 
   async discover({ tags, cursor, limit }: DiscoverQuery): Promise<DiscoverPage> {
     const page = Number(cursor ?? 1);
-    const params = new URLSearchParams({
-      q: searchQuery(tags),
-      rows: String(limit),
-      page: String(page),
-      output: "json",
-    });
-    for (const field of ["identifier", "title", "creator", "subject", "downloads", "year"])
-      params.append("fl[]", field);
-    params.append("sort[]", "downloads desc");
-    const data = await fetchJson<SearchResponse>(`${BASE}/advancedsearch.php?${params}`);
-    const books = data.response.docs.map(toSourceBook);
+    const query = [`subject:(${tags.join(" OR ")})`, `subject:${FICTION_SUBJECTS}`, rightsFilter()].join(" AND ");
+    const data = await runQuery(query, page, limit);
     const more = page * limit < data.response.numFound;
-    return { books, cursor: more ? String(page + 1) : null };
+    return { books: data.response.docs.map(toSourceBook), cursor: more ? String(page + 1) : null };
+  },
+
+  async search(text: string, limit: number): Promise<SourceBook[]> {
+    const terms = safeSearchTerms(text);
+    if (!terms) return [];
+    const data = await runQuery(`(title:(${terms}) OR creator:(${terms})) AND ${rightsFilter()}`, 1, limit);
+    return data.response.docs.map(toSourceBook);
   },
 
   async verify(book: SourceBook): Promise<SourceBook | null> {
