@@ -1,0 +1,231 @@
+/* The stage fills the screen. It is always dark, whatever the reading theme, like a theatre. */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #1a1d2e, #07080d 75%);
+  color: #f4efe4;
+}
+
+/* A new scene fades in over the stage, so moonlight, rain, or a fire emerges rather than cuts in. */
+.scenery {
+  position: absolute;
+  inset: 0;
+  animation: emerge 4s ease-out both;
+}
+
+.scenery::after {
+  /* Darkens the scenery a little so the words always stand out. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 6, 12, 0.55), rgba(5, 6, 12, 0.15) 55%, rgba(5, 6, 12, 0.45));
+}
+
+.titleCard {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+  text-align: center;
+  animation: appear 1.2s ease-out both;
+}
+
+.titleText {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+}
+
+.byline {
+  margin: var(--space-3) 0 0;
+  color: #d6cdb9;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+/* Figures may walk across their own area but never out of it, so they never reach the text. */
+.cast {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  /* Figures walking on or off fade in from the wings instead of being cut at an edge. */
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  animation: appear 1.6s ease-out both;
+}
+
+/* The planner gives the text its own area; the passage sits in the middle of it. */
+.textArea {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.passage {
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-6);
+  border-radius: var(--radius-l);
+  background: rgba(8, 10, 18, 0.62);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  animation: appear 0.9s ease-out both;
+}
+
+.paragraph {
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: var(--reading-size);
+  line-height: var(--reading-leading);
+  text-wrap: pretty;
+}
+
+.paragraph + .paragraph {
+  margin-top: var(--reading-gap);
+}
+
+.headingPassage {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+}
+
+.skip {
+  position: absolute;
+  right: var(--space-6);
+  bottom: calc(var(--space-6) + 76px);
+  z-index: 7;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border: 1px solid rgba(244, 239, 228, 0.5);
+  border-radius: 999px;
+  background: rgba(8, 10, 18, 0.6);
+  color: #f4efe4;
+  font: inherit;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  transform: translateX(-50%);
+  border: 1px solid rgba(244, 239, 228, 0.18);
+  border-radius: 999px;
+  background: rgba(14, 16, 26, 0.82);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-ui);
+  transition:
+    opacity var(--duration-m) var(--ease-soft),
+    transform var(--duration-m) var(--ease-soft);
+}
+
+.barHidden {
+  opacity: 0;
+  transform: translate(-50%, 140%);
+  pointer-events: none;
+}
+
+.bar button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #f4efe4;
+  cursor: pointer;
+}
+
+.bar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bar .main {
+  background: #ff8a4c;
+  color: #1a0d05;
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 var(--space-1);
+  background: rgba(244, 239, 228, 0.2);
+}
+
+.pace {
+  min-width: 5.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pace span {
+  color: #b9b09d;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+@media (max-width: 420px) {
+  .pace span {
+    display: none;
+  }
+
+  .pace {
+    min-width: 2.5rem;
+  }
+}
+
+@keyframes emerge {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scenery,
+  .cast,
+  .passage,
+  .titleCard {
+    animation-duration: 0.3s;
+  }
+}

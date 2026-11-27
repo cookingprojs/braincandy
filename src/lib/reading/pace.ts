@@ -10,8 +10,12 @@ export function clampPace(wpm: number): number {
   return Math.min(PACE.max, Math.max(PACE.min, Math.round(wpm / PACE.step) * PACE.step));
 }
 
+/** How long reading a number of words takes at a pace, never less than `minimumMs`. */
+export function readingTimeMs(words: number, wpm: number, minimumMs: number): number {
+  return Math.max(minimumMs, (words / clampPace(wpm)) * 60_000);
+}
+
 /** How long a sentence stays highlighted at a given pace. */
 export function sentenceDurationMs(sentence: string, wpm: number): number {
-  const words = sentence.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(MIN_SENTENCE_MS, (words / clampPace(wpm)) * 60_000);
+  return readingTimeMs(sentence.trim().split(/\s+/).filter(Boolean).length, wpm, MIN_SENTENCE_MS);
 }

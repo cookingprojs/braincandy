@@ -10,8 +10,8 @@ import { PACE } from "./pace";
 export type ReaderTheme = "dark" | "light" | "paper" | "contrast";
 export type ReaderFont = "serif" | "sans";
 export type ReaderWidth = "narrow" | "medium" | "wide";
-/** Scroll reads as one long column; page turns pages like a printed book. */
-export type ReaderLayout = "scroll" | "page";
+/** Scroll reads as one long column; page turns pages like a printed book; perform shows the book on a stage. */
+export type ReaderLayout = "scroll" | "page" | "perform";
 
 export interface ReaderSettings {
   /** Text size in pixels. */
@@ -26,6 +26,11 @@ export interface ReaderSettings {
   layout: ReaderLayout;
   /** Reading pace in words per minute, shared by follow-along, Perform, and narration. */
   pace: number;
+  /** Perform mode: seconds of pause between passages. */
+  passagePause: number;
+  /** Perform mode layers. With both off, the passages appear on a plain stage. */
+  performFigures: boolean;
+  performScenery: boolean;
 }
 
 export const LIMITS = {
@@ -33,6 +38,7 @@ export const LIMITS = {
   lineHeight: { min: 1.4, max: 2.2, step: 0.1 },
   paragraphSpacing: { min: 0.4, max: 2, step: 0.2 },
   pace: { min: PACE.min, max: PACE.max, step: PACE.step },
+  passagePause: { min: 0, max: 6, step: 0.5 },
 } as const;
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
@@ -44,18 +50,25 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   theme: "dark",
   layout: "scroll",
   pace: PACE.default,
+  passagePause: 1.5,
+  performFigures: true,
+  performScenery: true,
 };
 
 const THEMES: ReaderTheme[] = ["dark", "light", "paper", "contrast"];
 const FONTS: ReaderFont[] = ["serif", "sans"];
 const WIDTHS: ReaderWidth[] = ["narrow", "medium", "wide"];
-const LAYOUTS: ReaderLayout[] = ["scroll", "page"];
+const LAYOUTS: ReaderLayout[] = ["scroll", "page", "perform"];
 const KEY = "braincandy:reader-settings";
 
 function clampTo(value: unknown, limits: { min: number; max: number; step: number }, fallback: number): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
   const stepped = Math.round(value / limits.step) * limits.step;
   return Math.round(Math.min(limits.max, Math.max(limits.min, stepped)) * 100) / 100;
+}
+
+function flag(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
 }
 
 function oneOf<T extends string>(value: unknown, options: T[], fallback: T): T {
@@ -74,6 +87,9 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     theme: oneOf(v.theme, THEMES, DEFAULT_SETTINGS.theme),
     layout: oneOf(v.layout, LAYOUTS, DEFAULT_SETTINGS.layout),
     pace: clampTo(v.pace, LIMITS.pace, DEFAULT_SETTINGS.pace),
+    passagePause: clampTo(v.passagePause, LIMITS.passagePause, DEFAULT_SETTINGS.passagePause),
+    performFigures: flag(v.performFigures, DEFAULT_SETTINGS.performFigures),
+    performScenery: flag(v.performScenery, DEFAULT_SETTINGS.performScenery),
   };
 }
 

@@ -257,6 +257,14 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Refactor: the settings panel's sheet became a shared `ReaderSheet`, so both panels look and behave the same. Clicks inside a sheet no longer reach the page behind it.
 - Verified in a headless browser at phone and desktop sizes: a bookmark saved the current paragraph and appeared in the list; choosing chapter 5 and then the bookmark returned to the same paragraph; bookmarks survived a reload and could be removed; bookmarking worked in page mode; full screen turned on and off.
 
+**2026-11-27, Perform mode.**
+
+- Spec first: the owner proposed a third reading mode. Before any code, the request was turned into requirement R4b, a design section, and tasks 4b.1 to 4b.8. A question about the rule "words are never animated" was settled with the owner first: Perform only chooses which passage is on screen, like the trailers.
+- Agent review: the `spec-reviewer` agent reviewed the reader architecture and listed what would block Perform. A cleanup pull request fixed these first: pure reading-position functions, one id helper, a shared timer, pace as a setting, and a scene-driven figure count.
+- Built: red curtains that part, a title card, then the book one passage at a time on an illustrated stage, with figures acting out the scene from the scene engine. There are controls for previous, play or pause, next, and speed, plus Skip intro. Reading settings gained a passage pause and Scenery and Figures switches.
+- Challenge: the first stage drew the figures at full height, and a walking figure could pass behind the text. The planner now sizes the cast to the drawing's shape and caps its height, and the cast area clips its figures and fades them in from the edges.
+- Verified in a headless browser at phone and desktop sizes: the curtains, then the title card, then the first passage; the shown words matched the book's text; the text and cast areas never overlapped and stayed on screen; pause held; previous and next worked; a reload with Skip intro returned to the saved place; switching to scroll mode opened the same paragraph.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

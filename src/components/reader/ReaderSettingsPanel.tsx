@@ -18,6 +18,7 @@ import styles from "./ReaderSettingsPanel.module.css";
 const LAYOUTS: Array<{ id: ReaderLayout; label: string }> = [
   { id: "scroll", label: "Scroll" },
   { id: "page", label: "Pages" },
+  { id: "perform", label: "Perform" },
 ];
 const THEMES: Array<{ id: ReaderTheme; label: string }> = [
   { id: "dark", label: "Dark" },
@@ -70,6 +71,24 @@ function Stepper({
           <Plus aria-hidden="true" size={16} />
         </button>
       </div>
+    </div>
+  );
+}
+
+/** An on/off switch row. */
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <div className={styles.field}>
+      <span className={styles.label}>{label}</span>
+      <button
+        type="button"
+        className={`${styles.choice} ${styles.toggle}`}
+        aria-pressed={on}
+        aria-label={label}
+        onClick={() => onChange(!on)}
+      >
+        {on ? "On" : "Off"}
+      </button>
     </div>
   );
 }
@@ -147,19 +166,28 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
         value={settings.width}
         onChange={(width) => updateSettings({ width })}
       />
-      {fullscreen.supported ? (
-        <div className={styles.field}>
-          <span className={styles.label}>Full screen</span>
-          <button
-            type="button"
-            className={`${styles.choice} ${styles.toggle}`}
-            aria-pressed={fullscreen.active}
-            onClick={fullscreen.toggle}
-          >
-            {fullscreen.active ? "On" : "Off"}
-          </button>
-        </div>
+      {settings.layout === "perform" ? (
+        <>
+          <Stepper
+            label="Pause between passages"
+            value={settings.passagePause}
+            display={`${settings.passagePause.toFixed(1)} s`}
+            limits={LIMITS.passagePause}
+            onChange={(passagePause) => updateSettings({ passagePause })}
+          />
+          <Toggle
+            label="Scenery"
+            on={settings.performScenery}
+            onChange={(performScenery) => updateSettings({ performScenery })}
+          />
+          <Toggle
+            label="Figures"
+            on={settings.performFigures}
+            onChange={(performFigures) => updateSettings({ performFigures })}
+          />
+        </>
       ) : null}
+      {fullscreen.supported ? <Toggle label="Full screen" on={fullscreen.active} onChange={fullscreen.toggle} /> : null}
       <button
         type="button"
         className={styles.reset}

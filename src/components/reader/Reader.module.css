@@ -142,13 +142,13 @@
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
-/* Page mode: the page fills the screen, and the toolbar floats above it. */
-.paged {
+/* Page and Perform mode: the view fills the screen, and the toolbar floats above it. */
+.fixed {
   height: 100dvh;
   overflow: hidden;
 }
 
-.paged .toolbar {
+.fixed .toolbar {
   position: fixed;
   top: 0;
   right: 0;

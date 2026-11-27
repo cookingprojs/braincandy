@@ -18,6 +18,10 @@ Last updated: 2026-11-27. Update this file at the end of every session.
 
 Content pipeline (Gutenberg + Internet Archive, live fetch, rights/readability/title checks, size-limited text cache, starter shelves, full-text search), scene engine, Everyday and Kiroween themes with toggle, festive Kiroween details and interactive creatures, phone swipe feed, Netflix-style desktop home (hero, shelf rows, endless grid), search, generated trailers (scene backdrops, stick-figure theatre, atmospheric opening lines, genre styles, autoplay with auto-advance, tap to pause, preloading), community (likes, Threads-style comments, spoilers, reports, share, save), Library (Continue reading, Saved), scroll reader with saved position, free-tier guardrails, migrations, GitHub Actions checks.
 
+## Perform mode (R4b)
+
+Built: `src/components/reader/perform/` (PerformView, Curtains, PassageText, PerformBar), `src/lib/perform/` (passages, stage planner), `src/lib/scene/chapter-scenes.ts`. Next for Perform: sound (task 4b.7), the shared atmosphere layer for scroll and page mode (4b.6), presets (4b.8).
+
 ## Next: the reading stage ("living page")
 
 Build in this order (requirements R4, R5, R6, R7, R8; product spec sections 5C, 6, 7, 8, 9):

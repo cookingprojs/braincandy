@@ -28,7 +28,8 @@ describe("sanitizeSettings", () => {
         expect(s.lineHeight).toBeGreaterThanOrEqual(LIMITS.lineHeight.min);
         expect(s.lineHeight).toBeLessThanOrEqual(LIMITS.lineHeight.max);
         expect(["dark", "light", "paper", "contrast"]).toContain(s.theme);
-        expect(["scroll", "page"]).toContain(s.layout);
+        expect(["scroll", "page", "perform"]).toContain(s.layout);
+        expect(typeof s.performFigures).toBe("boolean");
       }),
     );
   });
