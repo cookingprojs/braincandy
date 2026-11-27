@@ -88,6 +88,18 @@ Source of truth for intent: `.kiro/steering/product-vision.md`. Standards: `.kir
 - R10.4 All asset and dependency licenses are documented in `ASSETS.md`.
 - R10.5 Engagement signals are recorded privately in a minimal way: trailer completion, book starts, saves, reading continuation, return visits. No coercive mechanics.
 
+## R12. Book covers
+- R12.1 Every book shows a finished-looking cover in every view: feed, listings, library, store, and physical books.
+- R12.2 Cover artwork is AI-generated with a model whose license allows commercial use. Artwork never contains text. The title and author are set over the artwork in the app's own typography.
+- R12.3 A daily generation job runs every day, for the whole catalog, not only the current theme. It uses up to 160 images per day, leaving part of the free quota for urgent on-demand requests.
+- R12.4 The job works through a priority queue: books about to appear in readers' feeds first, then the most-read books, then the active theme's books, then the rest of the catalog.
+- R12.5 Generated artwork goes into a reusable cover library, tagged by genre, mood, setting, atmosphere, era, and theme. A book without its own cover gets the best-matching library artwork when the match is relevant enough. Otherwise it is queued for its own. No two books shown next to each other share the same artwork.
+- R12.6 All artwork follows the BrainCandy cover style guide (palette, composition, texture, a small signature accent, space reserved for the title) in both the standard and the Kiroween versions, so covers look on brand together.
+- R12.7 A book shows its matched or generated cover immediately. Until one exists, or if generation is unavailable, it shows a designed typographic cover, so nothing ever looks unfinished. Generation never blocks reading or browsing.
+- R12.8 Prompts never ask for a living artist's style or an existing cover. Each artwork records the model, prompt, tags, and date.
+- R12.9 Author-uploaded covers always take priority over library artwork.
+- R12.10 A small set of starter covers per genre, supplied by the project owner, sits between library artwork and the typographic cover. Fallback order: author cover, the book's own generated cover, a relevant library match, a starter cover for the book's genre, the typographic cover. Starter covers are added as files with a genre tag and need no code change.
+
 ## R11. Holiday themes and first-run guide
 - R11.1 Holiday themes are configured data: id, name, active date window, palette, mascot variants, default recommendation tags.
 - R11.2 Each holiday theme is available for a four-month window. The Kiroween (Halloween) theme is available December 1 to March 31. Other holidays use the same mechanism with their own start dates.

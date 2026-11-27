@@ -1,0 +1,68 @@
+# Tasks: BrainCandy Core
+
+Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
+
+## 1. Foundation
+- [x] 1.1 Project setup: Next.js, TypeScript, Vitest, Playwright, ESLint
+- [x] 1.2 Database client and schema [R1, R3, R9]
+- [x] 1.3 Holiday theme registry with windows and tests [R11.1-R11.3]
+- [x] 1.4 Lint, formatting, and the quality-gate hook
+
+## 2. Content
+- [x] 2.1 Parser (blocks, chapters, sentences) with property tests [R1.1, R1.4]
+- [x] 2.2 Source adapter interface and polite HTTP client [R1.2]
+- [x] 2.3 Gutenberg adapter: stored catalog index, rights record, live text [R1.2, R1.3]
+- [x] 2.4 Internet Archive adapter: library scans, copyright status, scan cleanup [R1.2, R1.3]
+- [x] 2.5 Quality check (readable, English, matches title) and spoiler-safe descriptions [R1.3, R2.5]
+- [x] 2.6 Live fetch with size-limited text cache and a verified pool kept ahead of readers [R1.5]
+- [x] 2.7 Warm script for the first population [R1b]
+- [ ] 2.8 Wikisource adapter (deferred)
+
+## 3. Scene engine
+- [x] 3.1 Lexicon and block scoring [R5.1]
+- [x] 3.2 Timeline with hysteresis and reasons, property tests [R5.2-R5.4]
+- [x] 3.3 Scene-to-output mapping (atmosphere, texture, performance, format) [R6.1, R6.4, R7.2]
+
+## 4. Reader
+- [ ] 4.1 Reader shell, scroll mode, typography and themes [R4.1, R4.2]
+- [ ] 4.2 Page mode with shared position [R4.1]
+- [ ] 4.3 Reading position, highlight, speed, auto-scroll [R4.4, R7.4b-d]
+- [ ] 4.4 Progress, bookmarks, chapter navigation [R4.3]
+- [ ] 4.5 Toolbar that hides while reading [R4.5]
+
+## 5. Immersion
+- [ ] 5.1 Ambient and ASMR synthesis engine following scenes [R7.1-R7.3]
+- [ ] 5.2 Narration with highlight sync [R7.4, R7.4a]
+- [ ] 5.3 Atmosphere canvas with gradual emergence [R6.1, R6.2]
+- [ ] 5.4 Stage layout and SVG performance theatre with accents [R6.3-R6.7]
+- [ ] 5.5 Presets and per-layer settings [R8.1]
+
+## 6. Discover and community
+- [ ] 6.1 Recommender with Halloween default, duplicate and multi-volume collapsing [R2.4, R1b.3]
+- [ ] 6.2 Trailer feed with autoplay, auto-advance, continuous loading [R2.1-R2.3, R2.4a-c]
+- [ ] 6.3 Generated trailers for public-domain books [R2.7, R2.8]
+- [ ] 6.4 Likes, threaded comments, spoilers, report, share [R3]
+- [ ] 6.5 Library (saved, continue reading) [R2.4c]
+
+## 7. Authors and print
+- [ ] 7.1 Author publishing (text upload, price, formats) [R9.1, R9.5]
+- [ ] 7.2 POD aggregation, cost split, listings [R9.3, R9.4, R9.5a, R9.6]
+- [ ] 7.3 Demo checkout [R9.7]
+
+## 8. Theme and guide
+- [ ] 8.1 Kiroween theme, ghost mascot, mood switch [R11.3]
+- [ ] 8.2 First-time bat guide with skeleton finger [R11.4-R11.6]
+
+## 8b. Covers
+- [ ] 8b.1 Cover style guide (standard and Kiroween) and prompt builder [R12.6, R12.8]
+- [ ] 8b.2 Typographic cover component as the instant fallback [R12.7]
+- [ ] 8b.3 Cover provider interface with FLUX.1 schnell on Cloudflare Workers AI [R12.2]
+- [ ] 8b.4 Cover library with tags and relevance matching, no adjacent duplicates [R12.5]
+- [ ] 8b.6 Starter covers per genre: folder, manifest, and fallback order (art supplied by the project owner later) [R12.10]
+- [ ] 8b.5 Priority queue and daily job capped at 160 images, scheduled daily [R12.3, R12.4]
+
+## 9. Release
+- [ ] 9.1 ASSETS.md, README, architecture notes, known limitations
+- [ ] 9.2 Accessibility and license review with project agents
+- [ ] 9.3 Deployment
+- [ ] 9.4 License flip (see main-rules.md reminders)
