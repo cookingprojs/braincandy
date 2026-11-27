@@ -76,6 +76,15 @@ describe("splitSentences", () => {
       "Then silence",
     ]);
   });
+
+  it("does not split after titles or initials", () => {
+    expect(splitSentences("To Mrs. Saville, England. Dr. J. Watson came. It was I. Then")).toEqual([
+      "To Mrs. Saville, England. ",
+      "Dr. J. Watson came. ",
+      "It was I. ",
+      "Then",
+    ]);
+  });
 });
 
 describe("heading detection", () => {

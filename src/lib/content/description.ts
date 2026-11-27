@@ -1,3 +1,5 @@
+import { endsWithAbbreviation } from "./parse/sentences";
+
 /** Words that suggest a sentence talks about how the story ends. */
 const SPOILER_HINT =
   /\b(end(s|ing)?|finally|ultimately|eventually|turns out|dies|died|kill(s|ed|er)?|murder(s|ed|er)?|suicide|betray\w*|reveal\w*|twist|climax|conclu\w*|tragic(ally)?)\b/i;
@@ -17,17 +19,13 @@ const CATALOG_NOTE = new RegExp(
   "i",
 );
 const MAX_SENTENCES = 2;
-/** A period after these is not the end of a sentence: "Mr. Hyde", "M. R. James", "St. Petersburg". */
-const ABBREVIATION =
-  /(?:\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|Mt|Rev|Prof|Capt|Col|Gen|Lt|Sgt|vs|etc|No|Vol)|(?:^|[\s(])\p{Lu})\.$/u;
-
 /** Splits text into sentences, without breaking after abbreviations or initials. */
 export function splitDescriptionSentences(text: string): string[] {
   const sentences: string[] = [];
   let current = "";
   for (const piece of text.split(/(?<=[.!?]["'\u201d\u2019)]?)\s+/)) {
     current = current ? `${current} ${piece}` : piece;
-    if (!ABBREVIATION.test(current)) {
+    if (!endsWithAbbreviation(current)) {
       sentences.push(current);
       current = "";
     }
