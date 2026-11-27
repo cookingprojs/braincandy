@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BookCover } from "@/components/covers/BookCover";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { getCatalogBook } from "@/lib/catalog/store";
+import styles from "./page.module.css";
+
+export const dynamic = "force-dynamic";
+
+export default async function BookPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const book = await getCatalogBook(decodeURIComponent(id));
+  if (!book || book.status !== "ready") notFound();
+  const title = book.title.split(/[;:]/)[0]!.trim();
+
+  return (
+    <main className={styles.page}>
+      <SiteHeader />
+      <div className={styles.layout}>
+        <BookCover bookId={book.id} title={book.title} author={book.author} />
+        <article className={styles.info}>
+          <h1 className={styles.title}>{title}</h1>
+          <p className={styles.author}>{book.author}</p>
+          {book.description ? <p className={styles.description}>{book.description}</p> : null}
+          <Link className={styles.read} href={`/read/${encodeURIComponent(book.id)}`}>
+            Start reading
+          </Link>
+          <dl className={styles.facts}>
+            <div>
+              <dt>Length</dt>
+              <dd>
+                {book.chapterCount} {book.chapterCount === 1 ? "part" : "chapters"}, about{" "}
+                {Math.max(1, Math.round(book.wordCount / 230 / 60))} hours
+              </dd>
+            </div>
+            <div>
+              <dt>Price</dt>
+              <dd>Free</dd>
+            </div>
+            <div>
+              <dt>Rights</dt>
+              <dd>{book.license}</dd>
+            </div>
+            <div>
+              <dt>Source</dt>
+              <dd>
+                <a href={book.sourceUrl} rel="noopener noreferrer" target="_blank">
+                  View the original
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+    </main>
+  );
+}

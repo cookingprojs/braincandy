@@ -65,3 +65,13 @@ describe("spoilerSafeDescription limits", () => {
     expect(spoilerSafeDescription(`${"word ".repeat(80)}end.`).length).toBeLessThanOrEqual(221);
   });
 });
+
+describe("catalog notes", () => {
+  it.each([
+    "307 pages, 16 unnumbered leaves of plates : 20 cm Illustrated",
+    "Vol. 1.",
+    "Digitized by Google from the library of the University.",
+  ])("drops %j", (note) => {
+    expect(spoilerSafeDescription(note)).toBe("");
+  });
+});

@@ -1,0 +1,139 @@
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  min-height: 100dvh;
+  padding: calc(var(--space-12) + var(--space-4)) var(--space-6) var(--space-8);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 32rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  line-height: 1.15;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.author {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-soft);
+  font-family: var(--font-reading);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.meta {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: transform var(--duration-s) var(--ease-soft);
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.secondary {
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.primary:active,
+.secondary:active {
+  transform: scale(0.97);
+}
+
+.empty,
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60dvh;
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.end {
+  min-height: 40dvh;
+  scroll-snap-align: end;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+
+.emptyText {
+  margin: var(--space-2) 0 0;
+}
+
+@media (min-width: 900px) {
+  .card {
+    flex-direction: row;
+    gap: var(--space-12);
+  }
+
+  .details {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}

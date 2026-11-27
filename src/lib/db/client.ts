@@ -5,11 +5,16 @@ import { SCHEMA } from "./schema";
 let client: Client | null = null;
 let ready: Promise<void> | null = null;
 
+/**
+ * DATABASE_URL selects a hosted database. Without it, a local file is used: `data/` in
+ * development, and the writable temporary folder on serverless hosts such as Vercel.
+ */
 function databaseUrl(): string {
   const url = process.env.DATABASE_URL;
   if (url) return url;
-  mkdirSync("data", { recursive: true });
-  return "file:data/braincandy.db";
+  const folder = process.env.VERCEL ? "/tmp" : "data";
+  mkdirSync(folder, { recursive: true });
+  return `file:${folder}/braincandy.db`;
 }
 
 /** Returns the shared database client and makes sure the schema exists. */

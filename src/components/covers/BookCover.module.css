@@ -1,0 +1,82 @@
+.cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cover-accent) 22%, transparent), transparent 60%),
+    var(--cover-bg);
+  color: var(--cover-ink);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* A faint paper grain keeps the flat colour from looking digital. */
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+  pointer-events: none;
+}
+
+.large {
+  width: min(62vw, 260px);
+  padding: var(--space-6) var(--space-4);
+}
+
+.small {
+  width: 120px;
+  padding: var(--space-3);
+}
+
+.motif {
+  align-self: center;
+  width: 48%;
+  margin-top: 12%;
+  fill: none;
+  stroke: var(--cover-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hole {
+  fill: var(--cover-accent);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.small .title {
+  font-size: 0.82rem;
+}
+
+.author {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.small .author {
+  font-size: 0.55rem;
+}

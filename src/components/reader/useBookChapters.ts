@@ -1,0 +1,88 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import type { Chapter } from "@/lib/content/types";
+import { chapterUrl, prefetchChapter } from "@/lib/reading/prefetch";
+
+export interface ContentsEntry {
+  index: number;
+  title: string;
+}
+
+interface ChapterResponse {
+  chapter: Chapter;
+  contents: ContentsEntry[];
+  /** Where a new reader starts: the first chapter after any title page or contents list. */
+  startIndex: number;
+}
+
+export type LoadState = "idle" | "loading" | "error";
+
+/**
+ * Loads chapters of one book on demand and keeps the ones already loaded. The chapter
+ * after the newest loaded one is prefetched, so continuing to read never waits.
+ */
+export function useBookChapters(bookId: string) {
+  const [chapters, setChapters] = useState<Chapter[]>([]);
+  const [contents, setContents] = useState<ContentsEntry[]>([]);
+  const [state, setState] = useState<LoadState>("idle");
+  const pending = useRef(new Set<number>());
+
+  const fetchChapter = useCallback(
+    async (index: number): Promise<ChapterResponse | null> => {
+      if (pending.current.has(index)) return null;
+      pending.current.add(index);
+      setState("loading");
+      try {
+        const response = await fetch(chapterUrl(bookId, index));
+        if (!response.ok) throw new Error(String(response.status));
+        const data = (await response.json()) as ChapterResponse;
+        setContents(data.contents);
+        setState("idle");
+        if (index + 1 < data.contents.length) prefetchChapter(bookId, index + 1);
+        return data;
+      } catch {
+        setState("error");
+        return null;
+      } finally {
+        pending.current.delete(index);
+      }
+    },
+    [bookId],
+  );
+
+  /** Replaces what is shown with the given chapter, for opening a book or jumping. */
+  const openAt = useCallback(
+    async (index: number) => {
+      const data = await fetchChapter(index);
+      if (data) setChapters([data.chapter]);
+      return data !== null;
+    },
+    [fetchChapter],
+  );
+
+  /** Opens a book for a new reader at its first story chapter. */
+  const openAtStart = useCallback(async () => {
+    const data = await fetchChapter(0);
+    if (!data) return false;
+    if (data.startIndex === 0) {
+      setChapters([data.chapter]);
+      return true;
+    }
+    return openAt(data.startIndex);
+  }, [fetchChapter, openAt]);
+
+  /** Adds the chapter after the last one shown. */
+  const appendNext = useCallback(async () => {
+    const last = chapters.at(-1);
+    if (!last || (contents.length > 0 && last.index + 1 >= contents.length)) return;
+    const data = await fetchChapter(last.index + 1);
+    if (data)
+      setChapters((current) =>
+        current.some((c) => c.index === data.chapter.index) ? current : [...current, data.chapter],
+      );
+  }, [chapters, contents.length, fetchChapter]);
+
+  const finished = contents.length > 0 && chapters.at(-1)?.index === contents.length - 1;
+  return { chapters, contents, state, openAt, openAtStart, appendNext, finished };
+}
