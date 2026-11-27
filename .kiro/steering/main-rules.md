@@ -14,6 +14,8 @@ Full detail lives in `product-vision.md`, `hackathon-standards.md`, and `.kiro/s
 - The repo starts private with no license file. Before submission (at least 3 days before December 4): add the MIT LICENSE, run the license/asset audit, check the repo for private info, then make it public.
 - Record every Kiro feature used, and a Build Timeline entry at each milestone (built, challenges, fixes, verified), in `.kiro/specs/KIRO_FEATURES_USAGE.md`, following its existing sections. It is the single source for the submission write-up. Only record what actually happened.
 - Never show a control that does nothing. Never fake success. Label demos as demos.
+- Interface text is professional, brief, and written for the reader. Never describe internal work (checking libraries, fetching, caching, verifying). Loading states say what is loading; errors say what happened and what to do next.
+- Performance: a reader never waits on background work. First content appears immediately; anything slow runs ahead of time or in the background.
 
 ## Product
 - Text extracted from any written content renders on the stage, so every feature works on every text. Words are never altered.

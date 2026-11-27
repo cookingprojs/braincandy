@@ -183,7 +183,13 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: library catalog notes ("307 pages, 20 cm") were showing as descriptions. They are now detected and hidden.
 - Challenge: new readers landed on a title page and contents list. The reader now opens at the first story chapter.
 - Challenge: the Vercel project was created before the app existed and was set up as a static site. A `vercel.json` now sets the framework.
-- Verified: in a headless-browser run at phone and desktop sizes, the reader returned to the same paragraph after a reload. The live site filled its feed from the libraries within about two minutes of a cold start.
+- Verified: in a headless-browser run at phone and desktop sizes, the reader returned to the same paragraph after a reload.
+
+**2026-11-27, instant first visit.**
+
+- Challenge: on Vercel's free servers each new server started empty and had to download the 5.6 MB Gutenberg index before showing anything. The feed stayed empty, then took 27 seconds after a first fix. Neither was acceptable.
+- Fix: the app ships a starter shelf of about 60 books that passed every check (metadata only, no book text). Slow setup runs only in background jobs. A fresh server now shows the first page in 0.27 seconds.
+- Challenge: book descriptions were cut at initials ("by M. R.") and library catalog notes ("3 p. L., 273 p.") appeared as descriptions. The sentence splitter now understands initials and abbreviations, and catalog notes are filtered.
 
 ---
 

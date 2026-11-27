@@ -120,7 +120,7 @@ export function FeedView({ initial }: { initial: FeedResponse }) {
         </li>
       ))}
       {nextOffset === null && !filling ? (
-        <li className={styles.end}>You have seen every book on this shelf for now. New ones arrive daily.</li>
+        <li className={styles.end}>You’re all caught up. New stories are added every day.</li>
       ) : null}
     </ol>
   );

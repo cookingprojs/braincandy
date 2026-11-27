@@ -128,9 +128,7 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
       <main className={styles.page}>
         {chapters.length === 0 ? (
           <div className={styles.status} role="status">
-            {state === "error"
-              ? "This book could not be opened right now. Please try again in a moment."
-              : `Opening ${title}…`}
+            {state === "error" ? "This book is unavailable right now. Please try again shortly." : `Opening ${title}…`}
           </div>
         ) : (
           chapters.map((chapter) => (
