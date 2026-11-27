@@ -9,6 +9,7 @@ Full detail lives in `product-vision.md`, `hackathon-standards.md`, and `.kiro/s
 
 ## Process
 - Work spec-first: requirements, design, tasks, then code. Keep `tasks.md` and the decision log current so any session can resume from them.
+- Start every branch with `git fetch` and then `git checkout -b <branch> origin/main`, in that order, so new work never starts from an out-of-date main.
 - Make reversible decisions with best judgment and log each in the decision log. Stop and ask only for irreversible matters or account access.
 - Everything in the repo is professional and public-safe. No private notes, no future-product plans.
 - The repo starts private with no license file. Before submission (at least 3 days before December 4): add the MIT LICENSE, run the license/asset audit, check the repo for private info, then make it public.

@@ -1,12 +1,20 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import styles from "./KiroweenDecor.module.css";
 
 /** Original line drawings in the cover style: a pumpkin with a small glowing face. */
 function Pumpkin({ className }: { className?: string }) {
+  const [wiggling, setWiggling] = useState(false);
   return (
-    <svg className={className} viewBox="0 0 64 56" aria-hidden="true">
+    <svg
+      className={`${className ?? ""} ${styles.tappable} ${wiggling ? styles.wiggle : ""}`}
+      viewBox="0 0 64 56"
+      aria-hidden="true"
+      onClick={() => setWiggling(true)}
+      onAnimationEnd={() => setWiggling(false)}
+    >
       <path className={styles.stem} d="M32 12c0-5 2-8 6-10" />
       <path
         className={styles.pumpkin}

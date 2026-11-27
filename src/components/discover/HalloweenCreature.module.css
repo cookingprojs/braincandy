@@ -1,0 +1,423 @@
+/* Each creature sits in the gutter beside the cover, never over text or buttons. */
+.creature {
+  position: absolute;
+  top: calc(var(--space-12) + 120px);
+  z-index: 2;
+  width: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  transition:
+    opacity 600ms var(--ease-soft),
+    transform 600ms var(--ease-soft);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.creature svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.left {
+  left: max(8px, calc(50% - 190px));
+}
+
+.right {
+  right: max(8px, calc(50% - 190px));
+}
+
+.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 900px) {
+  .creature {
+    top: 50%;
+    width: 64px;
+  }
+
+  /* The card's content is about 820px wide; creatures sit just outside it. */
+  .left {
+    left: max(12px, calc(50% - 500px));
+  }
+
+  .right {
+    right: max(12px, calc(50% - 500px));
+  }
+}
+
+/* Shared parts */
+.eye,
+.spiderEye,
+.batEye {
+  fill: #1a0d22;
+}
+
+/* Ghost: floats; tapping says boo. */
+.ghostBody {
+  fill: #f4efff;
+  stroke: #c9b6ff;
+  stroke-width: 1;
+}
+
+.ghost svg {
+  animation: float 3.6s ease-in-out infinite;
+}
+
+.boo {
+  fill: #ff9a3d;
+  font: 700 9px var(--font-display);
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.ghost.react .boo {
+  opacity: 1;
+}
+
+.ghost.react svg {
+  animation: boo 700ms var(--ease-soft);
+}
+
+/* Black cat: tail swishes; tapping arches its back. */
+.catBody {
+  fill: #1c1726;
+  stroke: #8f7cc0;
+  stroke-width: 1;
+}
+
+.catEye {
+  fill: #c9ff5d;
+}
+
+.catTail {
+  fill: none;
+  stroke: #8f7cc0;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-origin: 44px 40px;
+  animation: swish 2.4s ease-in-out infinite;
+}
+
+.cat.react svg {
+  animation: arch 600ms var(--ease-soft);
+}
+
+/* Spider: dangles; tapping sends it back up its thread. */
+.thread {
+  stroke: #cbbfe6;
+  stroke-width: 0.8;
+}
+
+.spiderFill {
+  fill: #2b2238;
+  stroke: #b9a7d9;
+}
+
+.spiderEye {
+  fill: #ff5d6c;
+}
+
+.legs {
+  fill: none;
+  stroke: #b9a7d9;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.spiderBody {
+  animation: dangle 3s ease-in-out infinite;
+}
+
+.spider.react .spiderBody {
+  animation: climb 1.5s var(--ease-soft);
+}
+
+/* Bat: hangs and sways; tapping makes it flutter away and back. */
+.perch,
+.branch {
+  stroke: #6b5a8a;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.batWing {
+  fill: #3b2a63;
+  stroke: #b48cff;
+  stroke-width: 0.8;
+}
+
+.batEye {
+  fill: #ffcc4d;
+}
+
+.hangingBat {
+  transform-origin: 24px 4px;
+  animation: sway 3.2s ease-in-out infinite;
+}
+
+.bat.react .hangingBat {
+  animation: flutter 1.5s var(--ease-soft);
+}
+
+/* Owl: blinks; tapping turns its head. */
+.owlBody {
+  fill: #5a3f2a;
+  stroke: #c79a6b;
+  stroke-width: 1;
+}
+
+.owlEyeRing {
+  fill: #f7e3b0;
+}
+
+.owlPupil {
+  fill: #1a1206;
+}
+
+.beak {
+  fill: #ff9a3d;
+}
+
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.5s infinite;
+}
+
+.owlHead {
+  transform-origin: 24px 40px;
+}
+
+.owl.react .owlHead {
+  animation: turn 900ms var(--ease-soft);
+}
+
+/* Cauldron: bubbles; tapping makes it boil over. */
+.pot {
+  fill: #1f1a28;
+  stroke: #8f84a3;
+  stroke-width: 1.2;
+}
+
+.potFeet {
+  stroke: #8f84a3;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.brew {
+  fill: #7dffb0;
+}
+
+.bubble {
+  fill: #b8ffd4;
+  animation: bubble 2.4s ease-in infinite;
+}
+
+.bubbleTwo {
+  animation-delay: 0.8s;
+}
+
+.bubbleThree {
+  animation-delay: 1.6s;
+}
+
+.cauldron.react .bubble {
+  animation-duration: 0.5s;
+}
+
+/* Skeleton hand: peeks; tapping makes it wave. */
+.bone {
+  fill: none;
+  stroke: #efe8da;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.knuckle {
+  fill: #efe8da;
+}
+
+.wave {
+  transform-origin: 20px 54px;
+}
+
+.hand.react .wave {
+  animation: wave 1.2s ease-in-out;
+}
+
+/* Witch hat: sparkles; tapping makes the sparkles burst. */
+.hatBrim,
+.hatCone {
+  fill: #2a1f3d;
+  stroke: #9b6bff;
+  stroke-width: 1;
+}
+
+.hatBand {
+  fill: #ff9a3d;
+}
+
+.sparkle {
+  fill: #ffcc4d;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2s ease-in-out infinite;
+}
+
+.sparkleTwo {
+  animation-delay: 1s;
+}
+
+.hat.react .sparkle {
+  animation: burst 700ms var(--ease-soft);
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes boo {
+  40% {
+    transform: scale(1.25) translateY(-4px);
+  }
+}
+
+@keyframes swish {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes arch {
+  50% {
+    transform: translateY(-6px) scaleY(1.08);
+  }
+}
+
+@keyframes dangle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes climb {
+  50% {
+    transform: translateY(-36px);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes flutter {
+  30% {
+    transform: translate(18px, -26px) rotate(160deg);
+  }
+  70% {
+    transform: translate(-10px, -18px) rotate(200deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes turn {
+  50% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes bubble {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+
+@keyframes wave {
+  25%,
+  75% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes burst {
+  50% {
+    transform: scale(2);
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: creatures stay still and only glow when tapped. */
+@media (prefers-reduced-motion: reduce) {
+  .creature,
+  .creature * {
+    animation: none !important;
+  }
+
+  .react {
+    filter: drop-shadow(0 0 10px rgba(255, 154, 61, 0.8));
+  }
+
+  .ghost.react .boo {
+    opacity: 1;
+  }
+}
