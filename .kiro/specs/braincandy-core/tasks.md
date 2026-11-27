@@ -27,7 +27,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 
 ## 4. Reader
 - [x] 4.1 Reader shell, scroll mode, typography and themes [R4.1, R4.2]
-- [ ] 4.2 Page mode with shared position [R4.1]
+- [x] 4.2 Page mode with shared position [R4.1]
 - [x] 4.3 Reading position, highlight, speed, auto-scroll [R4.4, R7.4b-d] (follow-along in scroll mode; narration will reuse the same position and pace)
 - [~] 4.4 Progress, bookmarks, chapter navigation [R4.3] (progress and chapter menu done; bookmarks next)
 - [x] 4.5 Toolbar that hides while reading [R4.5]
