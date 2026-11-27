@@ -197,8 +197,9 @@ export function PerformView({
       passage && chapter && passage.kind === "text" ? directShot(passageText(passage, chapter), frame, index) : null,
     [passage, chapter, frame, index],
   );
-  const atmosphere: AtmosphereId =
-    frame?.outputs.atmosphere && frame.outputs.atmosphere !== "none" ? frame.outputs.atmosphere : "night";
+  // The passage's own setting when it names one, otherwise the scene's; an empty stage is night.
+  const setting = shot?.atmosphere ?? frame?.outputs.atmosphere ?? "none";
+  const atmosphere: AtmosphereId = setting !== "none" ? setting : "night";
   const directed = settings.performFigures ? shot : null;
   const foley = phase === "passages" && playing && directed ? foleyFor(directed) : null;
   useEffect(() => onFoley(foley), [foley, onFoley]);

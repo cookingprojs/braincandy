@@ -1,4 +1,10 @@
-import { emotionOf, pickPerformance, type AtmosphereId, type PerformanceSpec } from "@/lib/scene/mapping";
+import {
+  emotionOf,
+  pickAtmosphere,
+  pickPerformance,
+  type AtmosphereId,
+  type PerformanceSpec,
+} from "@/lib/scene/mapping";
 import { dialogueSpeakers, scoreText, type SignalHit } from "@/lib/scene/scoring";
 import type { SceneFrame, SceneReason, SceneState } from "@/lib/scene/types";
 
@@ -41,7 +47,19 @@ export function stagePassage(text: string, frame: SceneFrame | null): Staging {
   const crowd = strongest(hits, "cast");
   const speakers = dialogueSpeakers(text);
   const base = frame?.state ?? EMPTY_STATE;
-  const atmosphere = frame?.outputs.atmosphere ?? "none";
+
+  // The setting: the scene's, unless this passage itself names a place or weather. A place
+  // named here replaces the scene's weather too, unless the passage names weather more often.
+  const place = strongest(hits, "environment");
+  const weather = strongest(hits, "weather");
+  let atmosphere: AtmosphereId = frame?.outputs.atmosphere ?? "none";
+  if (place || weather) {
+    atmosphere = pickAtmosphere({
+      ...base,
+      environment: place?.signal ?? base.environment,
+      weather: weather && (!place || weather.score > place.score) ? weather.signal : place ? null : base.weather,
+    });
+  }
 
   const state: SceneState = {
     ...base,
@@ -52,6 +70,8 @@ export function stagePassage(text: string, frame: SceneFrame | null): Staging {
   };
 
   const reasons: SceneReason[] = [];
+  if (place) reasons.push({ signal: place.signal, terms: place.terms, fromBlock: 0 });
+  if (weather) reasons.push({ signal: weather.signal, terms: weather.terms, fromBlock: 0 });
   if (action) reasons.push({ signal: action.signal, terms: action.terms, fromBlock: 0 });
   if (mood) reasons.push({ signal: mood.signal, terms: mood.terms, fromBlock: 0 });
   if (crowd) reasons.push({ signal: crowd.signal, terms: crowd.terms, fromBlock: 0 });
