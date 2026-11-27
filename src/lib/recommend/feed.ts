@@ -13,7 +13,7 @@ const SCAN_LIMIT = 300;
 const CACHE_MS = 60_000;
 const cache = new Map<string, { at: number; ordered: Promise<CatalogBook[]> }>();
 
-function orderedFeed(themeId: string): Promise<CatalogBook[]> {
+export function orderedFeed(themeId: string): Promise<CatalogBook[]> {
   const hit = cache.get(themeId);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.ordered;
   const ordered = listReady({ themeId, limit: SCAN_LIMIT }).then((ready) => dedupeWorks(interleaveBySource(ready)));

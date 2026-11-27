@@ -30,13 +30,20 @@
   right: max(8px, calc(50% - 190px));
 }
 
+/* Inline: sits next to a shelf title on the desktop home. */
+.inline {
+  position: relative;
+  top: auto;
+  width: 34px;
+}
+
 .visible {
   opacity: 1;
   transform: none;
 }
 
 @media (min-width: 900px) {
-  .creature {
+  .creature:not(.inline) {
     top: 50%;
     width: 64px;
   }

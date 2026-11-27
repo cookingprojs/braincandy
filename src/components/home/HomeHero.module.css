@@ -1,0 +1,121 @@
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 40rem);
+  justify-content: start;
+  gap: clamp(var(--space-8), 5vw, 5rem);
+  align-items: center;
+  min-height: 70vh;
+  padding: calc(var(--space-12) * 2) clamp(var(--space-8), 6vw, 6rem) var(--space-12);
+  background:
+    radial-gradient(60% 80% at 20% 40%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    linear-gradient(transparent 70%, var(--bg));
+}
+
+.media,
+.info {
+  animation: appear 600ms var(--ease-soft);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4vw, 3.6rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.author {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+}
+
+.description {
+  margin: var(--space-4) 0 0;
+  color: var(--ink-soft);
+  font-family: var(--font-reading);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-8);
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--duration-s) var(--ease-soft);
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.secondary {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-raised) 70%, transparent);
+}
+
+.primary:hover,
+.secondary:hover {
+  transform: translateY(-1px);
+}
+
+.dots {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-8);
+}
+
+.dot {
+  width: 28px;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--line);
+  cursor: pointer;
+  transition:
+    background var(--duration-m) var(--ease-soft),
+    width var(--duration-m) var(--ease-soft);
+}
+
+/* A taller hit area than the visible bar, for comfortable clicking. */
+.dot::before {
+  content: "";
+  display: block;
+  height: 24px;
+  margin-top: -10px;
+}
+
+.active {
+  width: 44px;
+  background: var(--accent);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

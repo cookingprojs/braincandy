@@ -125,7 +125,7 @@ export function creatureFor(index: number): Creature {
   return CREATURES[(index * 3) % CREATURES.length]!;
 }
 
-export function HalloweenCreature({ index }: { index: number }) {
+export function HalloweenCreature({ index, placement = "card" }: { index: number; placement?: "card" | "inline" }) {
   const creature = creatureFor(index);
   const ref = useRef<HTMLButtonElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -151,7 +151,7 @@ export function HalloweenCreature({ index }: { index: number }) {
     return () => clearTimeout(timer);
   }, [reacting]);
 
-  const side = index % 2 === 0 ? styles.right : styles.left;
+  const side = placement === "inline" ? styles.inline : index % 2 === 0 ? styles.right : styles.left;
   return (
     <button
       ref={ref}

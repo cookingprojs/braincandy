@@ -1,0 +1,48 @@
+.section {
+  padding: var(--space-8) clamp(var(--space-8), 6vw, 6rem) var(--space-12);
+}
+
+.title {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-8) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-decoration: none;
+  transition: transform var(--duration-m) var(--ease-soft);
+}
+
+.link > :first-child {
+  width: 100%;
+}
+
+.link:hover,
+.link:focus-visible {
+  transform: translateY(-6px);
+}
+
+.bookTitle {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.end {
+  margin-top: var(--space-12);
+  color: var(--ink-soft);
+  text-align: center;
+}

@@ -58,6 +58,10 @@
 }
 
 .title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
   font-family: var(--font-display);
   font-size: 1.35rem;
   line-height: 1.15;

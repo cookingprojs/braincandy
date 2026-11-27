@@ -46,6 +46,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 6.4 Likes, threaded comments, spoilers, report, share [R3]
 - [ ] 6.5 Library (saved, continue reading) [R2.4c]
 - [x] 6.6 Search by title or author across checked books and live library search
+- [x] 6.7 Desktop home: featured hero and sideways shelf rows built from book data, loading more rows on scroll [R2.10, R2.11]
 
 ## 7. Authors and print
 - [ ] 7.1 Author publishing (text upload, price, formats) [R9.1, R9.5]
