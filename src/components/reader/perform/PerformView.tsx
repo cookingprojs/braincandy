@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import { bookPassages, passageIndexAt, passageStart } from "@/lib/perform/passages";
-import { planStage } from "@/lib/perform/plan";
+import { bookPassages, passageIndexAt, passageStart, passageText } from "@/lib/perform/passages";
+import { stagePassage } from "@/lib/perform/staging";
+import { curtainFrameWidth, planStage } from "@/lib/perform/plan";
 import { readingTimeMs } from "@/lib/reading/pace";
 import type { SentencePosition } from "@/lib/reading/position";
 import { updateSettings, useReaderSettings } from "@/lib/reading/settings";
@@ -11,6 +12,7 @@ import type { AtmosphereId } from "@/lib/scene/mapping";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
 import { StickFigures } from "@/components/stage/StickFigures";
+import { Atmosphere } from "@/components/stage/atmosphere/Atmosphere";
 import { BookEnd } from "../BookEnd";
 import { keyBelongsElsewhere } from "../input";
 import type { ReaderViewHandle, ReaderViewProps } from "../readerView";
@@ -183,12 +185,17 @@ export function PerformView({
     return () => window.removeEventListener("keydown", onKey);
   }, [forward, back]);
 
-  // The scene for this passage sets the stage.
+  // The scene sets the place; the passage itself decides what the figures do and feel.
   const lastPart = passage?.parts.at(-1);
   const frame = passage && lastPart ? sceneAt(scenes, { chapter: passage.chapter, block: lastPart.block }) : null;
-  const atmosphere: AtmosphereId = frame?.outputs.atmosphere ?? "night";
-  const performance = settings.performFigures ? (frame?.outputs.performance ?? null) : null;
-  // Figures keep their side while the action stays the same, and cross the stage when it changes.
+  const staging = useMemo(
+    () => (passage && chapter && passage.kind === "text" ? stagePassage(passageText(passage, chapter), frame) : null),
+    [passage, chapter, frame],
+  );
+  const atmosphere: AtmosphereId =
+    frame?.outputs.atmosphere && frame.outputs.atmosphere !== "none" ? frame.outputs.atmosphere : "night";
+  const performance = settings.performFigures ? (staging?.performance ?? null) : null;
+  // The cast changes sides when the action changes, so a new moment reads as a new scene.
   const side = ((performance?.action.length ?? 0) + (passage?.chapter ?? 0)) % 2 === 0 ? "right" : "left";
   const showing = phase === "passages" && passage !== null;
   const plan = planStage({
@@ -196,6 +203,7 @@ export function PerformView({
     height: size.height,
     reserveTop: RESERVE_TOP,
     reserveBottom: RESERVE_BOTTOM,
+    reserveSide: curtainFrameWidth(size.width),
     hasFigures: showing && performance !== null && passage?.kind === "text",
     side,
     words: passage?.words ?? 0,
@@ -210,9 +218,21 @@ export function PerformView({
   return (
     <main ref={stage} className={styles.stage} aria-label="Stage">
       {settings.performScenery ? (
-        <div key={atmosphere} className={styles.scenery}>
-          <SceneBackdrop atmosphere={atmosphere} accent={ACCENT} camera="drift" playing={playing && !reducedMotion} />
-        </div>
+        <>
+          <div key={atmosphere} className={styles.scenery}>
+            <SceneBackdrop
+              atmosphere={atmosphere}
+              accent={ACCENT}
+              camera="drift"
+              playing={playing && !reducedMotion}
+              sky={false}
+            />
+          </div>
+          {/* Outside the keyed scenery, so one scene's weather fades out as the next emerges. */}
+          <div className={styles.living}>
+            <Atmosphere atmosphere={atmosphere} playing={playing && phase !== "curtains"} />
+          </div>
+        </>
       ) : null}
 
       {phase === "title" ? (

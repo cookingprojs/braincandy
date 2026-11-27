@@ -10,36 +10,105 @@
   pointer-events: none;
 }
 
-/* Velvet folds: soft vertical light and shadow bands over a deep red. */
+/* ---------- Curtain panels ---------- */
+
 .panel {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 51%;
-  background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(255, 255, 255, 0.07) 3.5%, rgba(0, 0, 0, 0.3) 7%),
-    linear-gradient(180deg, #7a0d16, #4a060c 70%, #2e0307);
-  box-shadow: inset 0 -40px 60px rgba(0, 0, 0, 0.45);
-  transition: transform 1.8s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: width 2.2s cubic-bezier(0.6, 0, 0.3, 1);
 }
 
 .left {
   left: 0;
-  transform-origin: left top;
 }
 
 .right {
   right: 0;
-  transform-origin: right top;
 }
 
-.open .left {
-  transform: translateX(-96%) scaleX(0.9);
+/* Open, the curtains stay as a narrow frame at the sides. The stage planner keeps text clear
+   of them (see CURTAIN_FRAME in PerformView). */
+.open .panel {
+  width: clamp(10px, 5vw, 72px);
 }
 
-.open .right {
-  transform: translateX(96%) scaleX(0.9);
+/* The fabric: a row of folds that compress as the panel narrows, like real gathered velvet.
+   The hem lifts toward the tie-back as the curtain draws back. */
+.fabric {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.6));
+  transform-origin: 50% 0;
+  transition: clip-path 2.2s cubic-bezier(0.6, 0, 0.3, 1);
 }
+
+.left .fabric {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
+}
+
+.right .fabric {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
+}
+
+.open .left .fabric {
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 55% 82%, 0 100%);
+  animation: sway 7s ease-in-out 2.2s infinite alternate;
+}
+
+.open .right .fabric {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 45% 82%, 0 62%);
+  animation: sway 7s ease-in-out 2.6s infinite alternate-reverse;
+}
+
+.fold {
+  flex: 1;
+  min-width: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 30%, rgba(0, 0, 0, 0.35)),
+    linear-gradient(90deg, #2a0306 0%, #6e0c16 18%, #a8202c 42%, #c33240 50%, #9a1a25 60%, #5c0811 82%, #2a0306 100%);
+}
+
+/* Gold rope holding each curtain open. */
+.tieback {
+  position: absolute;
+  top: 60%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe7a3, #c99632 55%, #7a5414);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.6s ease 1.8s;
+}
+
+.tieback::after {
+  /* The tassel. */
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 6px;
+  width: 10px;
+  height: 34px;
+  border-radius: 2px 2px 6px 6px;
+  background: repeating-linear-gradient(90deg, #d8a84a 0 2px, #9b7022 2px 3px);
+}
+
+.left .tieback {
+  right: -6px;
+}
+
+.right .tieback {
+  left: -6px;
+}
+
+.open .tieback {
+  opacity: 1;
+}
+
+/* ---------- Valance ---------- */
 
 .valance {
   position: absolute;
@@ -47,23 +116,74 @@
   right: 0;
   left: 0;
   z-index: 1;
-  height: 9%;
-  min-height: 48px;
+  display: flex;
+  height: clamp(56px, 11vh, 96px);
+  background: linear-gradient(180deg, #5a0810, #8a141e);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+/* Swags: the valance fabric hangs in shallow scallops, edged with gold fringe. */
+.swag {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  border-radius: 0 0 50% 50% / 0 0 38% 38%;
   background:
     radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, 0.12), transparent 70%),
-    repeating-linear-gradient(90deg, #6a0b13 0, #8c121c 4%, #6a0b13 8%);
-  border-bottom: 3px solid #c79a3b;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    linear-gradient(180deg, #7a0f19, #b32431 70%, #8a141e);
+  border-bottom: 4px solid #d2a043;
+  box-shadow: inset 0 -10px 16px rgba(0, 0, 0, 0.35);
+}
+
+.swag::after {
+  /* Fringe below the gold trim. */
+  content: "";
+  position: absolute;
+  right: 12%;
+  bottom: -9px;
+  left: 12%;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, #d8a84a 0 2px, transparent 2px 4px);
+  border-radius: 0 0 40% 40%;
+}
+
+/* ---------- Light ---------- */
+
+/* A warm spotlight comes up on the stage as the curtains part. */
+.spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 45% 60% at 50% 45%, rgba(255, 214, 150, 0.14), transparent 70%);
+  opacity: 0;
+  transition: opacity 2s ease 0.8s;
+}
+
+.open .spotlight {
+  opacity: 1;
+}
+
+@keyframes sway {
+  from {
+    transform: skewX(0.5deg);
+  }
+  to {
+    transform: skewX(-0.5deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panel,
+  .fabric {
     transition: opacity 0.6s ease;
   }
 
-  .open .left,
-  .open .right {
-    transform: none;
+  .open .panel {
+    width: 51%;
     opacity: 0;
+  }
+
+  .open .left .fabric,
+  .open .right .fabric {
+    animation: none;
   }
 }
