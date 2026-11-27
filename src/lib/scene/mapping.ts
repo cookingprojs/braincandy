@@ -6,7 +6,48 @@ export type AtmosphereId =
 export type TextureId = "none" | "rain" | "storm" | "wind" | "forest" | "ocean" | "night" | "hearth" | "room";
 
 export type PerformanceAction =
-  "walk" | "run" | "sit" | "fall" | "wait" | "talk" | "read" | "umbrella" | "mourn" | "stargaze" | "gather" | "warm";
+  | "stand"
+  | "walk"
+  | "run"
+  | "sit"
+  | "fall"
+  | "wait"
+  | "talk"
+  | "read"
+  | "write"
+  | "umbrella"
+  | "mourn"
+  | "stargaze"
+  | "gather"
+  | "warm"
+  | "embrace"
+  | "fight"
+  | "sleep"
+  | "sail"
+  | "climb"
+  | "kneel"
+  | "gaze"
+  | "dance";
+
+/** How the figures feel, shown by face and body language (a bowed head, trembling, a bounce). */
+export type Emotion = "neutral" | "joy" | "fear" | "sorrow" | "anger" | "love" | "wonder" | "calm";
+
+/** The scene engine's mood signals, as emotions. */
+export function emotionOf(mood: string | null): Emotion {
+  switch (mood) {
+    case "dread":
+      return "fear";
+    case "sorrow":
+    case "joy":
+    case "anger":
+    case "love":
+    case "wonder":
+    case "calm":
+      return mood;
+    default:
+      return "neutral";
+  }
+}
 
 export type PerformanceFormat = "still" | "loop" | "short";
 
@@ -17,6 +58,8 @@ export interface PerformanceSpec {
   figures: number;
   format: PerformanceFormat;
   accent: AccentId | null;
+  /** Shown on faces and in posture. Absent means neutral. */
+  emotion?: Emotion;
 }
 
 export interface SceneOutputs {
@@ -121,6 +164,24 @@ export function pickPerformance(state: SceneState, atmosphere: AtmosphereId): Pe
       return { action: "wait", figures: 1, format: "loop", accent };
     case "read":
       return { action: "read", figures: 1, format: "still", accent: accent ?? "candle" };
+    case "write":
+      return { action: "write", figures: 1, format: "loop", accent: accent ?? "candle" };
+    case "embrace":
+      return { action: "embrace", figures: 2, format: "short", accent: "heart" };
+    case "fight":
+      return { action: "fight", figures: 2, format: "short", accent };
+    case "sleep":
+      return { action: "sleep", figures: 1, format: "loop", accent: accent ?? "moon" };
+    case "sail":
+      return { action: "sail", figures: Math.min(figures, 3), format: "loop", accent };
+    case "climb":
+      return { action: "climb", figures: Math.min(figures, 2), format: "loop", accent };
+    case "kneel":
+      return { action: "kneel", figures: 1, format: "still", accent: accent ?? "candle" };
+    case "gaze":
+      return { action: "gaze", figures: Math.min(figures, 2), format: "loop", accent };
+    case "dance":
+      return { action: "dance", figures: Math.max(2, Math.min(figures, 4)), format: "loop", accent };
   }
   if (figures >= 4) return { action: "gather", figures, format: "loop", accent };
   if (figures >= 2) return { action: "talk", figures, format: "loop", accent };

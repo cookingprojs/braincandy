@@ -142,6 +142,30 @@ export const SIGNALS: SignalDef[] = [
     terms: words("love loved loves lover lovers loving beloved darling kiss kissed kisses tenderly affection"),
   },
   {
+    id: "joy",
+    category: "mood",
+    weight: 1,
+    terms: words(
+      "joy joyful joyous happy happiness delight delighted delightful glad gladness merry cheerful laughed laughing laughter smiled smiling rejoice rejoiced rejoicing",
+    ),
+  },
+  {
+    id: "anger",
+    category: "mood",
+    weight: 1.1,
+    terms: words(
+      "anger angry angrily rage raged raging fury furious wrath indignant indignation scowled cursed hatred",
+    ),
+  },
+  {
+    id: "wonder",
+    category: "mood",
+    weight: 0.9,
+    terms: words(
+      "wonder wonders wondrous marvel marvelled marvellous marvelous astonished astonishment amazed amazement awe sublime enchanted",
+    ),
+  },
+  {
     id: "calm",
     category: "mood",
     weight: 0.7,
@@ -189,7 +213,61 @@ export const SIGNALS: SignalDef[] = [
     id: "read",
     category: "action",
     weight: 0.7,
-    terms: words("reading wrote writing letter letters manuscript"),
+    terms: words("read reading book books volumes manuscript perused"),
+  },
+  {
+    id: "write",
+    category: "action",
+    weight: 0.8,
+    terms: words("write wrote writing written pen ink letter letters scribbled"),
+  },
+  {
+    id: "embrace",
+    category: "action",
+    weight: 1.3,
+    terms: words("embrace embraced embracing hugged hug clasped kissed"),
+  },
+  {
+    id: "fight",
+    category: "action",
+    weight: 1.3,
+    terms: words("fight fought fighting struggle struggled battle attacked strike struck blows wrestled"),
+  },
+  {
+    id: "sleep",
+    category: "action",
+    weight: 1,
+    terms: words("sleep slept sleeping asleep slumber slumbered dozed"),
+  },
+  {
+    id: "sail",
+    category: "action",
+    weight: 1.1,
+    terms: words("sail sailed sailing sailors voyage vessel ship boat rowed rowing whaler"),
+  },
+  {
+    id: "climb",
+    category: "action",
+    weight: 1.1,
+    terms: words("climb climbed climbing ascend ascended ascending scaled"),
+  },
+  {
+    id: "kneel",
+    category: "action",
+    weight: 1.2,
+    terms: words("kneel knelt kneeling pray prayed praying prayer"),
+  },
+  {
+    id: "gaze",
+    category: "action",
+    weight: 0.8,
+    terms: words("gaze gazed gazing beheld behold stared staring looked_out watched"),
+  },
+  {
+    id: "dance",
+    category: "action",
+    weight: 1.2,
+    terms: words("dance danced dancing waltz waltzed"),
   },
   // Cast size hints. Common words such as "people" or "party" are left out on purpose.
   {
