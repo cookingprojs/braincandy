@@ -14,7 +14,8 @@ describe("planStage", () => {
         fc.boolean(),
         fc.constantFrom<"left" | "right">("left", "right"),
         fc.integer({ min: 1, max: 80 }),
-        (width, height, hasFigures, side, words) => {
+        fc.boolean(),
+        (width, height, hasFigures, side, words, tall) => {
           const reserveSide = curtainFrameWidth(width);
           const plan = planStage({
             width,
@@ -25,6 +26,7 @@ describe("planStage", () => {
             hasFigures,
             side,
             words,
+            tall,
           });
           expect(inside(plan.text, width, height)).toBe(true);
           expect(plan.text.x).toBeGreaterThanOrEqual(reserveSide);
