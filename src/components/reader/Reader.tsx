@@ -1,20 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bookmark, BookmarkCheck, Highlighter, TableOfContents, Type } from "lucide-react";
 import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
-import { loadProgress, saveProgress } from "@/lib/reading/progress";
+import { loadProgress } from "@/lib/reading/progress";
 import { useReaderSettings } from "@/lib/reading/settings";
 import { ContentsPanel } from "./ContentsPanel";
 import { FollowAlongBar } from "./FollowAlongBar";
 import { PageView } from "./PageView";
 import { ReaderSettingsPanel } from "./ReaderSettingsPanel";
+import { ReaderToolbar } from "./ReaderToolbar";
 import { ScrollView } from "./ScrollView";
 import type { BlockPosition, OpenTarget, ReaderViewHandle } from "./readerView";
 import { useAutoHide } from "./useAutoHide";
 import { useBookChapters } from "./useBookChapters";
 import { useFollowAlong } from "./useFollowAlong";
+import { useReadingProgress } from "./useReadingProgress";
 import styles from "./Reader.module.css";
 
 interface ReaderProps {
@@ -22,8 +22,6 @@ interface ReaderProps {
   title: string;
   author: string;
 }
-
-const SAVE_DELAY_MS = 600;
 
 /**
  * The reader: toolbar, settings, follow-along, and the reading mode chosen in settings
@@ -36,10 +34,9 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const { hidden, onPageTap } = useAutoHide();
   const [panel, setPanel] = useState<"settings" | "contents" | null>(null);
   const { bookmarks, add: addBookmark, remove: removeBookmark } = useBookmarks(bookId);
-  const [current, setCurrent] = useState<BlockPosition>({ chapter: 0, block: 0 });
+  const { current, onPosition } = useReadingProgress(bookId, { title, author });
   const [target, setTarget] = useState<OpenTarget | null>(null);
   const [shownLayout, setShownLayout] = useState(settings.layout);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const view = useRef<ReaderViewHandle | null>(null);
   const follow = useFollowAlong(chapters, view, finished);
 
@@ -63,23 +60,6 @@ export function Reader({ bookId, title, author }: ReaderProps) {
     });
   }, [bookId, openAt, openAtStart]);
 
-  useEffect(
-    () => () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-    },
-    [],
-  );
-
-  // Save the place after the reader pauses on it.
-  const onPosition = useCallback(
-    (position: BlockPosition) => {
-      setCurrent(position);
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => saveProgress(bookId, position, { title, author }), SAVE_DELAY_MS);
-    },
-    [bookId, title, author],
-  );
-
   const { interrupt } = follow;
   const followActive = follow.active;
   const onManualMove = useCallback(() => {
@@ -100,7 +80,6 @@ export function Reader({ bookId, title, author }: ReaderProps) {
     addBookmark(current, block && block.kind !== "break" ? excerptOf(block.text) : "");
   };
 
-  const chapterTitle = contents.find((c) => c.index === current.chapter)?.title;
   const readingStyle = {
     "--reading-size": `${settings.fontSize}px`,
     "--reading-leading": settings.lineHeight,
@@ -128,63 +107,18 @@ export function Reader({ bookId, title, author }: ReaderProps) {
       style={readingStyle}
       onClick={onPageTap}
     >
-      <header className={`${styles.toolbar} ${hidden ? styles.toolbarHidden : ""}`}>
-        <Link href="/" className={styles.back} aria-label="Back to discover">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path
-              d="M15 5l-7 7 7 7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </Link>
-        <div className={styles.heading}>
-          <span className={styles.bookTitle}>{title}</span>
-          {chapterTitle ? <span className={styles.chapterTitle}>{chapterTitle}</span> : null}
-        </div>
-        <button
-          type="button"
-          className={styles.toolButton}
-          onClick={() => setPanel("contents")}
-          aria-label="Contents and bookmarks"
-          title="Contents and bookmarks"
-        >
-          <TableOfContents aria-hidden="true" size={20} />
-        </button>
-        <button
-          type="button"
-          className={styles.toolButton}
-          onClick={toggleBookmark}
-          disabled={chapters.length === 0}
-          aria-pressed={marked}
-          aria-label="Bookmark this place"
-          title={marked ? "Remove bookmark" : "Bookmark this place"}
-        >
-          {marked ? <BookmarkCheck aria-hidden="true" size={20} /> : <Bookmark aria-hidden="true" size={20} />}
-        </button>
-        <button
-          type="button"
-          className={styles.toolButton}
-          onClick={follow.active ? follow.stop : follow.start}
-          aria-pressed={follow.active}
-          aria-label="Follow along"
-          title="Follow along"
-        >
-          <Highlighter aria-hidden="true" size={20} />
-        </button>
-        <button
-          type="button"
-          className={styles.toolButton}
-          onClick={() => setPanel("settings")}
-          aria-label="Reading settings"
-          title="Reading settings"
-        >
-          <Type aria-hidden="true" size={20} />
-        </button>
-      </header>
+      <ReaderToolbar
+        title={title}
+        chapterTitle={contents.find((c) => c.index === current.chapter)?.title}
+        hidden={hidden}
+        marked={marked}
+        ready={chapters.length > 0}
+        following={follow.active}
+        onContents={() => setPanel("contents")}
+        onBookmark={toggleBookmark}
+        onFollow={follow.active ? follow.stop : follow.start}
+        onSettings={() => setPanel("settings")}
+      />
 
       {chapters.length === 0 ? (
         <div className={styles.status} role="status">

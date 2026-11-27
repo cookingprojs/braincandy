@@ -5,9 +5,21 @@ import styles from "./StickFigures.module.css";
  * The stick-figure theatre. Figures act out the scene the engine detected: walking, running,
  * sitting, talking, waiting under an umbrella, looking up at the stars. Each performance has
  * one small coloured detail (a red umbrella, a floating heart, a lantern), the BrainCandy
- * illustration signature. Used in trailers and on reading pages.
+ * illustration signature. Used in trailers and on the Perform stage.
+ *
+ * The scene decides how many figures appear. `maxFigures` only reflects how much room the
+ * stage has; figures move closer together as their number grows.
  */
-const MAX_FIGURES = 4;
+const DEFAULT_MAX_FIGURES = 6;
+/** Width of the stage (in viewBox units) that the cast spreads across. */
+const CAST_WIDTH = 84;
+
+/** Actions performed sitting down, which also get a bench or floor line. */
+const SEATED: ReadonlySet<PerformanceAction> = new Set(["sit", "wait", "warm", "read", "mourn"]);
+
+export function isSeated(action: PerformanceAction): boolean {
+  return SEATED.has(action);
+}
 
 function Accent({ accent, x }: { accent: AccentId; x: number }) {
   switch (accent) {
@@ -40,7 +52,7 @@ function Accent({ accent, x }: { accent: AccentId; x: number }) {
 
 /** One figure. Limbs are separate lines so each action can move them. */
 function Figure({ x, action, facing }: { x: number; action: PerformanceAction; facing: 1 | -1 }) {
-  const sitting = action === "sit" || action === "wait" || action === "warm" || action === "read" || action === "mourn";
+  const sitting = isSeated(action);
   const bodyTop = sitting ? 24 : 20;
   const hip = sitting ? 34 : 32;
   return (
@@ -74,13 +86,21 @@ interface StickFiguresProps {
   playing: boolean;
   ink: string;
   accentColor: string;
+  /** How many figures fit on this stage. */
+  maxFigures?: number;
 }
 
-export function StickFigures({ performance, playing, ink, accentColor }: StickFiguresProps) {
-  const count = Math.max(1, Math.min(MAX_FIGURES, performance.figures));
-  const spacing = 14;
+export function StickFigures({
+  performance,
+  playing,
+  ink,
+  accentColor,
+  maxFigures = DEFAULT_MAX_FIGURES,
+}: StickFiguresProps) {
+  const count = Math.max(1, Math.min(maxFigures, performance.figures));
+  const spacing = Math.min(14, CAST_WIDTH / count);
   const start = 50 - ((count - 1) * spacing) / 2;
-  const sitting = ["sit", "wait", "warm", "read", "mourn"].includes(performance.action);
+  const sitting = isSeated(performance.action);
   return (
     <svg
       className={`${styles.stage} ${styles[performance.format]} ${playing ? styles.playing : ""}`}

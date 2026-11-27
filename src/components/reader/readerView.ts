@@ -1,19 +1,11 @@
 import type { Chapter } from "@/lib/content/types";
+import type { BlockPosition, SentencePosition } from "@/lib/reading/position";
 
-/** A place in the book: a chapter and a block (paragraph, heading, or break) inside it. */
-export interface BlockPosition {
-  chapter: number;
-  block: number;
-}
+export type { BlockPosition, SentencePosition };
 
 /** A place to open at. `key` changes for every new request, so asking twice for one place still moves there. */
 export interface OpenTarget extends BlockPosition {
   key: number;
-}
-
-/** A sentence inside a block, for the follow-along highlight. */
-export interface SentencePosition extends BlockPosition {
-  sentence: number;
 }
 
 /**
@@ -43,9 +35,23 @@ export interface ReaderViewProps {
   onManualMove(): void;
 }
 
+/** The element id of a block. Every reading view uses it, so any view can find any place. */
+export function blockId(place: BlockPosition): string {
+  return `b-${place.chapter}-${place.block}`;
+}
+
+/** The element id of one sentence inside a block. */
+export function sentenceId(place: SentencePosition): string {
+  return `${blockId(place)}-s${place.sentence}`;
+}
+
+export function blockElement(place: BlockPosition): HTMLElement | null {
+  return document.getElementById(blockId(place));
+}
+
 /** The element of one sentence, once it is on the page. */
-export function sentenceElement(p: SentencePosition): HTMLElement | null {
-  return document.getElementById(`b-${p.chapter}-${p.block}-s${p.sentence}`);
+export function sentenceElement(place: SentencePosition): HTMLElement | null {
+  return document.getElementById(sentenceId(place));
 }
 
 /** The sentence to highlight within one block, or null when it is elsewhere. */

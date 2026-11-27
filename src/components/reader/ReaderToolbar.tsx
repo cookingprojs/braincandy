@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { Bookmark, BookmarkCheck, ChevronLeft, Highlighter, TableOfContents, Type } from "lucide-react";
+import styles from "./Reader.module.css";
+
+interface ReaderToolbarProps {
+  title: string;
+  chapterTitle?: string;
+  hidden: boolean;
+  /** Whether the current place is bookmarked. */
+  marked: boolean;
+  /** False until the book's text is on screen. */
+  ready: boolean;
+  following: boolean;
+  onContents: () => void;
+  onBookmark: () => void;
+  onFollow: () => void;
+  onSettings: () => void;
+}
+
+/** The reader's top bar: back, book and chapter title, and the reading tools. */
+export function ReaderToolbar({
+  title,
+  chapterTitle,
+  hidden,
+  marked,
+  ready,
+  following,
+  onContents,
+  onBookmark,
+  onFollow,
+  onSettings,
+}: ReaderToolbarProps) {
+  return (
+    <header className={`${styles.toolbar} ${hidden ? styles.toolbarHidden : ""}`}>
+      <Link href="/" className={styles.back} aria-label="Back to discover">
+        <ChevronLeft aria-hidden="true" size={22} />
+      </Link>
+      <div className={styles.heading}>
+        <span className={styles.bookTitle}>{title}</span>
+        {chapterTitle ? <span className={styles.chapterTitle}>{chapterTitle}</span> : null}
+      </div>
+      <button
+        type="button"
+        className={styles.toolButton}
+        onClick={onContents}
+        aria-label="Contents and bookmarks"
+        title="Contents and bookmarks"
+      >
+        <TableOfContents aria-hidden="true" size={20} />
+      </button>
+      <button
+        type="button"
+        className={styles.toolButton}
+        onClick={onBookmark}
+        disabled={!ready}
+        aria-pressed={marked}
+        aria-label="Bookmark this place"
+        title={marked ? "Remove bookmark" : "Bookmark this place"}
+      >
+        {marked ? <BookmarkCheck aria-hidden="true" size={20} /> : <Bookmark aria-hidden="true" size={20} />}
+      </button>
+      <button
+        type="button"
+        className={styles.toolButton}
+        onClick={onFollow}
+        disabled={!ready}
+        aria-pressed={following}
+        aria-label="Follow along"
+        title="Follow along"
+      >
+        <Highlighter aria-hidden="true" size={20} />
+      </button>
+      <button
+        type="button"
+        className={styles.toolButton}
+        onClick={onSettings}
+        aria-label="Reading settings"
+        title="Reading settings"
+      >
+        <Type aria-hidden="true" size={20} />
+      </button>
+    </header>
+  );
+}

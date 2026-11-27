@@ -1,9 +1,17 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+import { prefersReducedMotion } from "@/lib/ui/motion";
 import { BookEnd } from "./BookEnd";
+import { keyBelongsElsewhere, SCROLL_KEYS } from "./input";
 import { ChapterBlocks } from "./ChapterBlocks";
-import { sentenceElement, type BlockPosition, type ReaderViewHandle, type ReaderViewProps } from "./readerView";
+import {
+  blockElement,
+  sentenceElement,
+  type BlockPosition,
+  type ReaderViewHandle,
+  type ReaderViewProps,
+} from "./readerView";
 import styles from "./ScrollView.module.css";
 
 /** The highlighted sentence is kept this far down the screen while following along. */
@@ -14,8 +22,6 @@ const FOCUS_LINE = 0.38;
  */
 const POSITION_BAND = "-10% 0px -70% 0px";
 const TOP_LINE = 0.2;
-/** Keys that scroll the page; pressing one counts as moving by hand. */
-const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
 
 interface ScrollViewProps extends ReaderViewProps {
   ref: Ref<ReaderViewHandle>;
@@ -64,8 +70,7 @@ export function ScrollView({
         const focus = window.innerHeight * FOCUS_LINE;
         if (Math.abs(top - focus) < window.innerHeight * 0.15) return;
         autoScrolling.current = true;
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollBy({ top: top - focus, behavior: reduce ? "auto" : "smooth" });
+        window.scrollBy({ top: top - focus, behavior: prefersReducedMotion() ? "auto" : "smooth" });
         if (release.current) clearTimeout(release.current);
         release.current = setTimeout(() => (autoScrolling.current = false), 700);
       },
@@ -77,7 +82,7 @@ export function ScrollView({
   // Move to the requested place once its chapter is on screen.
   useEffect(() => {
     if (!target || done.current === target.key || !chapters.some((c) => c.index === target.chapter)) return;
-    const el = document.getElementById(`b-${target.chapter}-${target.block}`);
+    const el = blockElement(target);
     if (!el || (target.block === 0 && chapters[0]?.index === target.chapter)) {
       done.current = target.key;
       window.scrollTo({ top: 0 });
@@ -134,8 +139,7 @@ export function ScrollView({
       if (!autoScrolling.current) onManualMove();
     };
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement | null)?.closest("button, select, input, textarea, dialog")) return;
-      if (SCROLL_KEYS.has(e.key)) onScrollInput();
+      if (!keyBelongsElsewhere(e) && SCROLL_KEYS.has(e.key)) onScrollInput();
     };
     window.addEventListener("wheel", onScrollInput, { passive: true });
     window.addEventListener("touchmove", onScrollInput, { passive: true });

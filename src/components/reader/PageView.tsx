@@ -3,8 +3,15 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { BookEnd } from "./BookEnd";
+import { keyBelongsElsewhere } from "./input";
 import { ChapterBlocks } from "./ChapterBlocks";
-import { sentenceElement, type BlockPosition, type ReaderViewHandle, type ReaderViewProps } from "./readerView";
+import {
+  blockElement,
+  sentenceElement,
+  type BlockPosition,
+  type ReaderViewHandle,
+  type ReaderViewProps,
+} from "./readerView";
 import styles from "./PageView.module.css";
 
 /** Where to land once the shown chapter is laid out. */
@@ -108,7 +115,7 @@ export function PageView({
       setPage(p);
       setCount(total);
       // Keep the reader's exact place while it is still on this page; otherwise use the page's first block.
-      const kept = anchor.current && document.getElementById(`b-${anchor.current.chapter}-${anchor.current.block}`);
+      const kept = anchor.current && blockElement(anchor.current);
       const position = kept && pageOf(kept, el, step) === p ? anchor.current : blockAtPage(el, p, step);
       if (position) {
         anchor.current = position;
@@ -148,7 +155,7 @@ export function PageView({
         // Text moved between pages (or a place was asked for): find the page the place is on now.
         const block = landing?.at === "block" ? landing.block : anchor.current?.block;
         if (landing?.at === "block") anchor.current = { chapter: chapter.index, block: landing.block };
-        const node = block === undefined ? null : document.getElementById(`b-${chapter.index}-${block}`);
+        const node = block === undefined ? null : blockElement({ chapter: chapter.index, block });
         next = node ? pageOf(node, el, step) : 0;
       }
       showPage(next);
@@ -203,10 +210,7 @@ export function PageView({
   // Arrow keys, Page Up and Down, and the space bar turn pages; the wheel turns one page per burst.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const focused = e.target as HTMLElement | null;
-      if (focused?.closest("select, input, textarea, dialog") || document.querySelector("dialog[open]")) return;
-      // Space and Enter press a focused button; arrows still turn pages.
-      if (e.key === " " && focused?.closest("button, a")) return;
+      if (keyBelongsElsewhere(e)) return;
       if (["ArrowRight", "PageDown", " "].includes(e.key)) {
         e.preventDefault();
         turnByHand(1);
