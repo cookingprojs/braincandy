@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { PACE } from "./pace";
 
 /**
  * Reading settings, kept in the browser. Every value is checked against its allowed range,
@@ -23,12 +24,15 @@ export interface ReaderSettings {
   width: ReaderWidth;
   theme: ReaderTheme;
   layout: ReaderLayout;
+  /** Reading pace in words per minute, shared by follow-along, Perform, and narration. */
+  pace: number;
 }
 
 export const LIMITS = {
   fontSize: { min: 15, max: 28, step: 1 },
   lineHeight: { min: 1.4, max: 2.2, step: 0.1 },
   paragraphSpacing: { min: 0.4, max: 2, step: 0.2 },
+  pace: { min: PACE.min, max: PACE.max, step: PACE.step },
 } as const;
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
@@ -39,6 +43,7 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   width: "medium",
   theme: "dark",
   layout: "scroll",
+  pace: PACE.default,
 };
 
 const THEMES: ReaderTheme[] = ["dark", "light", "paper", "contrast"];
@@ -68,6 +73,7 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     width: oneOf(v.width, WIDTHS, DEFAULT_SETTINGS.width),
     theme: oneOf(v.theme, THEMES, DEFAULT_SETTINGS.theme),
     layout: oneOf(v.layout, LAYOUTS, DEFAULT_SETTINGS.layout),
+    pace: clampTo(v.pace, LIMITS.pace, DEFAULT_SETTINGS.pace),
   };
 }
 
