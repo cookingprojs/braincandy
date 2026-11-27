@@ -1,7 +1,7 @@
 import type { Chapter } from "@/lib/content/types";
 import { InlineText } from "./InlineText";
 import { SentenceText } from "./SentenceText";
-import { highlightIn, type SentencePosition } from "./readerView";
+import { blockId, highlightIn, type SentencePosition } from "./readerView";
 import styles from "./ChapterBlocks.module.css";
 
 /**
@@ -12,7 +12,8 @@ export function ChapterBlocks({ chapter, highlight }: { chapter: Chapter; highli
   return (
     <>
       {chapter.blocks.map((block) => {
-        const id = `b-${chapter.index}-${block.index}`;
+        const place = { chapter: chapter.index, block: block.index };
+        const id = blockId(place);
         const data = { "data-chapter": chapter.index, "data-block": block.index };
         if (block.kind === "heading")
           return (
@@ -23,7 +24,7 @@ export function ChapterBlocks({ chapter, highlight }: { chapter: Chapter; highli
         if (block.kind === "break") return <hr key={id} id={id} className={styles.sceneBreak} {...data} />;
         return (
           <p key={id} id={id} className={styles.paragraph} {...data}>
-            <SentenceText text={block.text} blockId={id} active={highlightIn(highlight, chapter.index, block.index)} />
+            <SentenceText text={block.text} place={place} active={highlightIn(highlight, chapter.index, block.index)} />
           </p>
         );
       })}
