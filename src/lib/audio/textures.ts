@@ -16,7 +16,20 @@ export interface Bed {
   lfo?: { target: "gain" | "frequency"; rate: number; depth: number };
 }
 
-export type EventKind = "drop" | "crackle" | "chirp" | "cricket" | "thunder" | "creak";
+export type EventKind =
+  | "drop"
+  | "crackle"
+  | "chirp"
+  | "cricket"
+  | "thunder"
+  | "creak"
+  | "hoof"
+  | "chug"
+  | "whistle"
+  | "bell"
+  | "step"
+  | "flap"
+  | "heartbeat";
 
 export interface SoundEvent {
   kind: EventKind;
@@ -118,6 +131,29 @@ export const TEXTURES: Record<TextureId, TextureRecipe> = {
     beds: [{ noise: "brown", filter: { type: "lowpass", frequency: 180 }, gain: 0.08 }],
     events: [{ kind: "creak", every: [12, 30], gain: 0.05 }],
   },
+};
+
+/**
+ * Foley: the sounds of what the figures are doing in the current Perform shot, played softly
+ * over the scene's texture. Hooves for a horse or carriage, the chug and whistle of a train,
+ * sleigh bells, a ship's creak, footsteps, wings, a heartbeat for fear.
+ */
+export type FoleyId = "hooves" | "train" | "sleigh" | "ship" | "steps" | "wings" | "heartbeat";
+
+export const FOLEY: Record<FoleyId, SoundEvent[]> = {
+  hooves: [{ kind: "hoof", every: [0.32, 0.38], gain: 0.16 }],
+  train: [
+    { kind: "chug", every: [0.24, 0.26], gain: 0.14 },
+    { kind: "whistle", every: [8, 16], gain: 0.08 },
+  ],
+  sleigh: [
+    { kind: "bell", every: [0.18, 0.4], gain: 0.05 },
+    { kind: "hoof", every: [0.3, 0.36], gain: 0.06 },
+  ],
+  ship: [{ kind: "creak", every: [3, 7], gain: 0.08 }],
+  steps: [{ kind: "step", every: [0.5, 0.56], gain: 0.07 }],
+  wings: [{ kind: "flap", every: [0.35, 0.5], gain: 0.07 }],
+  heartbeat: [{ kind: "heartbeat", every: [0.85, 0.9], gain: 0.18 }],
 };
 
 /** Seconds for one texture to fade into the next. Long enough never to startle. */
