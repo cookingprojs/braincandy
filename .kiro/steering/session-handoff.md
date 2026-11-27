@@ -20,7 +20,7 @@ Content pipeline (Gutenberg + Internet Archive, live fetch, rights/readability/t
 
 ## Perform mode (R4b)
 
-Built: `src/components/reader/perform/` (PerformView, Curtains, PassageText, PerformBar), `src/lib/perform/` (passages, stage planner, per-passage staging), `src/lib/scene/chapter-scenes.ts`, jointed figures in `src/components/stage/theatre/` (22 actions, 8 emotions, set pieces), the canvas atmosphere in `src/components/stage/atmosphere/` with recipes in `src/lib/stage/`, and scene sound (`src/lib/audio/textures.ts`, `src/components/audio/`). A sound button in the toolbar works in every mode.
+Built: `src/components/reader/perform/` (PerformView, Curtains, PassageText, PerformBar), `src/lib/perform/` (passages, stage planner, per-passage staging), `src/lib/scene/chapter-scenes.ts`, jointed figures in `src/components/stage/theatre/` (22 actions, 8 emotions, set pieces), the canvas atmosphere in `src/components/stage/atmosphere/` with recipes in `src/lib/stage/`, and scene sound (`src/lib/audio/textures.ts`, `src/components/audio/`). A sound button in the toolbar works in every mode. The stage director (`src/lib/perform/direction.ts`, drawn by `src/components/stage/director/`) shoots each passage using the whole stage: falls from heights, flights, journeys that fade in and out at the corners, vehicles, giants and children, and cartoon marks; `foleyFor` adds matching sound effects.
 
 Next: the soft atmosphere layer behind the text in scroll and page mode (task 4b.6), presets (4b.8), narration (5.2), then the rest of the release list. Covers need the owner's Cloudflare account ID and Workers AI token.
 
