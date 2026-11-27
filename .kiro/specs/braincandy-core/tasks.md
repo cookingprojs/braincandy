@@ -25,10 +25,10 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 3.3 Scene-to-output mapping (atmosphere, texture, performance, format) [R6.1, R6.4, R7.2]
 
 ## 4. Reader
-- [ ] 4.1 Reader shell, scroll mode, typography and themes [R4.1, R4.2]
+- [~] 4.1 Reader shell, scroll mode, typography and themes [R4.1, R4.2] (scroll mode, chapters, italics, front-matter skip done; settings next)
 - [ ] 4.2 Page mode with shared position [R4.1]
 - [ ] 4.3 Reading position, highlight, speed, auto-scroll [R4.4, R7.4b-d]
-- [ ] 4.4 Progress, bookmarks, chapter navigation [R4.3]
+- [~] 4.4 Progress, bookmarks, chapter navigation [R4.3] (progress and chapter menu done; bookmarks next)
 - [ ] 4.5 Toolbar that hides while reading [R4.5]
 
 ## 5. Immersion
@@ -40,7 +40,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 
 ## 6. Discover and community
 - [ ] 6.1 Recommender with Halloween default, duplicate and multi-volume collapsing [R2.4, R1b.3]
-- [ ] 6.2 Trailer feed with autoplay, auto-advance, continuous loading [R2.1-R2.3, R2.4a-c]
+- [~] 6.2 Trailer feed with autoplay, auto-advance, continuous loading [R2.1-R2.3, R2.4a-c] (continuous feed and prefetch done; trailers next)
 - [ ] 6.3 Generated trailers for public-domain books [R2.7, R2.8]
 - [ ] 6.4 Likes, threaded comments, spoilers, report, share [R3]
 - [ ] 6.5 Library (saved, continue reading) [R2.4c]
@@ -65,5 +65,6 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 ## 9. Release
 - [ ] 9.1 ASSETS.md, README, architecture notes, known limitations
 - [ ] 9.2 Accessibility and license review with project agents
-- [ ] 9.3 Deployment
+- [x] 9.0 GitHub Actions: checks and production build on every push
+- [ ] 9.3 Deployment (Vercel preview links, needs owner login)
 - [ ] 9.4 License flip (see main-rules.md reminders)
