@@ -33,7 +33,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 4.5 Toolbar that hides while reading [R4.5]
 
 ## 4b. Perform mode [R4b]
-- [ ] 4b.1 Cleanup before Perform: view-free reading position and pace (shared by follow-along, Perform, narration), memoized sentence splitting, shared block and sentence id helpers, shared manual-input and reduced-motion helpers, progress and toolbar pulled out of the reader shell, figure count as a prop
+- [x] 4b.1 Cleanup before Perform: view-free reading position and pace (shared by follow-along, Perform, narration), memoized sentence splitting, shared block and sentence id helpers, shared manual-input and reduced-motion helpers, progress and toolbar pulled out of the reader shell, figure count as a prop
 - [ ] 4b.2 Scene lookup for the reader: `sceneAt` and a chapter-aware timeline with lead, tests across chapter breaks [R5, R7.4b]
 - [ ] 4b.3 Passages and stage planner as pure modules with property tests [R4b.3, R4b.5]
 - [ ] 4b.4 Perform view: curtains, title card, Skip intro, passages with timing and controls, keyboard [R4b.1, R4b.2, R4b.4, R4b.9]
