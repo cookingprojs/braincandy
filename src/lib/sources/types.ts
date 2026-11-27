@@ -6,12 +6,19 @@ export interface DiscoverQuery {
   /** Opaque position returned by the previous page, or null for the first page. */
   cursor: string | null;
   limit: number;
+  /**
+   * Allows slow one-time setup such as downloading a catalog index. Background jobs set
+   * this; requests from readers do not, so a reader never waits for it.
+   */
+  allowSlowSetup?: boolean;
 }
 
 export interface DiscoverPage {
   books: SourceBook[];
   /** Null when the source has no more results. */
   cursor: string | null;
+  /** True when the source skipped this call because it still needs slow setup. */
+  deferred?: boolean;
 }
 
 /** Catalog metadata plus the source-specific reference needed to fetch the text. */

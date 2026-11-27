@@ -84,11 +84,17 @@ export async function getChapters(bookId: string): Promise<Chapter[] | null> {
 }
 
 /** Pulls the next page of candidates from one source. Returns how many were added. */
-async function discoverFrom(source: SourceAdapter, themeId: string, tags: string[]): Promise<number> {
+async function discoverFrom(
+  source: SourceAdapter,
+  themeId: string,
+  tags: string[],
+  allowSlowSetup: boolean,
+): Promise<number> {
   const position = await getCursor(source.id, themeId);
   if (position.exhausted) return 0;
   try {
-    const page = await source.discover({ tags, cursor: position.cursor, limit: DISCOVER_PAGE_SIZE });
+    const page = await source.discover({ tags, cursor: position.cursor, limit: DISCOVER_PAGE_SIZE, allowSlowSetup });
+    if (page.deferred) return 0;
     await addCandidates(page.books, themeId);
     await setCursor(source.id, themeId, page.cursor);
     return page.books.length;
@@ -99,9 +105,15 @@ async function discoverFrom(source: SourceAdapter, themeId: string, tags: string
 }
 
 /** Candidates waiting in one source's queue, discovering more when the queue is empty. */
-async function nextFrom(source: SourceAdapter, themeId: string, tags: string[], limit: number): Promise<CatalogBook[]> {
+async function nextFrom(
+  source: SourceAdapter,
+  themeId: string,
+  tags: string[],
+  limit: number,
+  allowSlowSetup: boolean,
+): Promise<CatalogBook[]> {
   const queued = await listCandidates(themeId, source.id, limit);
-  if (queued.length > 0 || (await discoverFrom(source, themeId, tags)) === 0) return queued;
+  if (queued.length > 0 || (await discoverFrom(source, themeId, tags, allowSlowSetup)) === 0) return queued;
   return listCandidates(themeId, source.id, limit);
 }
 
@@ -110,11 +122,19 @@ async function nextFrom(source: SourceAdapter, themeId: string, tags: string[], 
  * check. Draws from every source in turn so the feed mixes libraries. Checks at most
  * `budget` candidates per call. Safe to run in the background.
  */
-export async function topUpPool(themeId: string, tags: string[], target: number, budget = 12): Promise<number> {
+export async function topUpPool(
+  themeId: string,
+  tags: string[],
+  target: number,
+  budget = 12,
+  options: { allowSlowSetup?: boolean } = {},
+): Promise<number> {
   let checked = 0;
   while (checked < budget && (await countReady(themeId)) < target) {
     const perSource = Math.max(1, Math.ceil((budget - checked) / SOURCES.length));
-    const queues = await Promise.all(SOURCES.map((source) => nextFrom(source, themeId, tags, perSource)));
+    const queues = await Promise.all(
+      SOURCES.map((source) => nextFrom(source, themeId, tags, perSource, options.allowSlowSetup ?? false)),
+    );
     if (queues.every((queue) => queue.length === 0)) break;
     // Sources run in parallel; books within a source run one at a time to stay polite.
     await Promise.all(

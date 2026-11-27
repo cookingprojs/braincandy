@@ -25,3 +25,4 @@ Reversible engineering and product decisions, with the reason and how to undo ea
 | 2026-11-27 | TypeScript pinned to 6.0.3 instead of 7.0 | 7.0 is a new native rewrite; Next.js tooling expects the JavaScript API | Upgrade when Next.js supports 7 |
 | 2026-11-27 | Added `tsx` (MIT) to run TypeScript scripts, Prettier (MIT) for formatting | Node's built-in TypeScript runner does not resolve the `@/` import paths | Remove if Node adds path support |
 | 2026-11-27 | Quality gate runs on the agent Stop event, not on file save | Kiro Web runs only five hook events and file save is not one of them | Add a file-save hook in the IDE |
+| 2026-11-27 | Readers' requests never download the Gutenberg catalog index; only background jobs do. A fresh server fills its feed from the Internet Archive first | On Vercel's free servers the index download did not finish, so the feed stayed empty. Cold start to 8 books now takes about 27 seconds | Pass `allowSlowSetup` from the feed |
