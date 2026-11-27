@@ -2,7 +2,7 @@ import { spoilerSafeDescription } from "@/lib/content/description";
 import { fetchText } from "../http";
 import type { DiscoverPage, DiscoverQuery, SourceAdapter, SourceBook } from "../types";
 import { MIRROR, downloadCatalog, type CatalogEntry } from "./catalog";
-import { indexIsStale, indexRefreshedAt, queryIndex, saveIndex, searchIndex } from "./index-store";
+import { ensureSearchIndex, indexIsStale, indexRefreshedAt, queryIndex, saveIndex, searchIndex } from "./index-store";
 import { stripGutenbergBoilerplate } from "./clean";
 import { fetchRightsRecord } from "./rdf";
 
@@ -26,11 +26,13 @@ function toSourceBook(entry: CatalogEntry): SourceBook {
   };
 }
 
-/** Downloads the official catalog index and stores it. Runs at most once a day. */
+/**
+ * Downloads the official catalog index and stores books that are new since the last
+ * refresh. Runs at most once a week. Returns how many books were added.
+ */
 export async function refreshGutenbergIndex(): Promise<number> {
-  const entries = await downloadCatalog();
-  await saveIndex(entries);
-  return entries.length;
+  await ensureSearchIndex();
+  return saveIndex(await downloadCatalog());
 }
 
 /**

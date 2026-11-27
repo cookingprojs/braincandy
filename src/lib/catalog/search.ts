@@ -1,6 +1,7 @@
 import { db } from "@/lib/db/client";
 import { dedupeWorks } from "@/lib/recommend/dedupe";
 import { SOURCES } from "@/lib/sources/registry";
+import { useBudget } from "@/lib/usage/budget";
 import { likePattern } from "@/lib/sources/gutenberg/index-store";
 import { getChapters } from "./service";
 import { addCandidates, getBooksByIds, type CatalogBook } from "./store";
@@ -53,7 +54,11 @@ export async function searchBooks(text: string): Promise<SearchResult> {
   if (query.length < MIN_QUERY) return { books: [], pending: [] };
   await ensureStarterShelf();
 
-  const found = await Promise.all(SOURCES.map((s) => s.search(query, PER_SOURCE).catch(() => [])));
+  // Live library searches draw on a daily budget. When it is used up, search still returns
+  // every matching book that has already passed its checks.
+  const found = await Promise.all(
+    SOURCES.map(async (s) => ((await useBudget("librarySearches")) ? s.search(query, PER_SOURCE).catch(() => []) : [])),
+  );
   const fromSources = found.flat();
   await addCandidates(fromSources, SEARCH_THEME);
   const pending = (await candidateIds(fromSources.map((b) => b.id))).slice(0, CHECK_PER_SEARCH);

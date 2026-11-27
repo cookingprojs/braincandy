@@ -3,10 +3,11 @@ import { topUpPool } from "@/lib/catalog/service";
 import { refreshGutenbergIndex } from "@/lib/sources/gutenberg/adapter";
 import { indexIsStale } from "@/lib/sources/gutenberg/index-store";
 import { ALL_THEMES } from "@/lib/themes/themes";
+import { budgetReport } from "@/lib/usage/budget";
 
 /**
- * Daily background job, run by Vercel Cron. Refreshes the Gutenberg catalog index when it is
- * a day old and adds newly checked books to every theme's pool, so readers never wait.
+ * Daily background job, run by Vercel Cron. Adds new Gutenberg books to the stored index once
+ * a week and checks more books for every theme's pool, within the daily budgets.
  * Daily use also keeps the free database active.
  */
 export const maxDuration = 300;
@@ -28,5 +29,5 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       allowSlowSetup: true,
     });
   }
-  return NextResponse.json({ ok: true, ready: report });
+  return NextResponse.json({ ok: true, ready: report, budgets: await budgetReport() });
 }

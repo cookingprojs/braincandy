@@ -57,6 +57,15 @@ export const SCHEMA: string[] = [
     language TEXT NOT NULL,
     subjects TEXT NOT NULL
   )`,
+  // Full-text search over English Gutenberg entries, so lookups never scan the whole index.
+  `CREATE VIRTUAL TABLE IF NOT EXISTS gutenberg_fts USING fts5(title, author, subjects)`,
+  // Daily usage counters for the free-plan budgets (see src/lib/usage/limits.ts).
+  `CREATE TABLE IF NOT EXISTS usage_daily (
+    day TEXT NOT NULL,
+    key TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, key)
+  )`,
   `CREATE TABLE IF NOT EXISTS source_state (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
