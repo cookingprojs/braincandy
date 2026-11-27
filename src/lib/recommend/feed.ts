@@ -1,4 +1,5 @@
 import { listReady, type CatalogBook } from "@/lib/catalog/store";
+import { SOURCES } from "@/lib/sources/registry";
 import { dedupeWorks } from "./dedupe";
 
 /**
@@ -10,7 +11,8 @@ import { dedupeWorks } from "./dedupe";
 const SCAN_LIMIT = 600;
 
 function interleaveBySource(books: CatalogBook[]): CatalogBook[] {
-  const queues = new Map<string, CatalogBook[]>();
+  // Sources take turns in registry order, so the curated classics lead the feed.
+  const queues = new Map<string, CatalogBook[]>(SOURCES.map((s) => [s.id, []]));
   for (const book of books) queues.set(book.source, [...(queues.get(book.source) ?? []), book]);
   const lists = [...queues.values()];
   const out: CatalogBook[] = [];

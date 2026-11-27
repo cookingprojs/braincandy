@@ -2,6 +2,7 @@ import type { Row } from "@libsql/client";
 import { db } from "@/lib/db/client";
 import type { BookFormat } from "@/lib/content/types";
 import type { SourceBook } from "@/lib/sources/types";
+import { ensureStarterShelf } from "./starter-shelf";
 
 export type BookStatus = "candidate" | "ready" | "rejected";
 
@@ -109,6 +110,7 @@ export async function markAttempt(bookId: string): Promise<void> {
 }
 
 export async function getCatalogBook(bookId: string): Promise<CatalogBook | null> {
+  await ensureStarterShelf();
   const client = await db();
   const row = (await client.execute({ sql: `SELECT * FROM books WHERE id = ?`, args: [bookId] })).rows[0];
   return row ? toBook(row) : null;
@@ -135,6 +137,7 @@ export async function countReady(themeId: string): Promise<number> {
 }
 
 export async function listReady(options: { themeId?: string; limit: number; offset?: number }): Promise<CatalogBook[]> {
+  await ensureStarterShelf();
   const client = await db();
   const where = options.themeId ? `status = 'ready' AND theme_id = ?` : `status = 'ready'`;
   const args = options.themeId

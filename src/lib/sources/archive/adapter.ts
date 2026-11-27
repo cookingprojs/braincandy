@@ -72,7 +72,7 @@ function toSourceBook(doc: SearchDoc): SourceBook {
     source: "archive",
     sourceUrl: `${BASE}/details/${doc.identifier}`,
     sourceRef: doc.identifier,
-    license: "Public domain in the USA (Internet Archive, published before the US cutoff)",
+    license: "Public domain in the USA (Internet Archive)",
     popularity: Number(doc.downloads ?? 0),
     priceCents: 0,
     formats: ["digital", "physical"],

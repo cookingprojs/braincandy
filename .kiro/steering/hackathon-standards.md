@@ -30,6 +30,12 @@ Judging criteria, equally weighted: potential impact, technological implementati
 - Handle missing or failed assets with fallback states.
 - Persist reading progress and settings. Chapter switching and media toggling must not crash.
 
+## Interface copy
+
+- Professional, brief, reader-facing. No internal process descriptions ("checking the libraries", "fetching", "verifying").
+- Loading states name what is loading ("Loading stories"). Errors state what happened and the next step.
+- Keep the same voice everywhere: feed, reader, book pages, checkout.
+
 ## Accessibility
 
 - Controls to turn off animation, sound, and each visual layer.

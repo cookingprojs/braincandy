@@ -17,7 +17,7 @@ export async function GET(
   }
 
   const chapters = await getChapters(decodeURIComponent(id));
-  if (!chapters) return NextResponse.json({ error: "This book is not available right now." }, { status: 404 });
+  if (!chapters) return NextResponse.json({ error: "This book is unavailable right now." }, { status: 404 });
   const chapter = chapters[chapterIndex];
   if (!chapter) return NextResponse.json({ error: "That chapter does not exist." }, { status: 404 });
 

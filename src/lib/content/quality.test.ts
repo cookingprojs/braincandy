@@ -75,3 +75,16 @@ describe("catalog notes", () => {
     expect(spoilerSafeDescription(note)).toBe("");
   });
 });
+
+describe("description sentences", () => {
+  it("does not break after initials or common abbreviations", () => {
+    expect(
+      spoilerSafeDescription(
+        '"Ghost Stories of an Antiquary" by M. R. James is a collection of ghost stories. More text here.',
+      ),
+    ).toBe('"Ghost Stories of an Antiquary" by M. R. James is a collection of ghost stories. More text here.');
+    expect(spoilerSafeDescription("The Strange Case of Dr. Jekyll and Mr. Hyde is a novella set in London.")).toBe(
+      "The Strange Case of Dr. Jekyll and Mr. Hyde is a novella set in London.",
+    );
+  });
+});

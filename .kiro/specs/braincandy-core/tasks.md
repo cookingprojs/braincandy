@@ -16,6 +16,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 2.5 Quality check (readable, English, matches title) and spoiler-safe descriptions [R1.3, R2.5]
 - [x] 2.6 Live fetch with size-limited text cache and a verified pool kept ahead of readers [R1.5]
 - [x] 2.7 Warm script for the first population [R1b]
+- [x] 2.7b Starter shelf of verified catalog records so a new server shows books immediately [R1b.1]
 - [ ] 2.8 Wikisource adapter (deferred)
 - [ ] 2.9 Review follow-ups: ranged text checks for the pool, content hash and parser version so saved positions survive re-parsing, typed scene signal ids, schema migrations
 
@@ -59,7 +60,6 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 8b.2 Typographic cover component as the instant fallback [R12.7]
 - [ ] 8b.3 Cover provider interface with FLUX.1 schnell on Cloudflare Workers AI [R12.2]
 - [ ] 8b.4 Cover library with tags and relevance matching, no adjacent duplicates [R12.5]
-- [ ] 8b.6 Starter covers per genre: folder, manifest, and fallback order (art supplied by the project owner later) [R12.10]
 - [ ] 8b.5 Priority queue and daily job capped at 160 images, scheduled daily [R12.3, R12.4]
 
 ## 9. Release
