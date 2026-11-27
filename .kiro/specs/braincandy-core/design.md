@@ -50,6 +50,27 @@ Content sources ──► Ingestion ──► Book model (chapters, blocks)
 - **Database.** libSQL. Local development uses a file. Production uses a hosted libSQL database set by environment variables.
 - **Commerce.** Authors keep 100% of their price. Buyer price = author price + print cost share + shipping share. The demo provider records orders without taking money and is labeled on screen.
 
+## Perform mode (R4b)
+
+Perform is a third reading view behind the same `ReaderViewHandle` as scroll and page mode, so the reader shell, saved position, bookmarks, and settings work unchanged.
+
+```
+chapters ──► passages (pure: paragraph or run of whole sentences, keeps sentence ids)
+         └─► scene timeline per chapter (buildTimeline with the previous chapter's end as lead)
+reading position + pace ──► current passage ──► scene for its block ──► stage plan
+stage plan (pure: screen size, passage length, performance) ──► text box, figure box, accent spot (never overlapping)
+Stage = SceneBackdrop + Atmosphere + StickFigures + passage text + curtains
+Sound = ambient engine following the scene texture, off until turned on
+```
+
+- **Passages.** `src/lib/perform/passages.ts` splits a chapter into passages: a paragraph, or consecutive whole sentences up to about 60 words. Joining a chapter's passages gives back its paragraphs exactly (property test). Headings become title cards.
+- **Position and pace.** The view-free reading position (chapter, block, sentence) and pace are shared with follow-along. Perform advances by passage; the position is the passage's first sentence, so switching to scroll or pages lands on the same paragraph.
+- **Scene lookup.** `sceneAt(chapter, block)` reads a timeline built once per loaded chapter. The previous chapter's final blocks are the lead, so the scene carries across chapter breaks.
+- **Stage planner.** `src/lib/perform/plan.ts` is a pure function that returns boxes for the text and for the figures from the screen size, the passage length, and the scene's performance. Phones stack text above the stage floor; wide screens place text beside or above the figures. A property test checks the boxes never overlap and stay on screen.
+- **Opening.** Curtains are CSS layers that slide apart (fade with reduced motion). The title card holds for a few seconds, then the first passage appears after the passage pause. Skip intro opens the book's story start (`startIndex` from the chapter API).
+- **Layers.** Figures, atmosphere, and sound each have a switch, stored with the reader settings. The atmosphere layer and sound engine are shared with scroll and page mode, where they stay behind the text.
+- **Cost.** Runs in the browser. It uses the same cached chapter requests as the other modes and no database reads or writes.
+
 ## Testing
 
 - Vitest unit tests: parser, cleaner, scene engine, recommender, theme windows, cost split.

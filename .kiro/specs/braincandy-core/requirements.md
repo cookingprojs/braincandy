@@ -44,6 +44,19 @@ Source of truth for intent: `.kiro/steering/product-vision.md`. Standards: `.kir
 - R4.4 Optional auto-scroll with start, pause, resume, speed, and stop.
 - R4.5 Toolbar hides during reading and returns on tap. Main navigation is hidden during reading.
 
+## R4b. Perform mode
+A third reading mode next to scroll and pages. The screen is a stage: the book is shown one passage at a time while the scene around it performs. Scroll and page mode are unchanged.
+
+- R4b.1 Perform is chosen from Reading settings (Scroll, Pages, Perform) and shares the one reading position (R4.1). Switching modes keeps the place.
+- R4b.2 Opening: a dark stage with red curtains that open. Then a title card (title and author). After the passage pause, the first passage appears. A Skip intro control jumps straight to where the story starts (the first story chapter, past the title page and contents). With reduced motion the curtains fade instead of sliding, and a tap skips the opening.
+- R4b.3 Passages: the stage shows one passage at a time, chosen from the text in reading order: a paragraph, or a run of whole sentences when a paragraph is long. Perform only chooses what is on screen and when. It never changes, reorders, restyles, or animates the words by meaning. Passages appear and leave with a gentle fade.
+- R4b.4 Timing: each passage stays for its reading time at the reader's pace (words per minute, shared with follow-along), plus an adjustable pause between passages. Play, pause, previous, next, and speed are always available. The reader can stay on a passage as long as they like.
+- R4b.5 Staging: the layout is planned per passage. Text is placed where the scene leaves room (for example above the figures, or to one side of them) instead of a fixed column, and it never overlaps figures or other stage elements. Text stays readable at the reader's text size, with enough contrast over any backdrop.
+- R4b.6 The scene engine (R5) picks the backdrop, atmosphere, figures and their action, the signature accent, and the sound texture for the current passage. Atmosphere emerges gradually (R6.2). Figure count and format follow the scene (R6.4, R6.5).
+- R4b.7 Sound follows the scene (R7.1-R7.3) and never starts without the reader turning it on. A chapter playlist control appears only when the chapter has a playlist link (R7.5).
+- R4b.8 Each layer (figures, atmosphere, sound) can be turned off. With every layer off, Perform still shows the passages on a plain stage.
+- R4b.9 Keyboard: space plays or pauses, arrow keys move between passages. Controls hide while performing and return on tap, like the reader toolbar.
+
 ## R5. Scene context engine
 - R5.1 For any book, derive scene context (environment, time of day, weather, mood, actors, actions) from the text with a deterministic rules approach. Output is explainable.
 - R5.2 Every scene decision exposes the reason it was made (matched terms or rule).
@@ -58,6 +71,7 @@ Source of truth for intent: `.kiro/steering/product-vision.md`. Standards: `.kir
 - R6.5 Stick-figure performances use scene-dependent figure counts and placement. They never overlap text.
 - R6.6 Small selectively colored accents with whimsical motion appear in illustrations.
 - R6.7 Reader can independently disable performances, animation, and illustrations.
+- R6.8 In scroll and page mode, ambient sound and a soft atmosphere layer are optional and stay behind the text. The full stage (curtains, placed passages, stick-figure performances) lives in Perform mode (R4b).
 
 ## R7. Immerse audio
 - R7.1 Ambient player: play, pause, volume, seamless loop, gentle crossfades.
