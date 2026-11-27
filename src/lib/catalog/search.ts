@@ -1,7 +1,7 @@
 import { db } from "@/lib/db/client";
 import { dedupeWorks } from "@/lib/recommend/dedupe";
 import { SOURCES } from "@/lib/sources/registry";
-import { useBudget } from "@/lib/usage/budget";
+import { spendBudget } from "@/lib/usage/budget";
 import { ftsQuery } from "@/lib/sources/gutenberg/index-store";
 import { getChapters } from "./service";
 import { addCandidates, getBooksByIds, type CatalogBook } from "./store";
@@ -58,7 +58,9 @@ export async function searchBooks(text: string): Promise<SearchResult> {
   // Live library searches draw on a daily budget. When it is used up, search still returns
   // every matching book that has already passed its checks.
   const found = await Promise.all(
-    SOURCES.map(async (s) => ((await useBudget("librarySearches")) ? s.search(query, PER_SOURCE).catch(() => []) : [])),
+    SOURCES.map(async (s) =>
+      (await spendBudget("librarySearches")) ? s.search(query, PER_SOURCE).catch(() => []) : [],
+    ),
   );
   const fromSources = found.flat();
   await addCandidates(fromSources, SEARCH_THEME);

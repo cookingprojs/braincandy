@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BookActions } from "@/components/community/BookActions";
 import { BookCover } from "@/components/covers/BookCover";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getCatalogBook } from "@/lib/catalog/store";
@@ -28,6 +29,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.author}>{book.author}</p>
           {book.description ? <p className={styles.description}>{book.description}</p> : null}
+          <BookActions book={{ id: book.id, title: book.title, author: book.author }} active />
           <Link className={styles.read} href={`/read/${encodeURIComponent(book.id)}`}>
             Start reading
           </Link>

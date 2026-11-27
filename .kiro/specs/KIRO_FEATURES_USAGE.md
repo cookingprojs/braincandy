@@ -232,6 +232,13 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: the first line picker chose lines full of map coordinates and half-sentences split at "Mrs.". It now uses the abbreviation-aware sentence splitter, requires whole sentences, and skips numbers. A test caught it picking "Breakfast was served … in the small dining room" only because it mentioned a room; lines now need a stronger scene signal.
 - Verified in a headless browser: the phone feed played a trailer and moved to the next book when it ended; pause and the autoplay switch worked and the choice was remembered; the desktop hero played the featured trailer.
 
+**2026-11-27, cleaner trailers and community.**
+
+- Trailer controls are hidden while playing, as on social apps: tap to pause, and the autoplay switch appears only while paused. The next three trailers load ahead.
+- Built: like, Threads-style comment threads, spoiler blur, reporting, share, and save, plus a Library page with Continue reading. No accounts: an anonymous visitor ID and a chosen display name.
+- Steering in action: the free-tier guardrails shaped the design. Counts are stored instead of recounted, posting and liking have rate limits and daily caps, and a small migration system adds columns to the deployed database safely.
+- Verified with a browser run and API checks: likes count once per visitor, comments and replies nest correctly, spoilers stay blurred until tapped, script tags in a comment are stored and shown as plain text, share copies the link, and saved books appear in the Library.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

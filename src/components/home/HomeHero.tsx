@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { BookActions } from "@/components/community/BookActions";
 import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
 import { loadTrailer } from "@/components/trailer/useTrailer";
 import type { FeedBook } from "@/components/discover/types";
@@ -41,6 +42,7 @@ export function HomeHero({ books, look }: { books: FeedBook[]; look: ThemeLook }
         <h2 className={styles.title}>{title}</h2>
         <p className={styles.author}>{book.author}</p>
         {book.description ? <p className={styles.description}>{book.description}</p> : null}
+        <BookActions key={book.id} book={book} active />
         <div className={styles.actions}>
           <Link className={styles.primary} href={`/read/${encodeURIComponent(book.id)}`}>
             Start reading

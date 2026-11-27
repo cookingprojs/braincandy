@@ -15,6 +15,12 @@ export const DAILY_BUDGETS = {
   libraryChecks: 600,
   /** Live searches sent to library APIs. */
   librarySearches: 2_000,
+  /** Comments and replies posted (2 rows written each). */
+  comments: 3_000,
+  /** Likes and unlikes on books and comments (2 rows written each). */
+  likes: 20_000,
+  /** Reports on comments. */
+  reports: 1_000,
 } as const;
 
 export type BudgetKey = keyof typeof DAILY_BUDGETS;
@@ -25,6 +31,10 @@ export const RATE_LIMITS = {
   feed: 60,
   chapters: 120,
   trailers: 120,
+  comment: 10,
+  like: 60,
+  report: 10,
+  social: 120,
 } as const;
 
 export type RateLimitKey = keyof typeof RATE_LIMITS;

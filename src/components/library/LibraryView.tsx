@@ -1,0 +1,64 @@
+"use client";
+
+import Link from "next/link";
+import { useSyncExternalStore } from "react";
+import { BookCover } from "@/components/covers/BookCover";
+import { useSavedBooks } from "@/lib/library/saved";
+import { progressSnapshot, type ReadingProgress } from "@/lib/reading/progress";
+import type { ThemeLook } from "@/lib/themes/themes";
+import styles from "./LibraryView.module.css";
+
+type InProgress = ReadingProgress & { bookId: string };
+const NO_PROGRESS: InProgress[] = [];
+
+function subscribeToStorage(notify: () => void): () => void {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+}
+
+function Shelf({ title, children, empty }: { title: string; children: React.ReactNode[]; empty: string }) {
+  return (
+    <section className={styles.shelf} aria-label={title}>
+      <h2 className={styles.heading}>{title}</h2>
+      {children.length ? <ul className={styles.grid}>{children}</ul> : <p className={styles.empty}>{empty}</p>}
+    </section>
+  );
+}
+
+/**
+ * The reader's library, kept in this browser: books in progress (most recent first) and
+ * saved books. No account is needed.
+ */
+export function LibraryView({ look }: { look: ThemeLook }) {
+  const saved = useSavedBooks();
+  const reading = useSyncExternalStore(subscribeToStorage, progressSnapshot, () => NO_PROGRESS).filter((p) => p.title);
+  const theme = look === "kiroween" ? "kiroween" : "standard";
+
+  return (
+    <div className={styles.view}>
+      <h1 className={styles.title}>Library</h1>
+      <Shelf title="Continue reading" empty="Books you start reading appear here.">
+        {reading.map((p) => (
+          <li key={p.bookId}>
+            <Link href={`/read/${encodeURIComponent(p.bookId)}`} className={styles.book}>
+              <BookCover bookId={p.bookId} title={p.title ?? ""} author={p.author ?? ""} theme={theme} size="small" />
+              <span className={styles.bookTitle}>{p.title?.split(/[;:]/)[0]}</span>
+              <span className={styles.bookMeta}>Chapter {p.chapter + 1}</span>
+            </Link>
+          </li>
+        ))}
+      </Shelf>
+      <Shelf title="Saved" empty="Tap the bookmark on any book to save it here.">
+        {saved.map((b) => (
+          <li key={b.id}>
+            <Link href={`/book/${encodeURIComponent(b.id)}`} className={styles.book}>
+              <BookCover bookId={b.id} title={b.title} author={b.author} theme={theme} size="small" />
+              <span className={styles.bookTitle}>{b.title.split(/[;:]/)[0]}</span>
+              <span className={styles.bookMeta}>{b.author}</span>
+            </Link>
+          </li>
+        ))}
+      </Shelf>
+    </div>
+  );
+}

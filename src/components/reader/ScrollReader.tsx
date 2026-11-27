@@ -60,7 +60,7 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
         const position = { chapter: Number(el.dataset.chapter), block: Number(el.dataset.block) };
         setCurrent(position);
         if (saveTimer.current) clearTimeout(saveTimer.current);
-        saveTimer.current = setTimeout(() => saveProgress(bookId, position), SAVE_DELAY_MS);
+        saveTimer.current = setTimeout(() => saveProgress(bookId, position, { title, author }), SAVE_DELAY_MS);
       },
       { rootMargin: "-15% 0px -70% 0px" },
     );
@@ -69,7 +69,7 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
       observer.disconnect();
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [bookId, chapters]);
+  }, [bookId, chapters, title, author]);
 
   // Load the next chapter before the reader reaches the end of this one.
   useEffect(() => {

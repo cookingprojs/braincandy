@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BookActions } from "@/components/community/BookActions";
 import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
 import { loadTrailer } from "@/components/trailer/useTrailer";
 import { HalloweenCreature } from "./HalloweenCreature";
@@ -131,6 +132,7 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
               {book.chapterCount} {book.chapterCount === 1 ? "part" : "chapters"} ·{" "}
               {SOURCE_NAMES[book.source] ?? book.source}
             </p>
+            <BookActions book={book} active={Math.abs(index - activeIndex) <= 1} />
             <div className={styles.actions}>
               <Link className={styles.primary} href={`/read/${encodeURIComponent(book.id)}`}>
                 Start reading
