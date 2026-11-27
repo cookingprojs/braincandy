@@ -26,6 +26,7 @@ export function useBookChapters(bookId: string) {
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [contents, setContents] = useState<ContentsEntry[]>([]);
   const [state, setState] = useState<LoadState>("idle");
+  const [storyStart, setStoryStart] = useState(0);
   const pending = useRef(new Set<number>());
 
   const fetchChapter = useCallback(
@@ -38,6 +39,7 @@ export function useBookChapters(bookId: string) {
         if (!response.ok) throw new Error(String(response.status));
         const data = (await response.json()) as ChapterResponse;
         setContents(data.contents);
+        setStoryStart(data.startIndex);
         setState("idle");
         if (index + 1 < data.contents.length) prefetchChapter(bookId, index + 1);
         return data;
@@ -84,5 +86,5 @@ export function useBookChapters(bookId: string) {
   }, [chapters, contents.length, fetchChapter]);
 
   const finished = contents.length > 0 && chapters.at(-1)?.index === contents.length - 1;
-  return { chapters, contents, state, openAt, openAtStart, appendNext, finished };
+  return { chapters, contents, state, storyStart, openAt, openAtStart, appendNext, finished };
 }
