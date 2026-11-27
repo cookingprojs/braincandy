@@ -1,0 +1,32 @@
+import type { Chapter } from "@/lib/content/types";
+import { InlineText } from "./InlineText";
+import { SentenceText } from "./SentenceText";
+import { highlightIn, type SentencePosition } from "./readerView";
+import styles from "./ChapterBlocks.module.css";
+
+/**
+ * The text of one chapter, shared by scroll and page mode. Every block carries its chapter
+ * and block number, and every sentence its own id, so any mode can find the reader's place.
+ */
+export function ChapterBlocks({ chapter, highlight }: { chapter: Chapter; highlight: SentencePosition | null }) {
+  return (
+    <>
+      {chapter.blocks.map((block) => {
+        const id = `b-${chapter.index}-${block.index}`;
+        const data = { "data-chapter": chapter.index, "data-block": block.index };
+        if (block.kind === "heading")
+          return (
+            <h2 key={id} id={id} className={styles.heading} {...data}>
+              <InlineText text={block.text} />
+            </h2>
+          );
+        if (block.kind === "break") return <hr key={id} id={id} className={styles.sceneBreak} {...data} />;
+        return (
+          <p key={id} id={id} className={styles.paragraph} {...data}>
+            <SentenceText text={block.text} blockId={id} active={highlightIn(highlight, chapter.index, block.index)} />
+          </p>
+        );
+      })}
+    </>
+  );
+}

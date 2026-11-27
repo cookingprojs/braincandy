@@ -6,14 +6,17 @@ describe("sanitizeSettings", () => {
   it("fills missing values with the defaults", () => {
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(sanitizeSettings({ fontSize: 22 })).toEqual({ ...DEFAULT_SETTINGS, fontSize: 22 });
+    expect(sanitizeSettings({ layout: "page" }).layout).toBe("page");
   });
 
   it("keeps values inside their ranges and rejects unknown options", () => {
-    expect(sanitizeSettings({ fontSize: 99, lineHeight: 0.2, theme: "neon", font: "comic" })).toEqual({
-      ...DEFAULT_SETTINGS,
-      fontSize: LIMITS.fontSize.max,
-      lineHeight: LIMITS.lineHeight.min,
-    });
+    expect(sanitizeSettings({ fontSize: 99, lineHeight: 0.2, theme: "neon", font: "comic", layout: "spiral" })).toEqual(
+      {
+        ...DEFAULT_SETTINGS,
+        fontSize: LIMITS.fontSize.max,
+        lineHeight: LIMITS.lineHeight.min,
+      },
+    );
   });
 
   it("always returns valid settings, whatever was saved (property)", () => {
@@ -25,6 +28,7 @@ describe("sanitizeSettings", () => {
         expect(s.lineHeight).toBeGreaterThanOrEqual(LIMITS.lineHeight.min);
         expect(s.lineHeight).toBeLessThanOrEqual(LIMITS.lineHeight.max);
         expect(["dark", "light", "paper", "contrast"]).toContain(s.theme);
+        expect(["scroll", "page"]).toContain(s.layout);
       }),
     );
   });

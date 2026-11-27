@@ -9,6 +9,8 @@ import { useSyncExternalStore } from "react";
 export type ReaderTheme = "dark" | "light" | "paper" | "contrast";
 export type ReaderFont = "serif" | "sans";
 export type ReaderWidth = "narrow" | "medium" | "wide";
+/** Scroll reads as one long column; page turns pages like a printed book. */
+export type ReaderLayout = "scroll" | "page";
 
 export interface ReaderSettings {
   /** Text size in pixels. */
@@ -20,6 +22,7 @@ export interface ReaderSettings {
   paragraphSpacing: number;
   width: ReaderWidth;
   theme: ReaderTheme;
+  layout: ReaderLayout;
 }
 
 export const LIMITS = {
@@ -35,11 +38,13 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   paragraphSpacing: 1,
   width: "medium",
   theme: "dark",
+  layout: "scroll",
 };
 
 const THEMES: ReaderTheme[] = ["dark", "light", "paper", "contrast"];
 const FONTS: ReaderFont[] = ["serif", "sans"];
 const WIDTHS: ReaderWidth[] = ["narrow", "medium", "wide"];
+const LAYOUTS: ReaderLayout[] = ["scroll", "page"];
 const KEY = "braincandy:reader-settings";
 
 function clampTo(value: unknown, limits: { min: number; max: number; step: number }, fallback: number): number {
@@ -62,6 +67,7 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     paragraphSpacing: clampTo(v.paragraphSpacing, LIMITS.paragraphSpacing, DEFAULT_SETTINGS.paragraphSpacing),
     width: oneOf(v.width, WIDTHS, DEFAULT_SETTINGS.width),
     theme: oneOf(v.theme, THEMES, DEFAULT_SETTINGS.theme),
+    layout: oneOf(v.layout, LAYOUTS, DEFAULT_SETTINGS.layout),
   };
 }
 

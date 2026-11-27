@@ -245,6 +245,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: the first browser run highlighted "To Mrs." as a whole sentence. The sentence splitter now ignores titles and initials, and the book-description splitter uses the same rule instead of its own copy. React's lint rules also flagged a ref written during render and a state update inside an effect; both were moved into event callbacks.
 - Verified in a headless browser at phone and desktop sizes: every paragraph's sentence pieces join back to its exact text, the highlight advanced through four paragraphs in 20 seconds at 450 words a minute while staying near the same screen height, pause held the place, a manual scroll paused and play resumed from the new place, and stop removed the highlight and the bar.
 
+**2026-11-27, page mode.**
+
+- Built: a Pages option in Reading settings. Text flows into pages like a printed book, with two pages side by side on wide screens. Readers turn pages by tapping the edges, swiping, using the arrow keys or the wheel, or with the page buttons, which show "Page 5 of 11". Scroll and page mode share one reading position, and follow-along turns pages by itself.
+- Challenge: the reader was split into a shell and two views behind one small interface, so both modes report and restore the same place. The browser test then found that scroll mode sometimes saved the wrong paragraph. The visibility observer only reports the paragraphs that changed, not all visible ones, so the reader now keeps the full set itself. A second fix covers the end of a chapter, where the page was too short to bring a paragraph to the top; the reader now tries again once the next chapter loads.
+- Verified in a headless browser at phone and desktop sizes: switching from scroll to pages and back kept the same paragraph; arrow keys and edge taps turned pages; turning past the last page opened the next chapter and turning back opened the previous chapter's last page; larger text kept the place; a reload kept the mode and the place; no line was cut at the bottom of a page; follow-along at 450 words a minute turned pages into the next chapter.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

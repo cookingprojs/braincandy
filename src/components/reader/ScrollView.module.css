@@ -1,0 +1,15 @@
+.page {
+  max-width: var(--reading-width);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) 40dvh;
+}
+
+.chapter + .chapter {
+  margin-top: var(--space-12);
+}
+
+.status {
+  padding: var(--space-12) 0;
+  text-align: center;
+  color: var(--ink-soft);
+}
