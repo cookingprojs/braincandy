@@ -1,11 +1,12 @@
 /** Words that suggest a sentence talks about how the story ends. */
 const SPOILER_HINT =
-  /\b(end(s|ing)?|finally|ultimately|eventually|dies|death of|killed|murder(s|ed)?|reveal\w*|twist|climax|conclu\w*|tragic(ally)?)\b/i;
+  /\b(end(s|ing)?|finally|ultimately|eventually|turns out|dies|died|kill(s|ed|er)?|murder(s|ed|er)?|suicide|betray\w*|reveal\w*|twist|climax|conclu\w*|tragic(ally)?)\b/i;
 const MAX_LENGTH = 220;
+const MAX_SENTENCES = 2;
 
 /**
  * Builds a spoiler-safe description from a catalog summary: the opening sentences only,
- * stopping before any sentence that hints at the ending.
+ * stopping before any sentence that hints at the ending, and never longer than MAX_LENGTH.
  */
 export function spoilerSafeDescription(summary: string): string {
   const cleaned = summary
@@ -14,12 +15,18 @@ export function spoilerSafeDescription(summary: string): string {
     .replace(/\s+/g, " ")
     .trim();
   if (!cleaned) return "";
-  const sentences = cleaned.match(/[^.!?]+[.!?]+/g) ?? [cleaned];
+
   const kept: string[] = [];
-  for (const sentence of sentences) {
-    if (SPOILER_HINT.test(sentence)) break;
-    kept.push(sentence.trim());
-    if (kept.length >= 2 || kept.join(" ").length > MAX_LENGTH) break;
+  for (const raw of cleaned.match(/[^.!?]+(?:[.!?]+|$)/g) ?? [cleaned]) {
+    const sentence = raw.trim();
+    if (!sentence || SPOILER_HINT.test(sentence)) break;
+    if (kept.length > 0 && [...kept, sentence].join(" ").length > MAX_LENGTH) break;
+    kept.push(sentence);
+    if (kept.length >= MAX_SENTENCES) break;
   }
-  return kept.join(" ");
+
+  const text = kept.join(" ");
+  if (text.length <= MAX_LENGTH) return text;
+  const cut = text.lastIndexOf(" ", MAX_LENGTH);
+  return `${text.slice(0, cut > 0 ? cut : MAX_LENGTH).replace(/[,;:]$/, "")}…`;
 }

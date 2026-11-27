@@ -17,6 +17,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 2.6 Live fetch with size-limited text cache and a verified pool kept ahead of readers [R1.5]
 - [x] 2.7 Warm script for the first population [R1b]
 - [ ] 2.8 Wikisource adapter (deferred)
+- [ ] 2.9 Review follow-ups: ranged text checks for the pool, content hash and parser version so saved positions survive re-parsing, typed scene signal ids, schema migrations
 
 ## 3. Scene engine
 - [x] 3.1 Lexicon and block scoring [R5.1]

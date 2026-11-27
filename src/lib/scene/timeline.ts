@@ -20,6 +20,8 @@ const DECAY: Record<SignalCategory, number> = {
 };
 /** A challenger must beat the current value by this factor to replace it. */
 const SWITCH_RATIO = 1.4;
+/** Evidence for a value is forgotten once its score decays below this. */
+const FORGET_BELOW = 0.05;
 /** Minimum accumulated score before a value is used at all. */
 const THRESHOLD: Record<SignalCategory, number> = {
   environment: 1.2,
@@ -34,8 +36,26 @@ function newTrack(): Track {
   return { current: null, scores: new Map(), evidence: new Map() };
 }
 
+/**
+ * Decays every score, then forgets values whose score has faded, so the reason shown for a
+ * scene always comes from recent text and never from a passage read long ago.
+ */
+function decay(track: Track, category: SignalCategory): void {
+  for (const [key, value] of track.scores) {
+    const next = value * DECAY[category];
+    if (next < FORGET_BELOW) {
+      track.scores.delete(key);
+      track.evidence.delete(key);
+      continue;
+    }
+    track.scores.set(key, next);
+    const ev = track.evidence.get(key);
+    if (ev) ev.best *= DECAY[category];
+  }
+}
+
 function stepTrack(track: Track, category: SignalCategory, hits: SignalHit[], blockIndex: number): void {
-  for (const [key, value] of track.scores) track.scores.set(key, value * DECAY[category]);
+  decay(track, category);
   for (const hit of hits) {
     if (hit.category !== category) continue;
     track.scores.set(hit.signal, (track.scores.get(hit.signal) ?? 0) + hit.score);
@@ -68,14 +88,27 @@ function stepTrack(track: Track, category: SignalCategory, hits: SignalHit[], bl
 
 const CATEGORIES: SignalCategory[] = ["environment", "weather", "time", "mood", "action"];
 
+/** Number of blocks from the end of the previous chapter used to carry the scene across. */
+export const LEAD_BLOCKS = 6;
+
 /**
- * Builds the scene timeline for a chapter. Pure and deterministic: the same blocks always
- * produce the same frames. Every non-empty value carries a reason.
+ * Builds the scene timeline for a chapter. Pure and deterministic: the same input always
+ * produces the same frames. Every non-empty value carries a reason.
+ *
+ * @param lead the last blocks of the previous chapter. They prime the engine so a scene
+ *             that continues across a chapter break does not disappear. No frames are
+ *             produced for them.
  */
-export function buildTimeline(blocks: Block[]): SceneFrame[] {
+export function buildTimeline(blocks: Block[], lead: Block[] = []): SceneFrame[] {
   const tracks = new Map<SignalCategory, Track>(CATEGORIES.map((c) => [c, newTrack()]));
   const castTrack = newTrack();
   const frames: SceneFrame[] = [];
+
+  for (const block of lead.slice(-LEAD_BLOCKS)) {
+    const hits = block.kind === "paragraph" ? scoreText(block.text) : [];
+    for (const category of CATEGORIES) stepTrack(tracks.get(category)!, category, hits, -1);
+    stepTrack(castTrack, "cast", hits, -1);
+  }
 
   for (const block of blocks) {
     const hits = block.kind === "paragraph" ? scoreText(block.text) : [];

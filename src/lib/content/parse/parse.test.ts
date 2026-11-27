@@ -4,7 +4,8 @@ import { splitBlocks } from "./blocks";
 import { parseChapters } from "./chapters";
 import { splitSentences } from "./sentences";
 
-const words = (s: string) => s.split(/\s+/).filter(Boolean);
+/** The text with all whitespace removed: the book's characters, in order. */
+const characters = (s: string) => s.replace(/\s+/g, "");
 
 describe("splitBlocks", () => {
   it("joins hard-wrapped lines into one paragraph", () => {
@@ -17,7 +18,7 @@ describe("splitBlocks", () => {
     expect(blocks.map((b) => b.kind)).toEqual(["heading", "paragraph", "break", "paragraph"]);
   });
 
-  it("never changes, drops, or reorders words (property)", () => {
+  it("never changes, drops, or reorders any character of the text (property)", () => {
     const word = fc.stringMatching(/^[A-Za-z',;:.!?-]{1,10}$/);
     const paragraph = fc
       .array(
@@ -28,8 +29,11 @@ describe("splitBlocks", () => {
     fc.assert(
       fc.property(fc.array(paragraph, { minLength: 1, maxLength: 8 }), (paragraphs) => {
         const raw = paragraphs.join("\n\n");
-        const out = splitBlocks(raw).flatMap((b) => words(b.text));
-        expect(out).toEqual(words(raw));
+        expect(
+          splitBlocks(raw)
+            .map((b) => characters(b.text))
+            .join(""),
+        ).toBe(characters(raw));
       }),
     );
   });
@@ -43,8 +47,8 @@ describe("parseChapters", () => {
     const chapters = parseChapters(raw);
     expect(chapters).toHaveLength(2);
     expect(chapters[1]?.title).toBe("Chapter 2");
-    const all = chapters.flatMap((c) => c.blocks.flatMap((b) => words(b.text)));
-    expect(all).toEqual(words(raw));
+    const all = chapters.flatMap((c) => c.blocks.map((b) => characters(b.text))).join("");
+    expect(all).toBe(characters(raw));
   });
 
   it("splits text with no headings into parts", () => {
@@ -71,5 +75,26 @@ describe("splitSentences", () => {
       "she cried. ",
       "Then silence",
     ]);
+  });
+});
+
+describe("heading detection", () => {
+  it.each(["CHAPTER IV", "Chapter 12. The Storm", "Letter the First", "Stave One", "XII.", "IV", "3."])(
+    "treats %j as a heading",
+    (line) => {
+      expect(splitBlocks(line)[0]?.kind).toBe("heading");
+    },
+  );
+
+  it.each([
+    "Part of the road was flooded.",
+    "Book him at once!",
+    "Mix.",
+    "Did.",
+    "Letter in hand, she left.",
+    "3",
+    "214",
+  ])("treats %j as text", (line) => {
+    expect(splitBlocks(line)[0]?.kind).toBe("paragraph");
   });
 });

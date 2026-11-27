@@ -102,6 +102,12 @@ export async function markRejected(bookId: string, reason: string): Promise<void
   });
 }
 
+/** Records a failed attempt caused by a temporary problem, so the book moves down the queue. */
+export async function markAttempt(bookId: string): Promise<void> {
+  const client = await db();
+  await client.execute({ sql: `UPDATE books SET attempts = attempts + 1 WHERE id = ?`, args: [bookId] });
+}
+
 export async function getCatalogBook(bookId: string): Promise<CatalogBook | null> {
   const client = await db();
   const row = (await client.execute({ sql: `SELECT * FROM books WHERE id = ?`, args: [bookId] })).rows[0];
@@ -111,7 +117,7 @@ export async function getCatalogBook(bookId: string): Promise<CatalogBook | null
 export async function listCandidates(themeId: string, source: string, limit: number): Promise<CatalogBook[]> {
   const client = await db();
   const result = await client.execute({
-    sql: `SELECT * FROM books WHERE status = 'candidate' AND theme_id = ? AND source = ? ORDER BY popularity DESC, created_at ASC LIMIT ?`,
+    sql: `SELECT * FROM books WHERE status = 'candidate' AND theme_id = ? AND source = ? ORDER BY attempts ASC, popularity DESC, created_at ASC LIMIT ?`,
     args: [themeId, source, limit],
   });
   return result.rows.map(toBook);
@@ -152,6 +158,9 @@ export async function getBooksByIds(ids: string[]): Promise<CatalogBook[]> {
   return ids.map((id) => byId.get(id)).filter((b): b is CatalogBook => Boolean(b));
 }
 
+/** A source that ran out of results is asked again after this long, in case it has new books. */
+const EXHAUSTED_RETRY_MS = 24 * 60 * 60 * 1000;
+
 export async function getCursor(
   source: string,
   themeId: string,
@@ -159,18 +168,20 @@ export async function getCursor(
   const client = await db();
   const row = (
     await client.execute({
-      sql: `SELECT cursor, exhausted FROM discover_cursors WHERE source = ? AND theme_id = ?`,
+      sql: `SELECT cursor, exhausted_at FROM discover_cursors WHERE source = ? AND theme_id = ?`,
       args: [source, themeId],
     })
   ).rows[0];
-  return { cursor: row?.cursor ? String(row.cursor) : null, exhausted: Number(row?.exhausted ?? 0) === 1 };
+  const exhaustedAt = row?.exhausted_at == null ? null : Number(row.exhausted_at);
+  if (exhaustedAt !== null && Date.now() - exhaustedAt > EXHAUSTED_RETRY_MS) return { cursor: null, exhausted: false };
+  return { cursor: row?.cursor ? String(row.cursor) : null, exhausted: exhaustedAt !== null };
 }
 
 export async function setCursor(source: string, themeId: string, cursor: string | null): Promise<void> {
   const client = await db();
   await client.execute({
-    sql: `INSERT INTO discover_cursors (source, theme_id, cursor, exhausted) VALUES (?, ?, ?, ?)
-          ON CONFLICT(source, theme_id) DO UPDATE SET cursor = excluded.cursor, exhausted = excluded.exhausted`,
-    args: [source, themeId, cursor, cursor === null ? 1 : 0],
+    sql: `INSERT INTO discover_cursors (source, theme_id, cursor, exhausted_at) VALUES (?, ?, ?, ?)
+          ON CONFLICT(source, theme_id) DO UPDATE SET cursor = excluded.cursor, exhausted_at = excluded.exhausted_at`,
+    args: [source, themeId, cursor, cursor === null ? Date.now() : null],
   });
 }

@@ -27,6 +27,7 @@ export const SCHEMA: string[] = [
     theme_id TEXT,
     status TEXT NOT NULL DEFAULT 'candidate' CHECK (status IN ('candidate', 'ready', 'rejected')),
     reject_reason TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0,
     checked_at INTEGER,
     created_at INTEGER NOT NULL
   )`,
@@ -44,7 +45,7 @@ export const SCHEMA: string[] = [
     source TEXT NOT NULL,
     theme_id TEXT NOT NULL,
     cursor TEXT,
-    exhausted INTEGER NOT NULL DEFAULT 0,
+    exhausted_at INTEGER,
     PRIMARY KEY (source, theme_id)
   )`,
 

@@ -1,4 +1,5 @@
 import { spoilerSafeDescription } from "@/lib/content/description";
+import { formatPersonName } from "@/lib/content/text";
 import { fetchJson, fetchText } from "../http";
 import type { DiscoverPage, DiscoverQuery, SourceAdapter, SourceBook } from "../types";
 import { cleanScannedText } from "./clean";
@@ -29,9 +30,9 @@ interface MetadataResponse {
     title?: string | string[];
     creator?: string | string[];
     description?: string | string[];
-    year?: string;
-    date?: string;
-    "possible-copyright-status"?: string;
+    year?: string | string[];
+    date?: string | string[];
+    "possible-copyright-status"?: string | string[];
   };
   files?: Array<{ name: string }>;
 }
@@ -40,15 +41,11 @@ const first = (value: string | string[] | undefined): string =>
   Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 const list = (value: string | string[] | undefined): string[] => (Array.isArray(value) ? value : value ? [value] : []);
 
-/** "Blackwood, Algernon, 1869-1951" becomes "Algernon Blackwood". */
-function formatCreator(creator: string): string {
-  const parts = creator
-    .replace(/\([^)]*\)/g, "")
-    .replace(/,?\s*\d{3,4}-?(\d{3,4})?\.?\s*$/, "")
-    .split(",")
-    .map((p) => p.trim())
-    .filter(Boolean);
-  return parts.length >= 2 ? `${parts[1]} ${parts[0]}` : parts[0] || "Unknown author";
+/** Reads a four-digit year from "1904" or "1904-05-01". Anything else is unknown. */
+function publicationYear(value: string): number | null {
+  const match = /^\s*(\d{4})/.exec(value);
+  const year = match ? Number(match[1]) : NaN;
+  return year >= 1000 ? year : null;
 }
 
 function searchQuery(tags: string[]): string {
@@ -68,7 +65,7 @@ function toSourceBook(doc: SearchDoc): SourceBook {
     title: first(doc.title)
       .replace(/\s*[:;,.]\s*$/, "")
       .trim(),
-    author: formatCreator(first(doc.creator)),
+    author: formatPersonName(first(doc.creator)),
     description: "",
     subjects: list(doc.subject),
     language: "en",
@@ -108,9 +105,9 @@ export const archiveAdapter: SourceAdapter = {
     const identifier = book.sourceRef.split("/")[0]!;
     const data = await fetchJson<MetadataResponse>(`${BASE}/metadata/${encodeURIComponent(identifier)}`);
     const meta = data.metadata;
-    if (meta?.["possible-copyright-status"] !== ARCHIVE_PUBLIC_DOMAIN_STATUS) return null;
-    const year = Number(meta.year ?? meta.date?.slice(0, 4));
-    if (!Number.isFinite(year) || year > latestPublicDomainYear()) return null;
+    if (!meta || first(meta["possible-copyright-status"]) !== ARCHIVE_PUBLIC_DOMAIN_STATUS) return null;
+    const year = publicationYear(first(meta.year) || first(meta.date));
+    if (year === null || year > latestPublicDomainYear()) return null;
     const textFile = data.files?.find((f) => f.name.endsWith("_djvu.txt"));
     if (!textFile) return null;
     return {

@@ -83,3 +83,34 @@ describe("false positives", () => {
     expect(fallHits("She stumbled and fell on the stones.")).toBe(1);
   });
 });
+
+describe("lexicon precision", () => {
+  it.each([
+    ["She looked out of the window and the windows rattled.", "wind"],
+    ["The mistress gave the mister a mistaken look.", "fog"],
+    ["He spoke gravely about gravity.", "graveyard"],
+    ["She pined for him and did not waver.", "forest"],
+    ["The nightingale sang of glad tidings.", "night"],
+  ])("does not read %j as %s", (text, signal) => {
+    expect(scoreText(text).some((h) => h.signal === signal)).toBe(false);
+  });
+
+  it("keeps a scene across a chapter break when given the previous chapter's end", () => {
+    const end = blocks(["The storm raged; thunder rolled and lightning split the sky over the moor."]);
+    const next = blocks(["She waited by the door."]);
+    expect(buildTimeline(next)[0]?.state.weather).toBeNull();
+    expect(buildTimeline(next, end)[0]?.state.weather).toBe("storm");
+  });
+
+  it("explains a scene with recent evidence only", () => {
+    const frames = buildTimeline(
+      blocks([
+        "The rain poured down; she was drenched in the rain.",
+        ...Array.from({ length: 30 }, () => "They talked of nothing in particular."),
+        "Rain began again, a soft rain on the roof.",
+      ]),
+    );
+    const reason = frames.at(-1)!.reasons.find((r) => r.signal === "rain");
+    expect(reason?.fromBlock).toBe(31);
+  });
+});

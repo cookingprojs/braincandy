@@ -1,3 +1,5 @@
+import { normalizeLineEndings } from "@/lib/content/text";
+
 /**
  * Removes the Project Gutenberg header, footer, and license text.
  * The Project Gutenberg license allows redistribution of public-domain text once the
@@ -8,7 +10,7 @@ const END_MARKER = /\*{3}\s*END OF (?:THE|THIS) PROJECT GUTENBERG E-?BOOK[^*]*\*
 const PRODUCED_BY = /^\s*(?:produced|prepared|transcribed|e-?text prepared) by[^\n]*(?:\n[^\n]+)*\n\s*\n/i;
 
 export function stripGutenbergBoilerplate(raw: string): string {
-  let text = raw.replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "");
+  let text = normalizeLineEndings(raw).replace(/^\uFEFF/, "");
   const start = text.match(START_MARKER);
   if (start?.index !== undefined) text = text.slice(start.index + start[0].length);
   const end = text.match(END_MARKER);

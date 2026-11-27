@@ -53,3 +53,13 @@ Property-based tests (fast-check) encode the rules from the steering files, and 
 ## Evidence
 
 The commit history of `.kiro/` shows how the specs, steering, and hooks evolved.
+
+## Custom agent review
+
+The `spec-reviewer` agent reviewed the content pipeline and scene engine before any UI was built. It reported 4 blocking and 17 should-fix findings. Fixes made from that review:
+
+- The scan cleaner deleted short lines such as "I" or "mix" that looked like numerals. It now only touches the first and last line of each scanned page.
+- Hyphen joining changed words ("well-known" to "wellknown") and could merge paragraphs. The hyphen is now kept as printed and blank lines are never crossed.
+- Open-ended word stems matched unrelated words ("window" as wind, "mistress" as mist, "gravely" as graveyard). The lexicon now lists exact word forms, with regression tests.
+- An empty or truncated catalog download could switch a source off permanently. The parser now checks columns, the index rejects implausibly small downloads, and exhausted sources are asked again after a day.
+- Permanent source errors are now rejected instead of retried forever. The readability check samples the start, middle, and end. Title matching uses whole words. Scene reasons use recent evidence, and scenes carry across chapter breaks.

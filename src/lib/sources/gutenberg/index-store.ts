@@ -9,6 +9,8 @@ import type { CatalogEntry } from "./catalog";
 const REFRESH_MS = 24 * 60 * 60 * 1000;
 const STATE_KEY = "gutenberg_index_refreshed_at";
 const BATCH = 500;
+/** The catalog has about 78,000 texts. Far fewer means the download was incomplete. */
+const MIN_PLAUSIBLE_ENTRIES = 50_000;
 
 export async function indexRefreshedAt(): Promise<number | null> {
   const client = await db();
@@ -23,6 +25,9 @@ export async function indexIsStale(): Promise<boolean> {
 }
 
 export async function saveIndex(entries: CatalogEntry[]): Promise<void> {
+  if (entries.length < MIN_PLAUSIBLE_ENTRIES) {
+    throw new Error(`Gutenberg catalog looks incomplete (${entries.length} entries); keeping the previous index.`);
+  }
   const client = await db();
   for (let start = 0; start < entries.length; start += BATCH) {
     await client.batch(

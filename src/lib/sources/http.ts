@@ -25,6 +25,9 @@ function retryDelay(response: Response | null, attempt: number): number {
   return 1_500 * 2 ** attempt;
 }
 
+/** Statuses that will not change on retry: the file is gone or access is not allowed. */
+const PERMANENT_STATUSES = new Set([400, 401, 403, 404, 410, 451]);
+
 export class SourceError extends Error {
   constructor(
     message: string,
@@ -32,6 +35,11 @@ export class SourceError extends Error {
   ) {
     super(message);
     this.name = "SourceError";
+  }
+
+  /** True when retrying will not help. */
+  get permanent(): boolean {
+    return this.status !== null && PERMANENT_STATUSES.has(this.status);
   }
 }
 

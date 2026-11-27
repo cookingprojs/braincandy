@@ -13,7 +13,7 @@ export interface SceneState {
 export interface SceneReason {
   signal: string;
   terms: string[];
-  /** Block index the strongest evidence came from. */
+  /** Block index the strongest recent evidence came from, or -1 for the previous chapter. */
   fromBlock: number;
 }
 

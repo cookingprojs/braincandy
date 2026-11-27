@@ -42,3 +42,26 @@ describe("spoilerSafeDescription", () => {
     expect(spoilerSafeDescription(summary)).toBe("A scientist builds a creature from dead tissue. He flees in horror.");
   });
 });
+
+describe("title matching", () => {
+  it("matches whole words only", () => {
+    const text = "The season was early and the annoyed sailor went home along the quiet lane by the old house.";
+    expect(checkQuality(chapter(text, 100), "The Sea", { requireTitleMatch: true }).reasons.join()).toMatch(/title/);
+  });
+
+  it("falls back to the author's surname when the title has no distinctive words", () => {
+    const text = `${prose} A story by Stevenson.`;
+    expect(
+      checkQuality(chapter(text, 100), "It", { requireTitleMatch: true, author: "Robert Louis Stevenson" }).ok,
+    ).toBe(true);
+  });
+});
+
+describe("spoilerSafeDescription limits", () => {
+  it("stops at sentences about death or betrayal and caps the length", () => {
+    expect(spoilerSafeDescription("A girl moves to a lonely house. Her uncle died years ago.")).toBe(
+      "A girl moves to a lonely house.",
+    );
+    expect(spoilerSafeDescription(`${"word ".repeat(80)}end.`).length).toBeLessThanOrEqual(221);
+  });
+});

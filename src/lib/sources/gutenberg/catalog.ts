@@ -19,9 +19,13 @@ export interface CatalogEntry {
   subjects: string[];
 }
 
+const REQUIRED_COLUMNS = ["Text#", "Type", "Title", "Language", "Authors", "Subjects", "Bookshelves"];
+
+/** Throws if the file does not have the expected columns, so a changed format is noticed. */
 export function parseCatalog(csv: string): CatalogEntry[] {
-  const [header, ...rows] = parseCsv(csv);
-  if (!header) return [];
+  const [header, ...rows] = parseCsv(csv.replace(/^\uFEFF/, ""));
+  const missing = REQUIRED_COLUMNS.filter((name) => !header?.includes(name));
+  if (!header || missing.length > 0) throw new Error(`Gutenberg catalog is missing columns: ${missing.join(", ")}`);
   const column = (name: string) => header.indexOf(name);
   const at = {
     id: column("Text#"),
@@ -36,7 +40,7 @@ export function parseCatalog(csv: string): CatalogEntry[] {
   const entries: CatalogEntry[] = [];
   for (const row of rows) {
     const ebookNumber = Number(row[at.id]);
-    if (row[at.type] !== "Text" || !Number.isInteger(ebookNumber)) continue;
+    if (row[at.type] !== "Text" || !Number.isInteger(ebookNumber) || ebookNumber <= 0) continue;
     const subjects = `${row[at.subjects] ?? ""};${row[at.shelves] ?? ""}`
       .split(";")
       .map((s) => s.replace(/^Category:\s*/i, "").trim())

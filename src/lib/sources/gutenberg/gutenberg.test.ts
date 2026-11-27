@@ -33,6 +33,9 @@ describe("formatAuthor", () => {
     ["Stoker, Bram, 1847-1912; Smith, John", "Bram Stoker"],
     ["Poe, Edgar Allan, 1809-1849", "Edgar Allan Poe"],
     ["Homer", "Homer"],
+    ["Doyle, Arthur Conan, Sir, 1859-1930, author", "Sir Arthur Conan Doyle"],
+    ["Baring-Gould, S. (Sabine), 1834-1924", "S. Baring-Gould"],
+    ["Radcliffe, Ann Ward, 1764-1823 [Editor]", "Ann Ward Radcliffe"],
     ["", "Unknown author"],
   ])("formats %s", (input, expected) => {
     expect(formatAuthor(input)).toBe(expected);

@@ -1,6 +1,7 @@
 import { parseChapters } from "@/lib/content/parse/chapters";
 import { checkQuality } from "@/lib/content/quality";
 import type { Chapter } from "@/lib/content/types";
+import { SourceError } from "@/lib/sources/http";
 import { SOURCES, sourceFor } from "@/lib/sources/registry";
 import type { SourceAdapter } from "@/lib/sources/types";
 import {
@@ -9,6 +10,7 @@ import {
   getCatalogBook,
   getCursor,
   listCandidates,
+  markAttempt,
   markReady,
   markRejected,
   setCursor,
@@ -38,7 +40,10 @@ async function prepare(book: CatalogBook): Promise<Chapter[] | null> {
     return null;
   }
   const chapters = parseChapters(await adapter.fetchText(verified));
-  const report = checkQuality(chapters, verified.title, { requireTitleMatch: adapter.requiresTitleMatch });
+  const report = checkQuality(chapters, verified.title, {
+    requireTitleMatch: adapter.requiresTitleMatch,
+    author: verified.author,
+  });
   if (!report.ok) {
     await markRejected(book.id, report.reasons.join("; "));
     return null;
@@ -64,8 +69,13 @@ export async function getChapters(bookId: string): Promise<Chapter[] | null> {
     try {
       return await prepare(book);
     } catch (error) {
-      // Network failures are not the book's fault: leave its status so it can be retried.
-      console.warn(`prepare ${bookId} failed: ${describe(error)}`);
+      if (error instanceof SourceError && error.permanent) {
+        await markRejected(bookId, `source unavailable: ${describe(error)}`);
+      } else {
+        // A network problem is not the book's fault: count the attempt and retry later.
+        await markAttempt(bookId);
+        console.warn(`prepare ${bookId} failed: ${describe(error)}`);
+      }
       return null;
     }
   })().finally(() => inflight.delete(bookId));
