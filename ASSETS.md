@@ -32,6 +32,13 @@ Book text is fetched live and cached briefly. It is not stored in this repositor
 | tsx                                         | MIT        |
 | @types/node, @types/react, @types/react-dom | MIT        |
 
+## Hosting services (free plans)
+
+| Service        | Use                                 |
+| -------------- | ----------------------------------- |
+| Vercel (Hobby) | Hosting and the daily scheduled job |
+| Turso (Free)   | Database (libSQL)                   |
+
 ## Media
 
 None yet. Ambient sound is synthesized in the browser. Illustrations are original SVG drawn in code.

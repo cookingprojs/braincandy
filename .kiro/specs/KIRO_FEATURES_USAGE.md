@@ -202,6 +202,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 
 - Owner feedback applied: the everyday look became a dark midnight library so trailers feel immersive, and the Kiroween look gained small original pumpkins, bats, cobweb, and candy corn at the screen edges, kept out of the reader.
 
+**2026-11-27, permanent database and daily job.**
+
+- Moved production data to a free Turso database, so the catalog, likes, and comments survive server restarts. Loaded the 78,518-entry Gutenberg index and both theme pools into it.
+- Added a daily Vercel Cron job that refreshes the index and checks more books for each theme.
+- Challenge: GitHub would not accept repository secrets from this environment, so the daily job runs on Vercel, which already holds the database credentials.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
