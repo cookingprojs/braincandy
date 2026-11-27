@@ -251,6 +251,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: the reader was split into a shell and two views behind one small interface, so both modes report and restore the same place. The browser test then found that scroll mode sometimes saved the wrong paragraph. The visibility observer only reports the paragraphs that changed, not all visible ones, so the reader now keeps the full set itself. A second fix covers the end of a chapter, where the page was too short to bring a paragraph to the top; the reader now tries again once the next chapter loads.
 - Verified in a headless browser at phone and desktop sizes: switching from scroll to pages and back kept the same paragraph; arrow keys and edge taps turned pages; turning past the last page opened the next chapter and turning back opened the previous chapter's last page; larger text kept the place; a reload kept the mode and the place; no line was cut at the bottom of a page; follow-along at 450 words a minute turned pages into the next chapter.
 
+**2026-11-27, bookmarks and contents.**
+
+- Built: a bookmark button in the reader toolbar, and a Contents panel with the book's bookmarks (opening words and chapter) and its chapter list. Choosing one opens the book there, in either reading mode. Reading settings gained a full-screen switch, shown only where the browser supports it.
+- Refactor: the settings panel's sheet became a shared `ReaderSheet`, so both panels look and behave the same. Clicks inside a sheet no longer reach the page behind it.
+- Verified in a headless browser at phone and desktop sizes: a bookmark saved the current paragraph and appeared in the list; choosing chapter 5 and then the bookmark returned to the same paragraph; bookmarks survived a reload and could be removed; bookmarking worked in page mode; full screen turned on and off.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

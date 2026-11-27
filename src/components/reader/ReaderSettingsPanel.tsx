@@ -1,7 +1,6 @@
 "use client";
 
-import { Minus, Plus, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { Minus, Plus } from "lucide-react";
 import {
   DEFAULT_SETTINGS,
   LIMITS,
@@ -12,6 +11,8 @@ import {
   type ReaderTheme,
   type ReaderWidth,
 } from "@/lib/reading/settings";
+import { ReaderSheet } from "./ReaderSheet";
+import { useFullscreen } from "./useFullscreen";
 import styles from "./ReaderSettingsPanel.module.css";
 
 const LAYOUTS: Array<{ id: ReaderLayout; label: string }> = [
@@ -104,80 +105,68 @@ function Choice<T extends string>({
   );
 }
 
-/** Reading settings: reading mode, text size, font, spacing, page width, and reading theme. Changes apply at once. */
+/** Reading settings: reading mode, full screen, text size, font, spacing, page width, and reading theme. Changes apply at once. */
 export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
   const settings = useReaderSettings();
-  const dialog = useRef<HTMLDialogElement | null>(null);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
+  const fullscreen = useFullscreen();
 
   return (
-    <dialog
-      ref={dialog}
-      className={styles.sheet}
-      aria-labelledby="reader-settings-title"
-      onClose={onClose}
-      onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-    >
-      <div className={styles.panel}>
-        <header className={styles.header}>
-          <h2 id="reader-settings-title" className={styles.title}>
-            Reading settings
-          </h2>
+    <ReaderSheet id="reader-settings" title="Reading settings" closeLabel="Close reading settings" onClose={onClose}>
+      <Choice
+        label="Reading mode"
+        options={LAYOUTS}
+        value={settings.layout}
+        onChange={(layout) => updateSettings({ layout })}
+      />
+      <Choice label="Theme" options={THEMES} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
+      <Stepper
+        label="Text size"
+        value={settings.fontSize}
+        display={`${settings.fontSize}`}
+        limits={LIMITS.fontSize}
+        onChange={(fontSize) => updateSettings({ fontSize })}
+      />
+      <Choice label="Font" options={FONTS} value={settings.font} onChange={(font) => updateSettings({ font })} />
+      <Stepper
+        label="Line spacing"
+        value={settings.lineHeight}
+        display={settings.lineHeight.toFixed(1)}
+        limits={LIMITS.lineHeight}
+        onChange={(lineHeight) => updateSettings({ lineHeight })}
+      />
+      <Stepper
+        label="Paragraph spacing"
+        value={settings.paragraphSpacing}
+        display={settings.paragraphSpacing.toFixed(1)}
+        limits={LIMITS.paragraphSpacing}
+        onChange={(paragraphSpacing) => updateSettings({ paragraphSpacing })}
+      />
+      <Choice
+        label="Page width"
+        options={WIDTHS}
+        value={settings.width}
+        onChange={(width) => updateSettings({ width })}
+      />
+      {fullscreen.supported ? (
+        <div className={styles.field}>
+          <span className={styles.label}>Full screen</span>
           <button
             type="button"
-            className={styles.close}
-            onClick={() => dialog.current?.close()}
-            aria-label="Close reading settings"
+            className={`${styles.choice} ${styles.toggle}`}
+            aria-pressed={fullscreen.active}
+            onClick={fullscreen.toggle}
           >
-            <X aria-hidden="true" size={20} />
+            {fullscreen.active ? "On" : "Off"}
           </button>
-        </header>
-        <Choice
-          label="Reading mode"
-          options={LAYOUTS}
-          value={settings.layout}
-          onChange={(layout) => updateSettings({ layout })}
-        />
-        <Choice label="Theme" options={THEMES} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
-        <Stepper
-          label="Text size"
-          value={settings.fontSize}
-          display={`${settings.fontSize}`}
-          limits={LIMITS.fontSize}
-          onChange={(fontSize) => updateSettings({ fontSize })}
-        />
-        <Choice label="Font" options={FONTS} value={settings.font} onChange={(font) => updateSettings({ font })} />
-        <Stepper
-          label="Line spacing"
-          value={settings.lineHeight}
-          display={settings.lineHeight.toFixed(1)}
-          limits={LIMITS.lineHeight}
-          onChange={(lineHeight) => updateSettings({ lineHeight })}
-        />
-        <Stepper
-          label="Paragraph spacing"
-          value={settings.paragraphSpacing}
-          display={settings.paragraphSpacing.toFixed(1)}
-          limits={LIMITS.paragraphSpacing}
-          onChange={(paragraphSpacing) => updateSettings({ paragraphSpacing })}
-        />
-        <Choice
-          label="Page width"
-          options={WIDTHS}
-          value={settings.width}
-          onChange={(width) => updateSettings({ width })}
-        />
-        <button
-          type="button"
-          className={styles.reset}
-          onClick={() => updateSettings({ ...DEFAULT_SETTINGS, layout: settings.layout })}
-        >
-          Reset to defaults
-        </button>
-      </div>
-    </dialog>
+        </div>
+      ) : null}
+      <button
+        type="button"
+        className={styles.reset}
+        onClick={() => updateSettings({ ...DEFAULT_SETTINGS, layout: settings.layout })}
+      >
+        Reset to defaults
+      </button>
+    </ReaderSheet>
   );
 }
