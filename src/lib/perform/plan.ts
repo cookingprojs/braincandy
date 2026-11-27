@@ -22,6 +22,8 @@ export interface PlanInput {
   /** Space kept clear at the top (toolbar) and bottom (controls). */
   reserveTop: number;
   reserveBottom: number;
+  /** Space kept clear at each side (the open curtains). */
+  reserveSide?: number;
   hasFigures: boolean;
   /** Which side the figures stand on in wide layouts. Alternating gives the stage some life. */
   side: "left" | "right";
@@ -29,10 +31,15 @@ export interface PlanInput {
   words: number;
 }
 
-const MARGIN = 24;
+const BASE_MARGIN = 24;
+
+/** Width of each open curtain at the stage sides; matches `.open .panel` in Curtains.module.css. */
+export function curtainFrameWidth(stageWidth: number): number {
+  return Math.min(72, Math.max(10, stageWidth * 0.05));
+}
 const GAP = 24;
 /** Text never gets narrower than this, or shorter than this, so it stays comfortable to read. */
-export const MIN_TEXT_WIDTH = 260;
+export const MIN_TEXT_WIDTH = 240;
 export const MIN_TEXT_HEIGHT = 160;
 /** The widest comfortable line for reading, in pixels. */
 const MAX_TEXT_WIDTH = 680;
@@ -42,18 +49,19 @@ const CAST_ASPECT = 0.44;
 /** The cast never takes more than this share of the screen height, so it stays a scene, not a close-up. */
 const MAX_CAST_SHARE = 0.3;
 
-function centeredText(input: PlanInput, top: number, bottom: number): Box {
-  const width = Math.min(MAX_TEXT_WIDTH, input.width - MARGIN * 2);
+function centeredText(input: PlanInput, top: number, bottom: number, margin: number): Box {
+  const width = Math.min(MAX_TEXT_WIDTH, input.width - margin * 2);
   return { x: (input.width - width) / 2, y: top, width, height: Math.max(0, bottom - top) };
 }
 
 export function planStage(input: PlanInput): StagePlan {
-  const top = input.reserveTop + MARGIN / 2;
-  const bottom = input.height - input.reserveBottom - MARGIN / 2;
+  const MARGIN = Math.max(BASE_MARGIN, (input.reserveSide ?? 0) + 12);
+  const top = input.reserveTop + BASE_MARGIN / 2;
+  const bottom = input.height - input.reserveBottom - BASE_MARGIN / 2;
   const usable = bottom - top;
   const wide = input.width >= 900 && input.width > input.height;
 
-  if (!input.hasFigures) return { text: centeredText(input, top, bottom), figures: null };
+  if (!input.hasFigures) return { text: centeredText(input, top, bottom, MARGIN), figures: null };
 
   if (wide) {
     // Text on one side, the cast on the other, standing on the stage floor.
@@ -79,11 +87,11 @@ export function planStage(input: PlanInput): StagePlan {
   const figuresHeight = Math.min(Math.round(input.height * 0.24), Math.round((input.width - MARGIN * 2) * CAST_ASPECT));
   const textBottom = bottom - figuresHeight - GAP;
   if (figuresHeight < MIN_FIGURES.height || textBottom - top < MIN_TEXT_HEIGHT) {
-    return { text: centeredText(input, top, bottom), figures: null };
+    return { text: centeredText(input, top, bottom, MARGIN), figures: null };
   }
   const figuresWidth = Math.min(input.width - MARGIN * 2, Math.round(figuresHeight / CAST_ASPECT));
   return {
-    text: centeredText(input, top, textBottom),
+    text: centeredText(input, top, textBottom, MARGIN),
     figures: {
       x: (input.width - figuresWidth) / 2,
       y: bottom - figuresHeight,
