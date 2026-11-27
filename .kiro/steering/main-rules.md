@@ -5,7 +5,7 @@ inclusion: always
 
 BrainCandy: free, open-source (MIT) immersive reading platform. Frankenstein category, Kiroween 2026. Submission period October 30 to December 4, 2026. Repo name: `braincandy`.
 
-Full detail lives in `product-vision.md`, `hackathon-standards.md`, and `.kiro/specs/braincandy-core/requirements.md`. The decision log is `.kiro/specs/DECISION_LOG.md`.
+Start of a new session: read `session-handoff.md` (current state, next steps, working lessons). Full detail lives in `product-vision.md`, `hackathon-standards.md`, and `.kiro/specs/braincandy-core/requirements.md`. The decision log is `.kiro/specs/DECISION_LOG.md`.
 
 ## Process
 - Work spec-first: requirements, design, tasks, then code. Keep `tasks.md` and the decision log current so any session can resume from them.

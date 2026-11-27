@@ -1,0 +1,50 @@
+---
+inclusion: always
+---
+
+# Session Handoff (read at the start of every new session)
+
+Last updated: 2026-11-27. Update this file at the end of every session.
+
+## Where things are
+
+- Repo: `cookingprojs/braincandy` (private until the license flip). Work on feature branches, open a pull request into `main`, merge after checks pass. `main` deploys to https://braincandy-nine.vercel.app (Vercel Hobby). Branch protection is not configured; never push to `main` directly.
+- Database: Turso free plan (libSQL), Virginia region. Credentials live only in Vercel environment variables (`DATABASE_URL`, `DATABASE_AUTH_TOKEN`) and with the owner. Local development uses `data/braincandy.db` when `DATABASE_URL` is unset.
+- Daily job: Vercel Cron calls `/api/cron/daily` at 05:17 UTC (protected by `CRON_SECRET` in Vercel). It adds new Gutenberg index entries weekly, checks more books per theme within the daily budgets, and keeps Turso active.
+- `THEME_PREVIEW_DATE=2026-12-01` is set on Vercel so Kiroween shows before its window. It switches itself off once the date passes.
+- Spec status: `.kiro/specs/braincandy-core/tasks.md`. Decisions: `.kiro/specs/DECISION_LOG.md`. Submission notes: `.kiro/specs/KIRO_FEATURES_USAGE.md` (single source, add a Build Timeline entry per milestone).
+
+## Done
+
+Content pipeline (Gutenberg + Internet Archive, live fetch, rights/readability/title checks, size-limited text cache, starter shelves, full-text search), scene engine, Everyday and Kiroween themes with toggle, festive Kiroween details and interactive creatures, phone swipe feed, Netflix-style desktop home (hero, shelf rows, endless grid), search, generated trailers (scene backdrops, stick-figure theatre, atmospheric opening lines, genre styles, autoplay with auto-advance, tap to pause, preloading), community (likes, Threads-style comments, spoilers, reports, share, save), Library (Continue reading, Saved), scroll reader with saved position, free-tier guardrails, migrations, GitHub Actions checks.
+
+## Next: the reading stage ("living page")
+
+Build in this order (requirements R4, R5, R6, R7, R8; product spec sections 5C, 6, 7, 8, 9):
+
+1. Reader settings panel: font size, font family, line and paragraph spacing, margins, themes (dark, light, warm paper, high contrast). Toolbar hides while reading and returns on tap. Main navigation hidden while reading.
+2. Page mode alongside scroll mode, sharing one reading position; switching keeps the place. Bookmarks. Chapter navigation exists.
+3. Reading position model: one position (block and sentence) drives highlight, scene lookup, auto-scroll, and narration. Speed in words per minute. Silent reading advances the highlight at that speed; manual scroll sets it. Highlight can be hidden.
+4. Auto-scroll: start, pause, resume, speed, stop, without leaving the reader.
+5. Living page: the scene engine (`buildTimeline`, pass the previous chapter's end as `lead`) drives atmosphere around and behind the text. Atmosphere emerges gradually (moon rising, rain building, mist forming) and respects reduced motion. The page is the stage: illustrations and the stick-figure theatre (`src/components/stage/StickFigures.tsx`, `SceneBackdrop.tsx`) appear wherever the scene calls for, including gaps between paragraphs; the text layout makes room so nothing ever covers a word. Figure count depends on the scene. Still, loop, and short formats are chosen by scene fit, not as fallbacks. Signature: one small coloured accent with whimsical motion.
+6. Sound: ambient and ASMR textures synthesized with Web Audio (rain, wind, ocean, fire, night, forest, room), chosen automatically from the scene, gentle crossfades, never starts without the reader turning sound on.
+7. Narration: device text-to-speech with play, pause, speed, stop, highlighted words in sync; returning to silent reading keeps the place.
+8. Presets: Quiet, Atmosphere, Story Theatre, Soundscape, Read Along; every layer can still be switched individually.
+
+Then: AI covers and trailer scene pictures (needs the owner's Cloudflare Workers AI token), author publishing and print-on-demand with demo checkout, first-time bat guide, ghost mascot, README, license audit (`license-auditor` agent), accessibility review (`a11y-ux-reviewer` agent), demo script, license flip.
+
+## Working lessons (avoid repeating these mistakes)
+
+- Always `git fetch` before `git checkout -b <branch> origin/main`.
+- Prettier rewraps code after each format. Edit with exact current text (read the file first) or rewrite the whole file; a Python `str.replace` that does not match changes nothing silently, so assert that the old text exists.
+- Background processes do not survive between tool calls, and each call has a 2-minute limit. Start the server and run the browser test in the same call: `npx next build && (npx next start -p 3100 &) && node .scratch/<test>.mjs`.
+- The image viewer can show a cached copy of a screenshot with the same path; save new screenshots under new names in `.scratch/view/`.
+- `.scratch/` is git-ignored and holds test scripts and the local cron secret.
+- Check every claim in the browser before reporting it. Screens must be verified at phone (390x844) and desktop (1440x900) sizes.
+- The owner wants: no repeated questions, decisions made as lead dev and logged, plain language, professional interface text that never describes internal processes, nothing a reader has to wait for, and everything free.
+
+## Commands
+
+- `npm run check` runs formatting, lint, type check, and tests (the quality-gate hook runs it when a turn ends).
+- `npm run warm` checks books into each theme's pool (`THEME=kiroween|everyday`, `WARM_TARGET=n`).
+- `npm run starter-shelf` rebuilds `src/lib/catalog/starter-shelf.json` from checked books.
