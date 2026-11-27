@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Highlighter, Type } from "lucide-react";
+import { Bookmark, BookmarkCheck, Highlighter, TableOfContents, Type } from "lucide-react";
+import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
 import { loadProgress, saveProgress } from "@/lib/reading/progress";
 import { useReaderSettings } from "@/lib/reading/settings";
+import { ContentsPanel } from "./ContentsPanel";
 import { FollowAlongBar } from "./FollowAlongBar";
 import { PageView } from "./PageView";
 import { ReaderSettingsPanel } from "./ReaderSettingsPanel";
@@ -32,7 +34,8 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const { chapters, contents, state, openAt, openAtStart, appendNext, finished } = useBookChapters(bookId);
   const settings = useReaderSettings();
   const { hidden, onPageTap } = useAutoHide();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [panel, setPanel] = useState<"settings" | "contents" | null>(null);
+  const { bookmarks, add: addBookmark, remove: removeBookmark } = useBookmarks(bookId);
   const [current, setCurrent] = useState<BlockPosition>({ chapter: 0, block: 0 });
   const [target, setTarget] = useState<OpenTarget | null>(null);
   const [shownLayout, setShownLayout] = useState(settings.layout);
@@ -83,12 +86,19 @@ export function Reader({ bookId, title, author }: ReaderProps) {
     if (followActive) interrupt();
   }, [followActive, interrupt]);
 
-  const jumpTo = useCallback(
-    (index: number) => {
-      void openAt(index).then((ok) => ok && setTarget((t) => ({ chapter: index, block: 0, key: (t?.key ?? 0) + 1 })));
+  const openPlace = useCallback(
+    (place: BlockPosition) => {
+      void openAt(place.chapter).then((ok) => ok && setTarget((t) => ({ ...place, key: (t?.key ?? 0) + 1 })));
     },
     [openAt],
   );
+
+  const marked = bookmarks.some((b) => b.chapter === current.chapter && b.block === current.block);
+  const toggleBookmark = () => {
+    if (marked) return removeBookmark(current);
+    const block = chapters.find((c) => c.index === current.chapter)?.blocks[current.block];
+    addBookmark(current, block && block.kind !== "break" ? excerptOf(block.text) : "");
+  };
 
   const chapterTitle = contents.find((c) => c.index === current.chapter)?.title;
   const readingStyle = {
@@ -135,18 +145,26 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           <span className={styles.bookTitle}>{title}</span>
           {chapterTitle ? <span className={styles.chapterTitle}>{chapterTitle}</span> : null}
         </div>
-        {contents.length > 1 ? (
-          <label className={styles.contents}>
-            <span className="visually-hidden">Go to chapter</span>
-            <select value={current.chapter} onChange={(e) => jumpTo(Number(e.target.value))}>
-              {contents.map((c) => (
-                <option key={c.index} value={c.index}>
-                  {c.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
+        <button
+          type="button"
+          className={styles.toolButton}
+          onClick={() => setPanel("contents")}
+          aria-label="Contents and bookmarks"
+          title="Contents and bookmarks"
+        >
+          <TableOfContents aria-hidden="true" size={20} />
+        </button>
+        <button
+          type="button"
+          className={styles.toolButton}
+          onClick={toggleBookmark}
+          disabled={chapters.length === 0}
+          aria-pressed={marked}
+          aria-label="Bookmark this place"
+          title={marked ? "Remove bookmark" : "Bookmark this place"}
+        >
+          {marked ? <BookmarkCheck aria-hidden="true" size={20} /> : <Bookmark aria-hidden="true" size={20} />}
+        </button>
         <button
           type="button"
           className={styles.toolButton}
@@ -160,7 +178,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         <button
           type="button"
           className={styles.toolButton}
-          onClick={() => setSettingsOpen(true)}
+          onClick={() => setPanel("settings")}
           aria-label="Reading settings"
           title="Reading settings"
         >
@@ -193,7 +211,17 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           onStop={follow.stop}
         />
       ) : null}
-      {settingsOpen ? <ReaderSettingsPanel onClose={() => setSettingsOpen(false)} /> : null}
+      {panel === "settings" ? <ReaderSettingsPanel onClose={() => setPanel(null)} /> : null}
+      {panel === "contents" ? (
+        <ContentsPanel
+          contents={contents}
+          bookmarks={bookmarks}
+          currentChapter={current.chapter}
+          onOpen={openPlace}
+          onRemoveBookmark={removeBookmark}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -120,18 +120,6 @@
   font-size: 0.8rem;
 }
 
-.contents select {
-  max-width: 9rem;
-  min-height: 40px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  background: var(--bg-raised);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.85rem;
-}
-
 .status {
   padding: var(--space-12) 0;
   text-align: center;

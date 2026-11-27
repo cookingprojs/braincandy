@@ -1,0 +1,88 @@
+"use client";
+
+import { Bookmark as BookmarkIcon, Trash2 } from "lucide-react";
+import type { Bookmark } from "@/lib/reading/bookmarks";
+import { closeSheet, ReaderSheet } from "./ReaderSheet";
+import type { BlockPosition } from "./readerView";
+import type { ContentsEntry } from "./useBookChapters";
+import styles from "./ContentsPanel.module.css";
+
+interface ContentsPanelProps {
+  contents: ContentsEntry[];
+  bookmarks: Bookmark[];
+  currentChapter: number;
+  onOpen: (place: BlockPosition) => void;
+  onRemoveBookmark: (place: BlockPosition) => void;
+  onClose: () => void;
+}
+
+/** The book's bookmarks and chapters. Choosing one opens the book there. */
+export function ContentsPanel({
+  contents,
+  bookmarks,
+  currentChapter,
+  onOpen,
+  onRemoveBookmark,
+  onClose,
+}: ContentsPanelProps) {
+  const chapterTitle = (index: number) => contents.find((c) => c.index === index)?.title ?? "";
+  const open = (place: BlockPosition) => (e: React.MouseEvent<HTMLElement>) => {
+    onOpen(place);
+    closeSheet(e.currentTarget);
+  };
+
+  return (
+    <ReaderSheet id="reader-contents" title="Contents" closeLabel="Close contents" onClose={onClose}>
+      <section aria-labelledby="bookmarks-heading">
+        <h3 id="bookmarks-heading" className={styles.heading}>
+          Bookmarks
+        </h3>
+        {bookmarks.length === 0 ? (
+          <p className={styles.empty}>
+            No bookmarks yet. Tap <BookmarkIcon aria-label="the bookmark button" size={14} /> to mark your place.
+          </p>
+        ) : (
+          <ul className={styles.list}>
+            {bookmarks.map((b) => (
+              <li key={`${b.chapter}:${b.block}`} className={styles.bookmark}>
+                <button type="button" className={styles.entry} onClick={open(b)}>
+                  <span className={styles.excerpt}>{b.excerpt || chapterTitle(b.chapter)}</span>
+                  <span className={styles.where}>{chapterTitle(b.chapter)}</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.remove}
+                  onClick={() => onRemoveBookmark(b)}
+                  aria-label={`Remove bookmark in ${chapterTitle(b.chapter)}`}
+                >
+                  <Trash2 aria-hidden="true" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {contents.length > 1 ? (
+        <section aria-labelledby="chapters-heading">
+          <h3 id="chapters-heading" className={styles.heading}>
+            Chapters
+          </h3>
+          <ol className={styles.list}>
+            {contents.map((c) => (
+              <li key={c.index}>
+                <button
+                  type="button"
+                  className={styles.entry}
+                  aria-current={c.index === currentChapter ? "location" : undefined}
+                  onClick={open({ chapter: c.index, block: 0 })}
+                >
+                  <span className={styles.excerpt}>{c.title}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+    </ReaderSheet>
+  );
+}

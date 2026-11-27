@@ -1,0 +1,79 @@
+.heading {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.empty svg {
+  vertical-align: -2px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bookmark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.entry {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entry:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.entry[aria-current="location"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.excerpt {
+  font-size: 0.95rem;
+}
+
+.where {
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
