@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Type } from "lucide-react";
+import { Highlighter, Type } from "lucide-react";
 import { loadProgress, saveProgress } from "@/lib/reading/progress";
 import { useReaderSettings } from "@/lib/reading/settings";
 import { ReaderSettingsPanel } from "./ReaderSettingsPanel";
 import { useAutoHide } from "./useAutoHide";
+import { FollowAlongBar } from "./FollowAlongBar";
 import { InlineText } from "./InlineText";
+import { SentenceText } from "./SentenceText";
+import { useFollowAlong } from "./useFollowAlong";
 import { useBookChapters } from "./useBookChapters";
 import styles from "./ScrollReader.module.css";
 
@@ -30,6 +33,18 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
   const restoreTarget = useRef<{ chapter: number; block: number } | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const endSentinel = useRef<HTMLDivElement | null>(null);
+  const currentRef = useRef(current);
+
+  // The block just below the toolbar, read from the page itself so it is exact even right
+  // after a scroll. Falls back to the last tracked position when the point lands in a gap.
+  const topBlock = useCallback(() => {
+    const el = document
+      .elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.2)
+      ?.closest<HTMLElement>("[data-block]");
+    if (el) return { chapter: Number(el.dataset.chapter), block: Number(el.dataset.block) };
+    return currentRef.current;
+  }, []);
+  const follow = useFollowAlong(chapters, topBlock, finished);
 
   // Open the book where the reader left off.
   useEffect(() => {
@@ -63,6 +78,7 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
         const el = visible.target as HTMLElement;
         const position = { chapter: Number(el.dataset.chapter), block: Number(el.dataset.block) };
         setCurrent(position);
+        currentRef.current = position;
         if (saveTimer.current) clearTimeout(saveTimer.current);
         saveTimer.current = setTimeout(() => saveProgress(bookId, position, { title, author }), SAVE_DELAY_MS);
       },
@@ -143,6 +159,16 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
         ) : null}
         <button
           type="button"
+          className={styles.toolButton}
+          onClick={follow.active ? follow.stop : follow.start}
+          aria-pressed={follow.active}
+          aria-label="Follow along"
+          title="Follow along"
+        >
+          <Highlighter aria-hidden="true" size={20} />
+        </button>
+        <button
+          type="button"
           className={styles.settingsButton}
           onClick={() => setSettingsOpen(true)}
           aria-label="Reading settings"
@@ -171,7 +197,15 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
                 if (block.kind === "break") return <hr key={id} id={id} className={styles.sceneBreak} {...data} />;
                 return (
                   <p key={id} id={id} className={styles.paragraph} {...data}>
-                    <InlineText text={block.text} />
+                    <SentenceText
+                      text={block.text}
+                      blockId={id}
+                      active={
+                        follow.position?.chapter === chapter.index && follow.position.block === block.index
+                          ? follow.position.sentence
+                          : null
+                      }
+                    />
                   </p>
                 );
               })}
@@ -190,6 +224,16 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
           </footer>
         ) : null}
       </main>
+      {follow.active ? (
+        <FollowAlongBar
+          playing={follow.playing}
+          pace={follow.pace}
+          onPlay={follow.play}
+          onPause={follow.pause}
+          onPace={follow.setPace}
+          onStop={follow.stop}
+        />
+      ) : null}
       {settingsOpen ? <ReaderSettingsPanel onClose={() => setSettingsOpen(false)} /> : null}
     </div>
   );

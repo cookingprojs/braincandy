@@ -216,3 +216,34 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* Follow-along highlight. Only the background changes, so the words keep their exact look. */
+.paragraph :global(.reading-highlight) {
+  border-radius: 0.2em;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color var(--duration-m) var(--ease-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paragraph :global(.reading-highlight) {
+    transition: none;
+  }
+}
+
+.toolButton {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.toolButton[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
