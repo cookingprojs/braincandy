@@ -3,7 +3,12 @@
  * and case-insensitive. There are no prefix wildcards: "wind" must not match "window", and
  * "mist" must not match "mistress". To extend, follow `.kiro/skills/scene-rules/SKILL.md`.
  */
-export type SignalCategory = "environment" | "weather" | "time" | "mood" | "action" | "cast";
+/**
+ * Categories. The scene timeline follows environment, weather, time, mood, action, and cast.
+ * The stage director also reads vehicle, size, height, and cue from each passage.
+ */
+export type SignalCategory =
+  "environment" | "weather" | "time" | "mood" | "action" | "cast" | "vehicle" | "size" | "height" | "cue";
 
 export interface SignalDef {
   id: string;
@@ -268,6 +273,88 @@ export const SIGNALS: SignalDef[] = [
     category: "action",
     weight: 1.2,
     terms: words("dance danced dancing waltz waltzed"),
+  },
+  {
+    id: "fly",
+    category: "action",
+    weight: 1.3,
+    terms: words("fly flew flying flown soar soared soaring hovered"),
+  },
+  // Vehicles: how the cast travels.
+  {
+    id: "carriage",
+    category: "vehicle",
+    weight: 1.2,
+    terms: words("carriage carriages coach coaches chaise cab diligence wagon cart"),
+  },
+  {
+    id: "horse",
+    category: "vehicle",
+    weight: 1.1,
+    terms: words("horse horses rode riding horseback gallop galloped galloping steed"),
+  },
+  {
+    id: "sledge",
+    category: "vehicle",
+    weight: 1.3,
+    terms: words("sledge sledges sled sleds sleigh"),
+  },
+  {
+    id: "ship",
+    category: "vehicle",
+    weight: 1,
+    terms: words("ship ships vessel boat boats sailed sailing sails"),
+  },
+  {
+    id: "train",
+    category: "vehicle",
+    weight: 1.3,
+    terms: words("train trains railway locomotive"),
+  },
+  {
+    id: "balloon",
+    category: "vehicle",
+    weight: 1.4,
+    terms: words("balloon balloons"),
+  },
+  {
+    id: "plane",
+    category: "vehicle",
+    weight: 1.4,
+    terms: words("aeroplane aeroplanes airplane airplanes aircraft airship"),
+  },
+  // Size: who is much bigger or smaller than an ordinary figure.
+  {
+    id: "giant",
+    category: "size",
+    weight: 1.3,
+    terms: words("giant giants giantess gigantic colossal colossus titan"),
+  },
+  {
+    id: "small",
+    category: "size",
+    weight: 1,
+    terms: words("dwarf dwarfs fairy fairies elf elves pixie tiny infant child children babe"),
+  },
+  // Height: places to fall from or climb to.
+  {
+    id: "height",
+    category: "height",
+    weight: 1.2,
+    terms: words("cliff cliffs precipice precipices summit peak abyss chasm tower towers ledge brink heights"),
+  },
+  // Cues: moments that get a cartoon mark (an exclamation, a question).
+  {
+    id: "surprise",
+    category: "cue",
+    weight: 1,
+    terms: words("suddenly startled surprised gasped exclaimed"),
+  },
+  {
+    id: "confusion",
+    category: "cue",
+    weight: 1,
+    terms: words("puzzled confused perplexed bewildered wondered"),
   },
   // Cast size hints. Common words such as "people" or "party" are left out on purpose.
   {

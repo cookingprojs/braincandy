@@ -278,6 +278,13 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: the first browser check measured silence. The test place was a short letter where the scene had no sound and the page could not scroll to the stormy paragraph. Testing in Perform at the storm passage measured a real signal. That also showed that a scene with no particular sound would leave the button doing nothing, so it now plays a soft room tone.
 - Verified in a headless browser: no audio context exists before the reader taps; after the tap the context runs and the storm passage measures an RMS level of 0.065; turning sound off suspends audio; after a reload sound is off again.
 
+**2026-11-27, the stage director.**
+
+- Owner direction: the figures looked like they were hanging out. The owner asked for a director who uses the whole page and the signatures of classic animation.
+- Built: a pure, tested director that turns each passage into a shot. A fall from a precipice now starts at the cliff edge at the top of the stage and tumbles down to land in a puff of dust, with an "!". Birds and aeroplanes cross the sky. Riders travel by carriage, horse, sledge with dogs, ship, train with smoke, or balloon, entering at one corner and fading out at the other. A giant towers over an ordinary figure. Speakers take turns with speech bubbles. Love shows floating hearts, fear sweat drops, anger steam, and joy or wonder sparkles.
+- Challenges: a gallery page with twenty sample sentences showed speech bubbles drawn at the speakers' feet. A CSS animation was replacing the SVG placement transform, so the animated group now sits inside the placed one. Riders in a train or plane looked like they were standing on the roof, so enclosed vehicles now draw their body over the riders' legs.
+- Verified: unit and property tests for the director (a descent always has a height reason, vehicles carry at most three riders, every choice is explained) and for the planner's tall shots. The gallery was checked shot by shot, and Perform was checked at phone and desktop sizes: a smiling walker, then a sailboat crossing with a face full of wonder and sparkles. The Perform regression gave the same results.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

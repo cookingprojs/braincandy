@@ -100,11 +100,15 @@ interface FigureProps {
   emotion: Emotion;
   /** Offsets this figure's timing so a cast never moves in lockstep. */
   delay: number;
+  /** Where the feet stand. The trailer theatre's floor is at 40. */
+  ground?: number;
+  /** Size relative to an ordinary figure: a giant is about 2, a child about 0.6. */
+  scale?: number;
 }
 
-export function Figure({ x, facing, action, emotion, delay }: FigureProps) {
+export function Figure({ x, facing, action, emotion, delay, ground = 40, scale = 1 }: FigureProps) {
   return (
-    <g transform={`translate(${x} 40) scale(${facing} 1)`}>
+    <g transform={`translate(${x} ${ground}) scale(${facing * scale} ${scale})`}>
       <g
         className={`${styles.figure} ${styles[`act-${action}`]} ${styles[`feel-${emotion}`]}`}
         style={{ animationDelay: `${-delay}s` }}

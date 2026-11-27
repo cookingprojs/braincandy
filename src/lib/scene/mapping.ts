@@ -27,7 +27,8 @@ export type PerformanceAction =
   | "climb"
   | "kneel"
   | "gaze"
-  | "dance";
+  | "dance"
+  | "fly";
 
 /** How the figures feel, shown by face and body language (a bowed head, trembling, a bounce). */
 export type Emotion = "neutral" | "joy" | "fear" | "sorrow" | "anger" | "love" | "wonder" | "calm";
@@ -180,6 +181,8 @@ export function pickPerformance(state: SceneState, atmosphere: AtmosphereId): Pe
       return { action: "kneel", figures: 1, format: "still", accent: accent ?? "candle" };
     case "gaze":
       return { action: "gaze", figures: Math.min(figures, 2), format: "loop", accent };
+    case "fly":
+      return { action: "fly", figures: Math.min(figures, 2), format: "loop", accent };
     case "dance":
       return { action: "dance", figures: Math.max(2, Math.min(figures, 4)), format: "loop", accent };
   }

@@ -29,6 +29,11 @@ export interface PlanInput {
   side: "left" | "right";
   /** Number of words in the passage. Long passages get a wider text area. */
   words: number;
+  /**
+   * Shots that use height (a fall, a flight, a climb). On phones their stage goes above the
+   * text instead of below it, so a fall can start high on the screen.
+   */
+  tall?: boolean;
 }
 
 const BASE_MARGIN = 24;
@@ -44,10 +49,10 @@ export const MIN_TEXT_HEIGHT = 160;
 /** The widest comfortable line for reading, in pixels. */
 const MAX_TEXT_WIDTH = 680;
 const MIN_FIGURES = { width: 140, height: 60 };
-/** Height to width of the figure theatre's drawing (its viewBox is 100 by 44). */
+/** Height to width of the figure theatre's floor strip on phones. */
 const CAST_ASPECT = 0.44;
-/** The cast never takes more than this share of the screen height, so it stays a scene, not a close-up. */
-const MAX_CAST_SHARE = 0.3;
+/** Share of a phone's usable height given to a tall shot above the text. */
+const TALL_SHARE = 0.4;
 
 function centeredText(input: PlanInput, top: number, bottom: number, margin: number): Box {
   const width = Math.min(MAX_TEXT_WIDTH, input.width - margin * 2);
@@ -64,26 +69,32 @@ export function planStage(input: PlanInput): StagePlan {
   if (!input.hasFigures) return { text: centeredText(input, top, bottom, MARGIN), figures: null };
 
   if (wide) {
-    // Text on one side, the cast on the other, standing on the stage floor.
+    // Text on one side; the whole other side, top to bottom, is the cast's stage.
     const textWidth = Math.min(MAX_TEXT_WIDTH, Math.round(input.width * (input.words > 45 ? 0.52 : 0.44)));
     const room = input.width - MARGIN * 2 - GAP - textWidth;
     if (room >= MIN_FIGURES.width) {
-      const figuresHeight = Math.min(usable, Math.round(room * CAST_ASPECT), Math.round(input.height * MAX_CAST_SHARE));
-      const figuresWidth = Math.min(room, Math.round(figuresHeight / CAST_ASPECT));
-      // The cast stands in the middle of its side; the text keeps its place by the other edge.
-      const figuresX =
-        input.side === "left"
-          ? MARGIN + (room - figuresWidth) / 2
-          : input.width - MARGIN - room + (room - figuresWidth) / 2;
+      const figuresX = input.side === "left" ? MARGIN : input.width - MARGIN - room;
       const textX = input.side === "left" ? MARGIN + room + GAP : MARGIN;
       return {
         text: { x: textX, y: top, width: textWidth, height: usable },
-        figures: { x: figuresX, y: bottom - figuresHeight, width: figuresWidth, height: figuresHeight },
+        figures: { x: figuresX, y: top, width: room, height: usable },
       };
     }
   }
 
-  // Tall or narrow screens: text above, the cast on the floor below it.
+  // Phones, tall shots: the cast's stage above, the text below.
+  if (input.tall) {
+    const stageHeight = Math.round(usable * TALL_SHARE);
+    const textTop = top + stageHeight + GAP;
+    if (stageHeight >= MIN_FIGURES.height && bottom - textTop >= MIN_TEXT_HEIGHT) {
+      return {
+        text: centeredText(input, textTop, bottom, MARGIN),
+        figures: { x: MARGIN, y: top, width: input.width - MARGIN * 2, height: stageHeight },
+      };
+    }
+  }
+
+  // Phones: text above, the cast on the floor below it.
   const figuresHeight = Math.min(Math.round(input.height * 0.24), Math.round((input.width - MARGIN * 2) * CAST_ASPECT));
   const textBottom = bottom - figuresHeight - GAP;
   if (figuresHeight < MIN_FIGURES.height || textBottom - top < MIN_TEXT_HEIGHT) {

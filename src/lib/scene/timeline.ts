@@ -1,8 +1,10 @@
 import type { Block } from "@/lib/content/types";
-import type { SignalCategory } from "./lexicon";
 import { mapScene } from "./mapping";
 import { dialogueSpeakers, scoreText, type SignalHit } from "./scoring";
 import type { SceneFrame, SceneReason, SceneState } from "./types";
+
+/** The categories the timeline follows. The director reads the others per passage. */
+type TrackedCategory = "environment" | "weather" | "time" | "mood" | "action" | "cast";
 
 interface Track {
   current: string | null;
@@ -10,7 +12,7 @@ interface Track {
   evidence: Map<string, { terms: Set<string>; fromBlock: number; best: number }>;
 }
 
-const DECAY: Record<SignalCategory, number> = {
+const DECAY: Record<TrackedCategory, number> = {
   environment: 0.9,
   weather: 0.85,
   time: 0.9,
@@ -23,7 +25,7 @@ const SWITCH_RATIO = 1.4;
 /** Evidence for a value is forgotten once its score decays below this. */
 const FORGET_BELOW = 0.05;
 /** Minimum accumulated score before a value is used at all. */
-const THRESHOLD: Record<SignalCategory, number> = {
+const THRESHOLD: Record<TrackedCategory, number> = {
   environment: 1.2,
   weather: 1.2,
   time: 1,
@@ -40,7 +42,7 @@ function newTrack(): Track {
  * Decays every score, then forgets values whose score has faded, so the reason shown for a
  * scene always comes from recent text and never from a passage read long ago.
  */
-function decay(track: Track, category: SignalCategory): void {
+function decay(track: Track, category: TrackedCategory): void {
   for (const [key, value] of track.scores) {
     const next = value * DECAY[category];
     if (next < FORGET_BELOW) {
@@ -54,7 +56,7 @@ function decay(track: Track, category: SignalCategory): void {
   }
 }
 
-function stepTrack(track: Track, category: SignalCategory, hits: SignalHit[], blockIndex: number): void {
+function stepTrack(track: Track, category: TrackedCategory, hits: SignalHit[], blockIndex: number): void {
   decay(track, category);
   for (const hit of hits) {
     if (hit.category !== category) continue;
@@ -86,7 +88,7 @@ function stepTrack(track: Track, category: SignalCategory, hits: SignalHit[], bl
   }
 }
 
-const CATEGORIES: SignalCategory[] = ["environment", "weather", "time", "mood", "action"];
+const CATEGORIES: TrackedCategory[] = ["environment", "weather", "time", "mood", "action"];
 
 /** Number of blocks from the end of the previous chapter used to carry the scene across. */
 export const LEAD_BLOCKS = 6;
@@ -100,7 +102,7 @@ export const LEAD_BLOCKS = 6;
  *             produced for them.
  */
 export function buildTimeline(blocks: Block[], lead: Block[] = []): SceneFrame[] {
-  const tracks = new Map<SignalCategory, Track>(CATEGORIES.map((c) => [c, newTrack()]));
+  const tracks = new Map<TrackedCategory, Track>(CATEGORIES.map((c) => [c, newTrack()]));
   const castTrack = newTrack();
   const frames: SceneFrame[] = [];
 
