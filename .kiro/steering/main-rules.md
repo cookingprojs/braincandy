@@ -12,7 +12,7 @@ Full detail lives in `product-vision.md`, `hackathon-standards.md`, and `.kiro/s
 - Make reversible decisions with best judgment and log each in the decision log. Stop and ask only for irreversible matters or account access.
 - Everything in the repo is professional and public-safe. No private notes, no future-product plans.
 - The repo starts private with no license file. Before submission (at least 3 days before December 4): add the MIT LICENSE, run the license/asset audit, check the repo for private info, then make it public.
-- Keep a record of real Kiro usage in `docs/KIRO_USAGE.md` and a dated build journal in `docs/BUILD_JOURNAL.md` (built, challenges, fixes, verified results). Update both at each milestone. They are the source for the Devpost write-up. Only record what actually happened.
+- Record every Kiro feature used, and a Build Timeline entry at each milestone (built, challenges, fixes, verified), in `.kiro/specs/KIRO_FEATURES_USAGE.md`, following its existing sections. It is the single source for the submission write-up. Only record what actually happened.
 - Never show a control that does nothing. Never fake success. Label demos as demos.
 
 ## Product

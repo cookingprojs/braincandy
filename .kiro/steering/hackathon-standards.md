@@ -70,7 +70,7 @@ Build a complete vertical slice before expanding.
 - Specs: requirements, acceptance criteria, tasks before major implementation.
 - Steering: vision, standards, conventions.
 - Hooks: formatting, linting, tests where they add value.
-- Document what Kiro enabled in the README.
+- Record what Kiro enabled in `.kiro/specs/KIRO_FEATURES_USAGE.md` and summarize it in the README.
 
 ## Submission readiness
 

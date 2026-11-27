@@ -1,161 +1,215 @@
 # Kiro Features Usage Tracker
 
 ## How This Works
-When you submit to Kiroween, your **public GitHub repo** is the proof that you built it during the hackathon. The `created_at` and `updated_at` timestamps on your repo, plus the commit history, will show judges you started and worked on it during Oct 30 - Dec 4, 2026.
 
-The **`.kiro/` directory** is your documentation of how you used Kiro's features. This file tracks everything.
+When we submit to Kiroween, the public GitHub repository is the proof that BrainCandy was built during the hackathon. The repository's creation date and commit history show the work happened during the submission period (October 30 to December 4, 2026).
+
+The `.kiro/` directory documents how we used Kiro. This file tracks every Kiro feature we used, with dates and the effect it had. It is the source for the submission write-up. Only things that actually happened are recorded here.
 
 ---
 
 ## 1. Specs (Spec-Driven Development)
 
 ### What We Used
-| Spec File | Purpose | Created Date | Last Updated |
-|-----------|---------|--------------|--------------|
-| `.kiro/specs/PROJECT_IDEA.md` | BrainCandy concept, Frankenstein category justification | | |
-| `.kiro/specs/TEMPLATE.md` | Template for future specs | | |
-| `.kiro/specs/RESEARCH_AND_DOPAMINE_DESIGN.md` | Dopamine psychology and UX research | | |
-| `.kiro/specs/KIRO_FEATURES_USAGE.md` | This file - tracking Kiro usage | | |
-| `.kiro/specs/PROTECTION_STRATEGY.md` | Open source, copyright, and legal compliance | | |
+
+| Spec File                                       | Purpose                                                                                                  | Created Date | Last Updated |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------ |
+| `.kiro/specs/PROJECT_IDEA.md`                   | BrainCandy concept, Frankenstein category justification                                                  | 2026-11-20   | 2026-11-20   |
+| `.kiro/specs/TEMPLATE.md`                       | Template for future specs                                                                                | 2026-11-20   | 2026-11-20   |
+| `.kiro/specs/RESEARCH_AND_DOPAMINE_DESIGN.md`   | Dopamine psychology and UX research                                                                      | 2026-11-20   | 2026-11-20   |
+| `.kiro/specs/braincandy-core/requirements.md`   | Numbered requirements R1 to R12 with acceptance statements, from the 53-page product spec and amendments | 2026-11-20   | 2026-11-27   |
+| `.kiro/specs/braincandy-core/design.md`         | Architecture, module map, key technical decisions                                                        | 2026-11-27   | 2026-11-27   |
+| `.kiro/specs/braincandy-core/tasks.md`          | Task plan; every task references requirement IDs and is ticked off as it ships                           | 2026-11-27   | 2026-11-27   |
+| `.kiro/specs/DECISION_LOG.md`                   | Every reversible decision, with the reason and how to undo it                                            | 2026-11-20   | 2026-11-27   |
+| `.kiro/specs/KIRO_FEATURES_USAGE.md`            | This file                                                                                                | 2026-11-20   | 2026-11-27   |
 
 ### How It Helped
-- Structured our thinking before coding
-- Created a shared understanding with Kiro about the project
-- Enabled spec-driven implementation later
-- Documented for submission requirements
+
+- Requirements were written and agreed before any code. Each task in `tasks.md` names the requirements it implements, so progress maps back to the product spec.
+- When the owner changed direction (autoplay and retention, author sales, holiday theme windows, AI covers), the requirements were updated first and the code followed.
+- The decision log lets any new session, or a judge, see why each choice was made.
 
 ---
 
 ## 2. Steering (Custom Rules & Conventions)
 
 ### What We Used
-| Steering File | Purpose | Created Date | Last Updated |
-|---------------|---------|--------------|--------------|
-| `.kiro/steering/PROJECT_PLAN.md` | Tech stack, tools, requirements, success criteria | | |
-| `.kiro/steering/COMMON_RULES.md` | Coding standards, git conventions, testing requirements | | |
-| `.kiro/steering/TASK_LIST.md` | Phase-by-phase task breakdown with checkboxes | | |
-| `.kiro/steering/SESSION_HISTORY.md` | Track progress, decisions, next steps per session | | |
-| `.kiro/steering/PROTECTION_STRATEGY.md` | Open source compliance, copyright rules, web scraping policy | | |
+
+| Steering File                              | Purpose                                                                                       | Inclusion | Created Date | Last Updated |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- | --------- | ------------ | ------------ |
+| `.kiro/steering/main-rules.md`             | One-page summary of every major rule, read first after any context reset                      | always    | 2026-11-20   | 2026-11-27   |
+| `.kiro/steering/product-vision.md`         | Product vision, living-page rules, audio rules, the 19 non-negotiable principles              | always    | 2026-11-20   | 2026-11-27   |
+| `.kiro/steering/hackathon-standards.md`    | Judging criteria, engineering, accessibility, licensing, submission standards                 | always    | 2026-11-20   | 2026-11-27   |
+| `.kiro/steering/COMMON_RULES.md`           | Coding standards, git conventions, testing requirements                                       | always    | 2026-11-20   | 2026-11-20   |
+| `.kiro/steering/PROJECT_PLAN.md`           | Early tech stack options and requirements                                                     | manual    | 2026-11-20   | 2026-11-20   |
+| `.kiro/steering/TASK_LIST.md`              | Phase-by-phase hackathon checklist                                                            | manual    | 2026-11-20   | 2026-11-20   |
+| `.kiro/steering/SESSION_HISTORY.md`        | Early session progress notes                                                                  | manual    | 2026-11-20   | 2026-11-20   |
+| `.kiro/steering/PROTECTION_STRATEGY.md`    | Open source compliance, copyright rules, web scraping policy                                  | manual    | 2026-11-20   | 2026-11-20   |
 
 ### How It Helped
-- Kiro always followed our coding standards
-- Steering docs made Kiro responses more consistent
-- Created a project-specific knowledge base
-- Documented for submission: "How did you leverage steering?"
+
+- The rules that matter most are loaded into every conversation: never change a word of a book, never show a control that does nothing, sound never starts without consent, everything shipped must be free for commercial use.
+- Inclusion modes keep context focused: core rules are always loaded, older planning notes only on request.
+- `main-rules.md` restores the project's key decisions after a long session is summarized, so work continues without re-explaining the project.
 
 ---
 
 ## 3. Hooks (Automated Workflows)
 
 ### What We Used
-| Hook Name | Trigger | Action | Created Date |
-|-----------|---------|--------|--------------|
-| (pending) | (pending) | (pending) | |
+
+| Hook Name                              | Trigger     | Action                                                                                                              | Created Date |
+| -------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Reload main rules at session start     | SessionStart | Prints `main-rules.md` into the new session                                                                         | 2026-11-27   |
+| Reload main rules after compaction     | PostCompact | Prints `main-rules.md` again after a long conversation is summarized                                                | 2026-11-27   |
+| Quality gate before finishing          | Stop        | Runs formatting check, lint, type check, and all tests. If anything fails, the agent must keep working and fix it. | 2026-11-27   |
 
 ### How It Helped
-- Auto-ran tests on save
-- Linted code automatically
-- Formatted files on commit
-- Documented for submission: "What specific workflows did you automate?"
+
+- The quality gate means the agent cannot end a turn with broken formatting, lint errors, type errors, or failing tests.
+- Kiro Web runs five hook events and file save is not one of them, so the gate runs when the agent finishes a turn instead of on every save.
+- The same checks also run on GitHub Actions for every push, together with a production build.
 
 ---
 
 ## 4. Custom Agents
 
 ### What We Used
-| Agent Name | Purpose | When Used |
-|------------|---------|-----------|
-| (pending) | (pending) | (pending) |
+
+| Agent Name           | Purpose                                                                                                 | When Used                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spec-reviewer`      | Read-only review of changes against requirement IDs, the principles, and architecture rules             | 2026-11-27, on the content pipeline and scene engine before any UI was built. Reported 4 blocking and 17 should-fix findings.                                    |
+| `license-auditor`    | Checks dependencies, assets, and book sources for commercial-use licenses and a complete `ASSETS.md`    | Planned before the repository is made public                                                                                                                    |
+| `a11y-ux-reviewer`   | Checks the running app for accessibility, responsive layout, reduced motion, and text overlap           | Planned once the reader settings and living pages exist                                                                                                         |
+| `introspect` (built in) | Answers questions from the official Kiro documentation                                               | 2026-11-27, to get the exact formats for agents, skills, steering inclusion modes, hooks, and MCP before creating them                                         |
+
+Skills (`.kiro/skills/`), created 2026-11-27: `asset-licensing` (procedure for adding any asset, book source, or dependency), `scene-rules` (how to extend the scene engine without per-book triggers), `public-repo-safety` (pre-commit check that nothing private or inaccurate is published).
 
 ### How It Helped
-- Research on complex topics
-- Code review assistance
-- Documentation generation
-- Documented for submission: "What specific workflows did you automate?"
+
+The spec-reviewer found real defects that tests had not caught. Three broke our own principles:
+
+- The scan cleaner deleted short lines such as "I" or "mix" that looked like numerals. It now only touches the first and last line of each scanned page.
+- Hyphen joining changed words ("well-known" to "wellknown") and could merge paragraphs. The hyphen is now kept as printed and blank lines are never crossed.
+- Open-ended word stems matched unrelated words ("window" as wind, "mistress" as mist, "gravely" as graveyard). The lexicon now lists exact word forms, with regression tests.
+
+It also found that an incomplete catalog download could switch a library off permanently, that permanent errors were retried forever, that the readability check only looked at the start of a book, and that scene explanations could cite old text. All were fixed.
 
 ---
 
 ## 5. PBT (Property-Based Testing)
 
 ### What We Used
-| PBT File | Purpose | Created Date |
-|----------|---------|--------------|
-| (pending) | (pending) | |
+
+| PBT File                                         | Purpose                                                                                                                 | Created Date |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `src/lib/content/parse/parse.test.ts`            | The parser never changes, drops, or reorders any character of a book. Sentence splitting always rebuilds the original. | 2026-11-27   |
+| `src/lib/scene/timeline.test.ts`                 | The scene engine is deterministic and every scene decision carries a reason                                            | 2026-11-27   |
+| `src/lib/sources/gutenberg/gutenberg.test.ts`    | The catalog CSV reader round-trips any field values                                                                     | 2026-11-27   |
+
+Tool: fast-check (MIT), run by Vitest. 70 tests in total, including the property tests.
 
 ### How It Helped
-- Automated testing of edge cases
-- Found bugs that unit tests missed
-- Verified algorithms work for all inputs
-- Documented for submission: "How did PBT improve your code quality?"
+
+- The "never change a word" principle from the product spec is a test, not a promise. It runs on random text on every check.
+- The CSV round-trip property found that a row with one empty quoted field was dropped.
+- Writing the properties made the rules precise. The parser test first counted space-separated words, which failed on a correctly joined hyphenated word. The real rule is that no character changes and only spacing may, and the test now checks exactly that.
 
 ---
 
 ## 6. MCP (Model Context Protocol)
 
 ### What We Used
-| MCP Tool | Purpose | Configuration |
-|----------|---------|---------------|
-| (pending) | (pending) | (pending) |
+
+| MCP Tool          | Purpose                                                                | Configuration                                                       |
+| ----------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Playwright MCP    | Lets the `a11y-ux-reviewer` agent drive a real browser                 | Declared inside `.kiro/agents/a11y-ux-reviewer.json` (not yet run)  |
+
+The workspace `.kiro/settings/mcp.json` is write-protected in Kiro Web, so the server is declared in the agent's own configuration, which Kiro supports.
 
 ### How It Helped
-- Connected external tools to Kiro
-- Added capabilities like databases, APIs, browsers
-- Enabled workflows that would otherwise be impossible
-- Documented for submission: "What sort of features did MCP enable?"
+
+- (pending: record here once the accessibility review runs through MCP)
 
 ---
 
 ## 7. Kiro Powers
 
 ### What We Used
-| Power | Purpose | When Used |
-|-------|---------|-----------|
-| (pending) | (pending) | (pending) |
 
-### How It Helped
-- Extended Kiro's capabilities
-- Simplified complex workflows
-- Documented for submission: "How did Powers help you build faster?"
+| Power       | Purpose | When Used |
+| ----------- | ------- | --------- |
+| (pending)   |         |           |
+
+Powers install globally, not per repository, so there is nothing to commit for them.
 
 ---
 
 ## 8. Vibe Coding
 
 ### What We Used
-| Conversation Topic | Kiro Help | Result |
-|--------------------|-----------|--------|
-| Project concept | Helped define Frankenstein category fit | PROJECT_IDEA.md |
-| Tech stack | Recommended MIT-compatible tools | PROJECT_PLAN.md |
-| Dopamine design | Research on psychology and UX | RESEARCH_AND_DOPAMINE_DESIGN.md |
-| Open source rules | Documented compliance strategy | PROTECTION_STRATEGY.md |
+
+| Conversation Topic             | Kiro Help                                                                                                                                                        | Result                                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Project concept                | Helped define the Frankenstein category fit                                                                                                                      | `PROJECT_IDEA.md`                                            |
+| Product spec                   | Turned a 53-page product specification and its amendment memos into steering files and numbered requirements                                                     | `product-vision.md`, `requirements.md`                       |
+| Tech stack                     | Checked every dependency's license before adding it                                                                                                              | `ASSETS.md`, decision log                                    |
+| Dopamine design                | Research on psychology and UX                                                                                                                                    | `RESEARCH_AND_DOPAMINE_DESIGN.md`                            |
+| Open source rules              | Documented compliance strategy                                                                                                                                   | `PROTECTION_STRATEGY.md`                                     |
+| Book sources                   | Researched which libraries allow automated access and how they mark public domain. Rejected uploader-set licence labels after finding a modern comic marked public domain. | Gutenberg and Internet Archive adapters                      |
+| Cover artwork                  | Compared free image models by license and free quota                                                                                                             | FLUX.1 schnell (Apache-2.0) chosen, requirement R12          |
+| Payments from Ethiopia         | Checked which payment providers work for the owner's country                                                                                                     | Demo checkout for the hackathon, provider interface for later |
 
 ### Most Impressive Code Generation
-| Task | Kiro's Work | Why It's Impressive |
-|------|-------------|---------------------|
-| (pending) | (pending) | (pending) |
+
+| Task                       | Kiro's Work                                                                                                                                                   | Why It's Impressive                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Scene engine               | A deterministic engine that reads any book and decides setting, weather, time, mood, action, and cast size, with smoothing so scenes do not flicker            | Works on every book with no per-book setup. In _Frankenstein_ chapter 5 it found the "dreary night of November", Victor rushing out, and his walk through the rainy streets.            |
+| Live library pipeline      | Live fetching with rights checks, readability checks, title matching, a size-limited cache, and a verified pool kept ahead of readers                           | Hundreds of thousands of books available without storing a library copy. Scans with broken text are rejected automatically.                                                        |
+
+### Build Timeline
+
+**2026-11-20 to 2026-11-27, planning.** Steering, requirements, decision log, custom agents, skills, and hooks were set up before code.
+
+**2026-11-27, content pipeline and scene engine.** Parser, scene engine, Gutenberg and Internet Archive adapters, quality checks.
+
+- Challenge: the Gutendex catalog service blocked or rate-limited requests. We moved to Project Gutenberg's own catalog files on its official mirror and stored only the index (titles, authors, subjects).
+- Challenge: one library's larger download counts crowded out the other. Books are now ranked within each library and the libraries are interleaved.
+- Challenge: in its first run, the scene engine read "rain still fell" as a character falling. An exclusion list fixed it.
+- Result: 26 verified books on the first live run, including _Frankenstein_, _Dracula_, Poe, _The Turn of the Screw_, _Jekyll and Hyde_, _The Phantom of the Opera_, and Blackwood's _John Silence_.
+
+**2026-11-27, first screens and deployment.** Discovery feed, book page, scroll reader with saved position, GitHub Actions, Vercel deployment.
+
+- Challenge: library catalog notes ("307 pages, 20 cm") were showing as descriptions. They are now detected and hidden.
+- Challenge: new readers landed on a title page and contents list. The reader now opens at the first story chapter.
+- Challenge: the Vercel project was created before the app existed and was set up as a static site. A `vercel.json` now sets the framework.
+- Verified: in a headless-browser run at phone and desktop sizes, the reader returned to the same paragraph after a reload. The live site filled its feed from the libraries within about two minutes of a cold start.
 
 ---
 
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
-- [ ] Public code repository with `.kiro` directory
-- [ ] Show how specs were used
-- [ ] Show how hooks were used  
-- [ ] Show how steering was used
-- [ ] Functional application URL
-- [ ] 3-minute demonstration video
-- [ ] Documentation of Kiro features used
+
+- [x] Code repository with `.kiro` directory (private until the license flip, see `main-rules.md`)
+- [x] Show how specs were used
+- [x] Show how hooks were used
+- [x] Show how steering was used
+- [x] Functional application URL
+- [ ] Repository made public with the MIT license detected by GitHub
+- [ ] 3-minute demonstration video, public on YouTube
+- [ ] Documentation of Kiro features used (this file, completed)
 
 ### What We'll Submit
-1. **GitHub Repository URL:** `[TO BE FILLED]`
+
+1. **GitHub Repository URL:** https://github.com/cookingprojs/braincandy
 2. **`.kiro/` Directory Contents:**
-   - Specs (PROJECT_IDEA.md, TEMPLATE.md, etc.)
-   - Steering (PROJECT_PLAN.md, COMMON_RULES.md, etc.)
-   - Hooks (as configured)
-   - PBT tests (if any)
-   - This file (KIRO_FEATURES_USAGE.md)
-3. **Functional URL:** `[TO BE FILLED]`
+   - Specs: `braincandy-core/` (requirements, design, tasks), decision log, this file, early planning notes
+   - Steering: main rules, product vision, hackathon standards, coding rules, early planning notes
+   - Hooks: main-rules reload (session start, after compaction), quality gate
+   - Agents: spec-reviewer, license-auditor, a11y-ux-reviewer
+   - Skills: asset-licensing, scene-rules, public-repo-safety
+3. **Functional URL:** https://braincandy-nine.vercel.app
 4. **Demo Video:** `[TO BE FILLED]`
 5. **This Documentation:** Complete usage of all Kiro features
 
@@ -163,10 +217,11 @@ The **`.kiro/` directory** is your documentation of how you used Kiro's features
 
 ## How to Update This File
 
-Each time you use a Kiro feature, add it here with:
+Each time a Kiro feature is used, add it here with:
+
 - The feature name
-- What file/tool/config was created
+- What file, tool, or configuration was created
 - The date
 - A brief description of how it helped
 
-When you finish, this becomes your submission documentation showing judges you mastered Kiro's capabilities.
+Add a Build Timeline entry at each milestone: what was built, the challenges and how they were solved, and what was verified.
