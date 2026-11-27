@@ -1,3 +1,6 @@
+---
+inclusion: manual
+---
 # Kiroween Project Task List
 
 ## Phase 1: Planning & Setup (Current)

@@ -1,3 +1,6 @@
+---
+inclusion: manual
+---
 # Session History & Progress Tracker
 
 ## Session: Initial Setup (November 20, 2026)

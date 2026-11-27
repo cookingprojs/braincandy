@@ -1,3 +1,6 @@
+---
+inclusion: manual
+---
 # Kiroween 2026 Project Plan
 
 ## Kiroween Winning Strategy (Based on Last Year's Winners)

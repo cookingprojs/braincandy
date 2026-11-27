@@ -1,3 +1,6 @@
+---
+inclusion: always
+---
 # Common Rules & Coding Standards
 
 ## Always Follow These Rules

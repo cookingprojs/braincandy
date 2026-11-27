@@ -1,3 +1,6 @@
+---
+inclusion: always
+---
 # Product Vision: BrainCandy
 
 BrainCandy is a free, open-source immersive reading platform (MIT licensed). It brings together book discovery, community, and a living reading environment.

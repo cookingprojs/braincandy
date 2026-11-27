@@ -1,3 +1,6 @@
+---
+inclusion: always
+---
 # Hackathon and Engineering Standards
 
 Project: Kiroween 2026, Frankenstein category (stitch together a chimera of technologies into one app). The Costume Contest angle (haunting UI) is a secondary design opportunity.

@@ -1,3 +1,6 @@
+---
+inclusion: always
+---
 # Main Rules (read this first after any context reset)
 
 BrainCandy: free, open-source (MIT) immersive reading platform. Frankenstein category, Kiroween 2026. Submission period October 30 to December 4, 2026. Repo name: `braincandy`.

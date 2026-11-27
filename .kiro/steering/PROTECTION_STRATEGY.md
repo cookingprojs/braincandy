@@ -1,3 +1,6 @@
+---
+inclusion: manual
+---
 # BrainCandy Protection & Open Source Strategy
 
 **Status:** Draft  
