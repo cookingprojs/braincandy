@@ -27,3 +27,17 @@ export function splitSentences(text: string): string[] {
   }
   return sentences;
 }
+
+/** Recently split blocks. Highlighting asks for the same blocks many times while reading. */
+const memo = new Map<string, string[]>();
+const MEMO_LIMIT = 2000;
+
+/** `splitSentences` with a small cache, for code that asks about the same block repeatedly. */
+export function sentencesOf(text: string): string[] {
+  const hit = memo.get(text);
+  if (hit) return hit;
+  if (memo.size >= MEMO_LIMIT) memo.clear();
+  const sentences = splitSentences(text);
+  memo.set(text, sentences);
+  return sentences;
+}
