@@ -13,6 +13,11 @@ interface SceneBackdropProps {
   accent: string;
   camera: "push" | "pan" | "drift";
   playing: boolean;
+  /**
+   * Draw the sky (moon, stars) and weather here. Perform turns this off because its living
+   * atmosphere layer draws them and lets them emerge over time.
+   */
+  sky?: boolean;
 }
 
 const SKIES: Record<AtmosphereId, [string, string]> = {
@@ -31,7 +36,7 @@ const SKIES: Record<AtmosphereId, [string, string]> = {
 
 function Moon({ accent }: { accent: string }) {
   return (
-    <g className={styles.far}>
+    <g className={`${styles.far} ${styles.sky}`}>
       <circle cx="78" cy="20" r="7" fill={accent} opacity="0.9" />
       <circle cx="78" cy="20" r="14" fill={accent} opacity="0.12" />
     </g>
@@ -51,7 +56,7 @@ function Stars() {
     [68, 30],
   ];
   return (
-    <g className={styles.far}>
+    <g className={`${styles.far} ${styles.sky}`}>
       {points.map(([x, y], i) => (
         <circle key={i} className={styles.star} cx={x} cy={y} r="0.6" style={{ animationDelay: `${i * 0.4}s` }} />
       ))}
@@ -220,7 +225,7 @@ function Weather({ atmosphere }: { atmosphere: AtmosphereId }) {
   return null;
 }
 
-export function SceneBackdrop({ atmosphere, accent, camera, playing }: SceneBackdropProps) {
+export function SceneBackdrop({ atmosphere, accent, camera, playing, sky = true }: SceneBackdropProps) {
   const [top, bottom] = SKIES[atmosphere];
   return (
     <div
@@ -228,10 +233,14 @@ export function SceneBackdrop({ atmosphere, accent, camera, playing }: SceneBack
       style={{ background: `linear-gradient(${top}, ${bottom})` }}
       aria-hidden="true"
     >
-      <svg className={styles.scene} viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice">
+      <svg
+        className={`${styles.scene} ${sky ? "" : styles.noSky}`}
+        viewBox="0 0 100 100"
+        preserveAspectRatio="xMidYMax slice"
+      >
         <Layers atmosphere={atmosphere} accent={accent} />
       </svg>
-      <Weather atmosphere={atmosphere} />
+      {sky ? <Weather atmosphere={atmosphere} /> : null}
     </div>
   );
 }

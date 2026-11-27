@@ -102,6 +102,20 @@ export function bookPassages(chapters: Chapter[]): Passage[] {
   return [...chapters].sort((a, b) => a.index - b.index).flatMap(chapterPassages);
 }
 
+/** The words a passage shows, joined, for scene analysis. */
+export function passageText(passage: Passage, chapter: Chapter): string {
+  return passage.parts
+    .map((part) => {
+      const block = chapter.blocks[part.block];
+      return block
+        ? sentencesOf(block.text)
+            .slice(part.first, part.last + 1)
+            .join("")
+        : "";
+    })
+    .join(" ");
+}
+
 /** Where a passage starts, for saving the reading position. */
 export function passageStart(passage: Passage): BlockPosition & { sentence: number } {
   const first = passage.parts[0]!;

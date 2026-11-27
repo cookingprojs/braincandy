@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import fc from "fast-check";
+import { SIGNALS } from "@/lib/scene/lexicon";
+import { buildTimeline } from "@/lib/scene/timeline";
+import { stagePassage } from "./staging";
+
+const frameFor = (text: string) => buildTimeline([{ index: 0, kind: "paragraph", text }]).at(-1) ?? null;
+
+describe("stagePassage", () => {
+  it("acts out what the passage says", () => {
+    expect(stagePassage("I sat down and wrote this letter to my sister by candlelight.", null).performance.action).toBe(
+      "write",
+    );
+    expect(stagePassage("She knelt by the bed and prayed.", null).performance.action).toBe("kneel");
+    expect(stagePassage("They embraced at the door.", null).performance).toMatchObject({
+      action: "embrace",
+      figures: 2,
+    });
+  });
+
+  it("shows two speakers for quoted dialogue", () => {
+    const staging = stagePassage('"Where are you going?" she asked. "Home," he said.', null);
+    expect(staging.performance).toMatchObject({ action: "talk", figures: 2 });
+  });
+
+  it("shows the mood on faces and in posture", () => {
+    expect(stagePassage("I wept in my misery and despair.", null).performance).toMatchObject({ emotion: "sorrow" });
+    expect(stagePassage("He trembled with terror and fear.", null).performance.emotion).toBe("fear");
+    expect(stagePassage("She laughed with joy and delight.", null).performance.emotion).toBe("joy");
+  });
+
+  it("keeps the scene's setting and its reasons", () => {
+    const frame = frameFor("Rain lashed the dark street; the rain would not stop.");
+    const staging = stagePassage("He walked on.", frame);
+    expect(staging.atmosphere).toBe("rain");
+    expect(staging.performance.action).toBe("umbrella");
+    expect(staging.reasons.map((r) => r.signal)).toContain("rain");
+  });
+
+  it("always puts someone on stage, and every chosen action and mood has a reason (property)", () => {
+    const vocabulary = SIGNALS.flatMap((s) => s.terms).concat(["the", "and", "she", "said", "quietly"]);
+    const text = fc.array(fc.constantFrom(...vocabulary), { minLength: 1, maxLength: 25 }).map((w) => w.join(" "));
+    fc.assert(
+      fc.property(text, (t) => {
+        const staging = stagePassage(t, null);
+        expect(staging.performance.figures).toBeGreaterThanOrEqual(1);
+        expect(staging.reasons.every((r) => r.terms.length > 0)).toBe(true);
+        const moods = SIGNALS.filter((s) => s.category === "mood").map((s) => s.id);
+        if (staging.performance.emotion && staging.performance.emotion !== "neutral")
+          expect(staging.reasons.some((r) => moods.includes(r.signal))).toBe(true);
+      }),
+    );
+  });
+});

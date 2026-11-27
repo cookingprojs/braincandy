@@ -213,3 +213,8 @@
     display: none;
   }
 }
+
+/* Perform draws its own emerging sky, so the fixed moon and stars step aside. */
+.noSky .sky {
+  display: none;
+}
