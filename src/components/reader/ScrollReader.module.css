@@ -1,13 +1,76 @@
 .reader {
-  --reading-size: 1.15rem;
+  --reading-size: 19px;
   --reading-leading: 1.75;
+  --reading-gap: 1em;
+  --reading-font: var(--font-reading);
   --reading-width: 36rem;
   min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  transition:
+    background-color var(--duration-m) var(--ease-soft),
+    color var(--duration-m) var(--ease-soft);
+}
+
+.narrow {
+  --reading-width: 30rem;
+}
+
+.wide {
+  --reading-width: 44rem;
+}
+
+/* Reading themes. They apply inside the reader only. Every pair meets WCAG AA contrast. */
+.reader[data-reader-theme="dark"] {
+  --bg: #11131a;
+  --bg-raised: #1b1e28;
+  --ink: #e9e4d8;
+  --ink-soft: #b5ae9f;
+  --ink-faint: #8d8678;
+  --line: #2a2e3a;
+  color-scheme: dark;
+}
+
+.reader[data-reader-theme="light"] {
+  --bg: #fbfaf7;
+  --bg-raised: #ffffff;
+  --ink: #1d1b18;
+  --ink-soft: #4d4840;
+  --ink-faint: #6e675c;
+  --line: #e4e0d8;
+  --accent: #a6461f;
+  --accent-ink: #ffffff;
+  color-scheme: light;
+}
+
+.reader[data-reader-theme="paper"] {
+  --bg: #f3ead7;
+  --bg-raised: #faf3e3;
+  --ink: #2f2617;
+  --ink-soft: #5a4d37;
+  --ink-faint: #75664c;
+  --line: #e0d3b8;
+  --accent: #9a4317;
+  --accent-ink: #fffaf0;
+  color-scheme: light;
+}
+
+.reader[data-reader-theme="contrast"] {
+  --bg: #000000;
+  --bg-raised: #111111;
+  --ink: #ffffff;
+  --ink-soft: #f0f0f0;
+  --ink-faint: #d0d0d0;
+  --line: #5a5a5a;
+  --accent: #ffd84d;
+  --accent-ink: #000000;
+  color-scheme: dark;
 }
 
 .toolbar {
   position: sticky;
   top: 0;
+  transition: transform var(--duration-m) var(--ease-soft);
   z-index: 10;
   display: flex;
   align-items: center;
@@ -16,6 +79,23 @@
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
+}
+
+/* Slides out of the way while reading; tap the page or scroll up to bring it back. */
+.toolbarHidden {
+  transform: translateY(-100%);
+}
+
+.settingsButton {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
 }
 
 .back {
@@ -84,8 +164,8 @@
 }
 
 .paragraph {
-  margin: 0 0 1em;
-  font-family: var(--font-reading);
+  margin: 0 0 var(--reading-gap);
+  font-family: var(--reading-font);
   font-size: var(--reading-size);
   line-height: var(--reading-leading);
   hyphens: manual;

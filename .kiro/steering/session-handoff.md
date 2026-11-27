@@ -22,7 +22,7 @@ Content pipeline (Gutenberg + Internet Archive, live fetch, rights/readability/t
 
 Build in this order (requirements R4, R5, R6, R7, R8; product spec sections 5C, 6, 7, 8, 9):
 
-1. Reader settings panel: font size, font family, line and paragraph spacing, margins, themes (dark, light, warm paper, high contrast). Toolbar hides while reading and returns on tap. Main navigation hidden while reading.
+1. Done: reader settings panel (`ReaderSettingsPanel`, `src/lib/reading/settings.ts`) and the auto-hiding toolbar (`useAutoHide`).
 2. Page mode alongside scroll mode, sharing one reading position; switching keeps the place. Bookmarks. Chapter navigation exists.
 3. Reading position model: one position (block and sentence) drives highlight, scene lookup, auto-scroll, and narration. Speed in words per minute. Silent reading advances the highlight at that speed; manual scroll sets it. Highlight can be hidden.
 4. Auto-scroll: start, pause, resume, speed, stop, without leaving the reader.

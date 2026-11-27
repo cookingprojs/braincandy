@@ -1,0 +1,98 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+/**
+ * Reading settings, kept in the browser. Every value is checked against its allowed range,
+ * so a damaged or old saved entry can never break the reader.
+ */
+export type ReaderTheme = "dark" | "light" | "paper" | "contrast";
+export type ReaderFont = "serif" | "sans";
+export type ReaderWidth = "narrow" | "medium" | "wide";
+
+export interface ReaderSettings {
+  /** Text size in pixels. */
+  fontSize: number;
+  font: ReaderFont;
+  /** Line height as a multiple of the text size. */
+  lineHeight: number;
+  /** Space after each paragraph, in multiples of the text size. */
+  paragraphSpacing: number;
+  width: ReaderWidth;
+  theme: ReaderTheme;
+}
+
+export const LIMITS = {
+  fontSize: { min: 15, max: 28, step: 1 },
+  lineHeight: { min: 1.4, max: 2.2, step: 0.1 },
+  paragraphSpacing: { min: 0.4, max: 2, step: 0.2 },
+} as const;
+
+export const DEFAULT_SETTINGS: ReaderSettings = {
+  fontSize: 19,
+  font: "serif",
+  lineHeight: 1.75,
+  paragraphSpacing: 1,
+  width: "medium",
+  theme: "dark",
+};
+
+const THEMES: ReaderTheme[] = ["dark", "light", "paper", "contrast"];
+const FONTS: ReaderFont[] = ["serif", "sans"];
+const WIDTHS: ReaderWidth[] = ["narrow", "medium", "wide"];
+const KEY = "braincandy:reader-settings";
+
+function clampTo(value: unknown, limits: { min: number; max: number; step: number }, fallback: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+  const stepped = Math.round(value / limits.step) * limits.step;
+  return Math.round(Math.min(limits.max, Math.max(limits.min, stepped)) * 100) / 100;
+}
+
+function oneOf<T extends string>(value: unknown, options: T[], fallback: T): T {
+  return options.find((o) => o === value) ?? fallback;
+}
+
+/** Turns any saved value into valid settings, filling gaps with the defaults. */
+export function sanitizeSettings(value: unknown): ReaderSettings {
+  const v = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+  return {
+    fontSize: clampTo(v.fontSize, LIMITS.fontSize, DEFAULT_SETTINGS.fontSize),
+    font: oneOf(v.font, FONTS, DEFAULT_SETTINGS.font),
+    lineHeight: clampTo(v.lineHeight, LIMITS.lineHeight, DEFAULT_SETTINGS.lineHeight),
+    paragraphSpacing: clampTo(v.paragraphSpacing, LIMITS.paragraphSpacing, DEFAULT_SETTINGS.paragraphSpacing),
+    width: oneOf(v.width, WIDTHS, DEFAULT_SETTINGS.width),
+    theme: oneOf(v.theme, THEMES, DEFAULT_SETTINGS.theme),
+  };
+}
+
+const listeners = new Set<() => void>();
+let cache: { raw: string | null; value: ReaderSettings } = { raw: null, value: DEFAULT_SETTINGS };
+
+function read(): ReaderSettings {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (raw !== cache.raw) cache = { raw, value: sanitizeSettings(raw ? JSON.parse(raw) : {}) };
+  } catch {
+    cache = { raw: null, value: DEFAULT_SETTINGS };
+  }
+  return cache.value;
+}
+
+export function updateSettings(change: Partial<ReaderSettings>): void {
+  const next = sanitizeSettings({ ...read(), ...change });
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // Storage can be unavailable; the change then lasts for this visit only.
+  }
+  listeners.forEach((notify) => notify());
+}
+
+function subscribe(notify: () => void): () => void {
+  listeners.add(notify);
+  return () => listeners.delete(notify);
+}
+
+export function useReaderSettings(): ReaderSettings {
+  return useSyncExternalStore(subscribe, read, () => DEFAULT_SETTINGS);
+}
