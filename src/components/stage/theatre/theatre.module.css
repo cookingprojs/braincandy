@@ -387,6 +387,14 @@
     body-bounce 0.4s ease-in-out infinite alternate;
 }
 
+/* Flying: stretched out, arms forward like a swimmer, legs trailing and kicking. */
+.act-fly {
+  animation:
+    legs-trail 0.7s ease-in-out infinite alternate,
+    arms-glide 1.4s ease-in-out infinite alternate,
+    body-fly 1.4s ease-in-out infinite alternate;
+}
+
 .act-sleep {
   animation: body-lie 4s ease-in-out infinite alternate;
 }
@@ -635,6 +643,21 @@
     --sh-f: 0deg;
     --th-b: -40deg;
     --sh-b: 30deg;
+  }
+}
+
+@keyframes legs-trail {
+  from {
+    --th-f: 6deg;
+    --sh-f: 10deg;
+    --th-b: 16deg;
+    --sh-b: 30deg;
+  }
+  to {
+    --th-f: 16deg;
+    --sh-f: 30deg;
+    --th-b: 6deg;
+    --sh-b: 10deg;
   }
 }
 
@@ -958,6 +981,21 @@
   }
 }
 
+@keyframes arms-glide {
+  from {
+    --ua-f: -170deg;
+    --fa-f: 0deg;
+    --ua-b: -150deg;
+    --fa-b: 0deg;
+  }
+  to {
+    --ua-f: -150deg;
+    --fa-f: -10deg;
+    --ua-b: -170deg;
+    --fa-b: -10deg;
+  }
+}
+
 /* Feelings, for figures that are only standing. */
 
 @keyframes arms-cheer {
@@ -1218,6 +1256,17 @@
   to {
     --y: -1.6px;
     --lean: 6deg;
+  }
+}
+
+@keyframes body-fly {
+  from {
+    --lean: 72deg;
+    --y: 0px;
+  }
+  to {
+    --lean: 76deg;
+    --y: -1px;
   }
 }
 
