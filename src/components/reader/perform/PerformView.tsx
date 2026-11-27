@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { bookPassages, passageIndexAt, passageStart, passageText } from "@/lib/perform/passages";
-import { directShot } from "@/lib/perform/direction";
+import { directShot, foleyFor } from "@/lib/perform/direction";
+import type { FoleyId } from "@/lib/audio/textures";
 import { curtainFrameWidth, planStage } from "@/lib/perform/plan";
 import { readingTimeMs } from "@/lib/reading/pace";
 import type { SentencePosition } from "@/lib/reading/position";
@@ -30,6 +31,8 @@ interface PerformViewProps extends ReaderViewProps {
   storyStart: number;
   openChapter(index: number): Promise<boolean>;
   appendNext(): void;
+  /** The sound of what the figures are doing in the current shot. */
+  onFoley(foley: FoleyId | null): void;
 }
 
 type Phase = "curtains" | "title" | "passages";
@@ -66,6 +69,7 @@ export function PerformView({
   storyStart,
   openChapter,
   appendNext,
+  onFoley,
 }: PerformViewProps) {
   const settings = useReaderSettings();
   const reducedMotion = useReducedMotion();
@@ -196,6 +200,8 @@ export function PerformView({
   const atmosphere: AtmosphereId =
     frame?.outputs.atmosphere && frame.outputs.atmosphere !== "none" ? frame.outputs.atmosphere : "night";
   const directed = settings.performFigures ? shot : null;
+  const foley = phase === "passages" && playing && directed ? foleyFor(directed) : null;
+  useEffect(() => onFoley(foley), [foley, onFoley]);
   const performance = directed?.performance ?? null;
   // The cast changes sides when the action changes, so a new moment reads as a new scene.
   const side = ((performance?.action.length ?? 0) + (passage?.chapter ?? 0)) % 2 === 0 ? "right" : "left";
