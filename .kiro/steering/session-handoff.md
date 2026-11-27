@@ -4,7 +4,7 @@ inclusion: always
 
 # Session Handoff (read at the start of every new session)
 
-Last updated: 2026-11-27. Update this file at the end of every session.
+Last updated: 2026-11-27 (Perform, staging, atmosphere, sound). Update this file at the end of every session.
 
 ## Where things are
 
@@ -20,7 +20,9 @@ Content pipeline (Gutenberg + Internet Archive, live fetch, rights/readability/t
 
 ## Perform mode (R4b)
 
-Built: `src/components/reader/perform/` (PerformView, Curtains, PassageText, PerformBar), `src/lib/perform/` (passages, stage planner), `src/lib/scene/chapter-scenes.ts`. Next for Perform: sound (task 4b.7), the shared atmosphere layer for scroll and page mode (4b.6), presets (4b.8).
+Built: `src/components/reader/perform/` (PerformView, Curtains, PassageText, PerformBar), `src/lib/perform/` (passages, stage planner, per-passage staging), `src/lib/scene/chapter-scenes.ts`, jointed figures in `src/components/stage/theatre/` (22 actions, 8 emotions, set pieces), the canvas atmosphere in `src/components/stage/atmosphere/` with recipes in `src/lib/stage/`, and scene sound (`src/lib/audio/textures.ts`, `src/components/audio/`). A sound button in the toolbar works in every mode.
+
+Next: the soft atmosphere layer behind the text in scroll and page mode (task 4b.6), presets (4b.8), narration (5.2), then the rest of the release list. Covers need the owner's Cloudflare account ID and Workers AI token.
 
 ## Next: the reading stage ("living page")
 
