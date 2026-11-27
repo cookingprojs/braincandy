@@ -1,0 +1,240 @@
+.stage {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.line,
+.prop {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.prop {
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.head {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.book,
+.accent {
+  fill: var(--accent);
+}
+
+.accentLine {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.handle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.glow {
+  filter: drop-shadow(0 0 2px var(--accent));
+}
+
+/* Limbs swing from the shoulder and the hip. */
+.armBack,
+.armFront,
+.legBack,
+.legFront {
+  transform-box: fill-box;
+}
+
+.armBack,
+.armFront {
+  transform-origin: 50% 0%;
+}
+
+.legBack,
+.legFront {
+  transform-origin: 0% 0%;
+}
+
+.figure *,
+.travel,
+.heart,
+.bird,
+.leafFall {
+  animation-play-state: paused;
+}
+
+.playing .figure *,
+.playing .travel,
+.playing .heart,
+.playing .bird,
+.playing .leafFall {
+  animation-play-state: running;
+}
+
+/* Loop and short performances move; still ones hold a pose. */
+.still .figure * {
+  animation: none !important;
+}
+
+.walk .legBack,
+.umbrella .legBack,
+.gather .legBack {
+  animation: swing 0.9s ease-in-out infinite alternate;
+}
+.walk .legFront,
+.umbrella .legFront,
+.gather .legFront {
+  animation: swing 0.9s ease-in-out infinite alternate-reverse;
+}
+.walk .armBack,
+.gather .armBack {
+  animation: swing 0.9s ease-in-out infinite alternate-reverse;
+}
+.walk .armFront,
+.gather .armFront {
+  animation: swing 0.9s ease-in-out infinite alternate;
+}
+
+.run .legBack {
+  animation: stride 0.45s ease-in-out infinite alternate;
+}
+.run .legFront {
+  animation: stride 0.45s ease-in-out infinite alternate-reverse;
+}
+.run .armBack,
+.run .armFront {
+  animation: stride 0.45s ease-in-out infinite alternate;
+}
+
+.talk .armFront {
+  animation: gesture 1.2s ease-in-out infinite alternate;
+}
+
+.wait .legFront,
+.warm .legFront {
+  animation: dangle 1.6s ease-in-out infinite alternate;
+}
+
+.stargaze .head,
+.mourn .head {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.stargaze .head {
+  transform: translate(-0.6px, -0.6px);
+}
+.mourn .head {
+  transform: translate(1px, 1.5px);
+}
+
+.fall {
+  transform-box: fill-box;
+  animation: tumble 2.4s ease-in-out infinite;
+}
+
+/* Walkers and runners cross the stage. */
+.loop:has(.walk) .travel,
+.loop:has(.umbrella) .travel {
+  animation: cross 16s linear infinite;
+}
+.short:has(.run) .travel {
+  animation: dash 5s ease-in-out infinite;
+}
+
+.heart {
+  animation: float 2.4s ease-in-out infinite;
+}
+.bird {
+  animation: flap 1.2s ease-in-out infinite alternate;
+}
+.leafFall {
+  animation: leaf 5s ease-in-out infinite;
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes stride {
+  from {
+    transform: rotate(-30deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+@keyframes gesture {
+  to {
+    transform: rotate(-50deg);
+  }
+}
+@keyframes dangle {
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes tumble {
+  40% {
+    transform: rotate(0);
+  }
+  55% {
+    transform: rotate(70deg) translate(4px, 2px);
+  }
+  80% {
+    transform: rotate(70deg) translate(4px, 2px);
+  }
+}
+@keyframes cross {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes dash {
+  from {
+    transform: translateX(-70px);
+  }
+  to {
+    transform: translateX(70px);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-4px) scale(1.15);
+  }
+}
+@keyframes flap {
+  to {
+    transform: translateY(-2px) scaleY(0.6);
+  }
+}
+@keyframes leaf {
+  from {
+    transform: translate(0, -4px) rotate(0);
+  }
+  to {
+    transform: translate(-10px, 30px) rotate(160deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation: none !important;
+  }
+}

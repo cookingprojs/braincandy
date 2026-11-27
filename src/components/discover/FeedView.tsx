@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BookCover } from "@/components/covers/BookCover";
+import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
 import { HalloweenCreature } from "./HalloweenCreature";
 import { prefetchOpening } from "@/lib/reading/prefetch";
 import type { ThemeLook } from "@/lib/themes/themes";
@@ -64,12 +64,20 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
   // Watch every card. The observer is rebuilt when the list changes, and it observes the
   // cards itself, so new cards are always watched.
   const list = useRef<HTMLOListElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  // When a trailer ends with autoplay on, move to the next book.
+  const showNext = useCallback((index: number) => {
+    const next = list.current?.querySelector<HTMLElement>(`li[data-index="${index + 1}"]`);
+    next?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const index = Number((entry.target as HTMLElement).dataset.index);
+          setActiveIndex(index);
           const here = books[index];
           const next = books[index + 1];
           if (here) prefetchOpening(here.id);
@@ -101,11 +109,13 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
       {books.map((book, index) => (
         <li key={book.id} className={styles.card} data-index={index}>
           {look === "kiroween" ? <HalloweenCreature index={index} /> : null}
-          <BookCover
-            bookId={book.id}
-            title={book.title}
-            author={book.author}
-            theme={look === "kiroween" ? "kiroween" : "standard"}
+          <TrailerPlayer
+            key={index === activeIndex ? `${book.id}-on` : book.id}
+            book={book}
+            look={look}
+            variant="card"
+            active={index === activeIndex}
+            onEnded={() => showNext(index)}
           />
           <div className={styles.details}>
             <h2 className={styles.title}>{book.title.split(/[;:]/)[0]}</h2>

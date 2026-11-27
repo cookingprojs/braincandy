@@ -75,6 +75,13 @@ export const SCHEMA: string[] = [
     value TEXT NOT NULL
   )`,
 
+  // One generated trailer per book (see src/lib/trailers).
+  `CREATE TABLE IF NOT EXISTS trailers (
+    book_id TEXT PRIMARY KEY REFERENCES books(id) ON DELETE CASCADE,
+    data TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
+
   `CREATE TABLE IF NOT EXISTS likes (
     book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
     user_id TEXT NOT NULL,

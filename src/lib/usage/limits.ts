@@ -24,6 +24,7 @@ export const RATE_LIMITS = {
   search: 20,
   feed: 60,
   chapters: 120,
+  trailers: 120,
 } as const;
 
 export type RateLimitKey = keyof typeof RATE_LIMITS;

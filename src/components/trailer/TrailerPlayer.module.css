@@ -1,0 +1,217 @@
+.player {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: #05060a;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 0 60px var(--trailer-glow, transparent);
+  color: #f6f1ff;
+}
+
+.card {
+  width: min(70vw, 300px);
+  aspect-ratio: 3 / 4;
+}
+
+.hero {
+  width: min(48vw, 680px);
+  aspect-ratio: 16 / 10;
+}
+
+/* While the trailer loads, the cover fills the frame so nothing looks unfinished. */
+.waiting {
+  display: grid;
+  place-items: center;
+  background: none;
+  box-shadow: none;
+}
+
+.waiting > * {
+  height: 100%;
+  width: auto;
+}
+
+/* The theatre is a small strip near the bottom, below the lines of text. */
+.theatre {
+  position: absolute;
+  right: 6%;
+  bottom: 12%;
+  left: 6%;
+  z-index: 2;
+}
+
+.hero .theatre {
+  right: 4%;
+  bottom: 12%;
+  left: auto;
+  width: 34%;
+}
+
+.text {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 12% 10% 30%;
+  text-align: center;
+  background: radial-gradient(70% 50% at 50% 45%, rgba(0, 0, 0, 0.45), transparent 75%);
+}
+
+.line {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
+  font-style: italic;
+  line-height: 1.5;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  text-wrap: balance;
+  animation-name: lineFade;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+.slide .line {
+  animation-name: lineSlide;
+}
+
+.type .line {
+  animation-name: lineType;
+}
+
+.hero .line {
+  font-size: clamp(1.2rem, 1.9vw, 1.7rem);
+}
+
+.titleCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  animation: titleIn 3.6s var(--ease-soft) both;
+}
+
+.titleText {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-shadow: 0 0 24px var(--trailer-glow);
+  text-wrap: balance;
+}
+
+.byline {
+  color: var(--trailer-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.controls {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: var(--space-3);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  opacity: 0.85;
+}
+
+.control {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  cursor: pointer;
+}
+
+.on {
+  border-color: var(--trailer-accent);
+  color: var(--trailer-accent);
+}
+
+.progress {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.progressBar {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--trailer-accent);
+  transition: width 100ms linear;
+}
+
+@keyframes lineFade {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  20%,
+  80% {
+    opacity: 1;
+    filter: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes lineSlide {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  18%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+
+@keyframes lineType {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  10% {
+    opacity: 1;
+  }
+  45%,
+  85% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes titleIn {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .titleCard {
+    animation: none !important;
+  }
+}

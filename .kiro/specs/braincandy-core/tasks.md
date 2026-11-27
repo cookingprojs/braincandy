@@ -36,13 +36,13 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 5.1 Ambient and ASMR synthesis engine following scenes [R7.1-R7.3]
 - [ ] 5.2 Narration with highlight sync [R7.4, R7.4a]
 - [ ] 5.3 Atmosphere canvas with gradual emergence [R6.1, R6.2]
-- [ ] 5.4 Stage layout and SVG performance theatre with accents [R6.3-R6.7]
+- [~] 5.4 Stage layout and SVG performance theatre with accents [R6.3-R6.7] (figures, actions, accents, scene backdrops built for trailers; reader stage next)
 - [ ] 5.5 Presets and per-layer settings [R8.1]
 
 ## 6. Discover and community
 - [ ] 6.1 Recommender with Halloween default, duplicate and multi-volume collapsing [R2.4, R1b.3]
-- [~] 6.2 Trailer feed with autoplay, auto-advance, continuous loading [R2.1-R2.3, R2.4a-c] (continuous feed and prefetch done; trailers next)
-- [ ] 6.3 Generated trailers for public-domain books [R2.7, R2.8]
+- [x] 6.2 Trailer feed with autoplay, auto-advance, continuous loading [R2.1-R2.3, R2.4a-c]
+- [x] 6.3 Generated trailers for public-domain books [R2.7, R2.8] (AI scene pictures pending the Cloudflare token)
 - [ ] 6.4 Likes, threaded comments, spoilers, report, share [R3]
 - [ ] 6.5 Library (saved, continue reading) [R2.4c]
 - [x] 6.6 Search by title or author across checked books and live library search

@@ -226,6 +226,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Steering: the free-tier guardrails became an always-loaded steering file. Applying it to existing code immediately found one violation (search over checked books scanned the table), which now uses a full-text index.
 - Verified in a headless browser at desktop size: 8 Kiroween rows and 7 Everyday rows, row arrows, the endless grid loading more books, no creature overlapping text, and phones still showing the swipe feed.
 
+**2026-11-27, trailers.**
+
+- Built: a trailer for every book, generated from the book itself and played live in the browser, with no video files. Each trailer shows an illustrated scene for the opening setting (snowy mountains for _Frankenstein_, a fireside for Sherlock Holmes), the opening's most atmospheric lines, the stick-figure theatre acting out what the scene engine detected, and a title card. Its pace and text motion follow the genre. Trailers autoplay muted, move to the next book when they end, and can be paused or have autoplay turned off.
+- Challenge: the first line picker chose lines full of map coordinates and half-sentences split at "Mrs.". It now uses the abbreviation-aware sentence splitter, requires whole sentences, and skips numbers. A test caught it picking "Breakfast was served … in the small dining room" only because it mentioned a room; lines now need a stronger scene signal.
+- Verified in a headless browser: the phone feed played a trailer and moved to the next book when it ended; pause and the autoplay switch worked and the choice was remembered; the desktop hero played the featured trailer.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
