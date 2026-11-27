@@ -8,11 +8,16 @@ import {
   updateSettings,
   useReaderSettings,
   type ReaderFont,
+  type ReaderLayout,
   type ReaderTheme,
   type ReaderWidth,
 } from "@/lib/reading/settings";
 import styles from "./ReaderSettingsPanel.module.css";
 
+const LAYOUTS: Array<{ id: ReaderLayout; label: string }> = [
+  { id: "scroll", label: "Scroll" },
+  { id: "page", label: "Pages" },
+];
 const THEMES: Array<{ id: ReaderTheme; label: string }> = [
   { id: "dark", label: "Dark" },
   { id: "light", label: "Light" },
@@ -99,7 +104,7 @@ function Choice<T extends string>({
   );
 }
 
-/** Reading settings: text size, font, spacing, page width, and reading theme. Changes apply at once. */
+/** Reading settings: reading mode, text size, font, spacing, page width, and reading theme. Changes apply at once. */
 export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
   const settings = useReaderSettings();
   const dialog = useRef<HTMLDialogElement | null>(null);
@@ -130,6 +135,12 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
             <X aria-hidden="true" size={20} />
           </button>
         </header>
+        <Choice
+          label="Reading mode"
+          options={LAYOUTS}
+          value={settings.layout}
+          onChange={(layout) => updateSettings({ layout })}
+        />
         <Choice label="Theme" options={THEMES} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
         <Stepper
           label="Text size"
@@ -159,7 +170,11 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
           value={settings.width}
           onChange={(width) => updateSettings({ width })}
         />
-        <button type="button" className={styles.reset} onClick={() => updateSettings(DEFAULT_SETTINGS)}>
+        <button
+          type="button"
+          className={styles.reset}
+          onClick={() => updateSettings({ ...DEFAULT_SETTINGS, layout: settings.layout })}
+        >
           Reset to defaults
         </button>
       </div>
