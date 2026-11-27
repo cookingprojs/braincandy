@@ -1,3 +1,4 @@
+import { allowRequest, visitorKey } from "@/lib/usage/rate-limit";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { topUpPool } from "@/lib/catalog/service";
 import { feedPage } from "@/lib/recommend/feed";
@@ -8,6 +9,9 @@ const AHEAD = 20;
 const MAX_LIMIT = 24;
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  if (!allowRequest("feed", visitorKey(request.headers))) {
+    return NextResponse.json({ error: "Too many requests. Please wait a moment and try again." }, { status: 429 });
+  }
   const params = request.nextUrl.searchParams;
   const offset = Math.max(0, Number(params.get("offset")) || 0);
   const limit = Math.min(MAX_LIMIT, Math.max(1, Number(params.get("limit")) || 8));

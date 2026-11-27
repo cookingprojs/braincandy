@@ -1,3 +1,4 @@
+import { allowRequest, visitorKey } from "@/lib/usage/rate-limit";
 import { NextResponse } from "next/server";
 import { getChapters } from "@/lib/catalog/service";
 import { firstStoryChapter } from "@/lib/content/front-matter";
@@ -7,9 +8,12 @@ import { firstStoryChapter } from "@/lib/content/front-matter";
  * live on first use. Public-domain text does not change, so responses are cached.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string; index: string }> },
 ): Promise<NextResponse> {
+  if (!allowRequest("chapters", visitorKey(request.headers))) {
+    return NextResponse.json({ error: "Too many requests. Please wait a moment and try again." }, { status: 429 });
+  }
   const { id, index } = await params;
   const chapterIndex = Number(index);
   if (!Number.isInteger(chapterIndex) || chapterIndex < 0) {

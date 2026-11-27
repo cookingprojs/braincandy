@@ -8,7 +8,19 @@ import { dedupeWorks } from "./dedupe";
  * Archive counts all-time views), so books are ranked within each source and the sources
  * are interleaved. Duplicate works and volumes of the same set are collapsed.
  */
-const SCAN_LIMIT = 600;
+const SCAN_LIMIT = 300;
+/** Ordered feeds are reused for a minute per server, so scrolling does not re-read the database. */
+const CACHE_MS = 60_000;
+const cache = new Map<string, { at: number; ordered: Promise<CatalogBook[]> }>();
+
+function orderedFeed(themeId: string): Promise<CatalogBook[]> {
+  const hit = cache.get(themeId);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.ordered;
+  const ordered = listReady({ themeId, limit: SCAN_LIMIT }).then((ready) => dedupeWorks(interleaveBySource(ready)));
+  cache.set(themeId, { at: Date.now(), ordered });
+  ordered.catch(() => cache.delete(themeId));
+  return ordered;
+}
 
 function interleaveBySource(books: CatalogBook[]): CatalogBook[] {
   // Sources take turns in registry order, so the curated classics lead the feed.
@@ -30,8 +42,7 @@ export interface FeedPage {
 }
 
 export async function feedPage(themeId: string, offset: number, limit: number): Promise<FeedPage> {
-  const ready = await listReady({ themeId, limit: SCAN_LIMIT });
-  const ordered = dedupeWorks(interleaveBySource(ready));
+  const ordered = await orderedFeed(themeId);
   const books = ordered.slice(offset, offset + limit);
   const next = offset + books.length;
   return { books, nextOffset: next < ordered.length ? next : null, poolSize: ordered.length };

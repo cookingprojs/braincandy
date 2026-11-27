@@ -79,3 +79,16 @@ describe("parseRightsRecord", () => {
     ).toBe(false);
   });
 });
+
+describe("full-text queries", () => {
+  it("turns reader input into quoted prefix terms, ignoring operators and punctuation", async () => {
+    const { ftsQuery } = await import("./index-store");
+    expect(ftsQuery('Poe "raven" OR NEAR(*)')).toBe('"poe"* "raven"* "or"* "near"*');
+    expect(ftsQuery("  !!  ")).toBeNull();
+  });
+
+  it("matches any theme tag on subjects", async () => {
+    const { tagQuery } = await import("./index-store");
+    expect(tagQuery(["ghost", "science fiction"])).toBe('subjects : ("ghost" OR "science fiction")');
+  });
+});

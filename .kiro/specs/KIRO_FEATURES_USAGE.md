@@ -208,6 +208,11 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Added a daily Vercel Cron job that refreshes the index and checks more books for each theme.
 - Challenge: GitHub would not accept repository secrets from this environment, so the daily job runs on Vercel, which already holds the database credentials.
 
+**2026-11-27, staying inside the free plans.**
+
+- Challenge: Turso charges for every row a query scans, not only the rows it returns. Each search scanned all 78,518 index rows, so about 6,000 searches would have used the month's read allowance, and the daily refresh rewrote every row.
+- Fix: searches and theme discovery use a full-text index (a search for "dracula" now reads a handful of rows); the refresh is weekly and adds only new books; daily budgets cap new-book checks and live library searches; per-visitor rate limits stop one visitor or bot from using the budgets; feed results are cached for a minute.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
