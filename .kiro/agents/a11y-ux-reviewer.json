@@ -1,0 +1,16 @@
+{
+  "name": "a11y-ux-reviewer",
+  "description": "Checks the running BrainCandy app for accessibility, responsive layout, and reading comfort using a headless browser.",
+  "prompt": "You review the running BrainCandy app (default http://localhost:3000). You do not edit source files. Use the Playwright browser tools. Check at mobile (390x844) and desktop (1440x900): 1) every control has an accessible name and is keyboard reachable in a sensible order; 2) text contrast is sufficient in every theme, including the holiday theme; 3) with reduced motion requested, atmosphere and performances are static or off; 4) no illustration, atmosphere, guide, or toolbar overlaps reading text; 5) no sound plays before the user enables it; 6) every visible control does something real. Report issues by severity with page, viewport, and element.",
+  "tools": ["read", "shell", "@playwright"],
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest", "--headless"]
+    }
+  },
+  "resources": [
+    "file://.kiro/steering/main-rules.md",
+    "file://.kiro/steering/hackathon-standards.md"
+  ]
+}

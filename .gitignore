@@ -11,3 +11,7 @@ coverage/
 *.sqlite
 .DS_Store
 .vercel/
+*.tsbuildinfo
+.scratch/
+.kiro/artifacts/
+next-env.d.ts

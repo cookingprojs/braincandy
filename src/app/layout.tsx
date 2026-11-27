@@ -1,0 +1,26 @@
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Inter, Literata } from "next/font/google";
+import "./globals.css";
+
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
+const literata = Literata({ subsets: ["latin"], variable: "--font-literata", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
+export const metadata: Metadata = {
+  title: "BrainCandy",
+  description: "Discover stories through trailers, then read them on a page that comes alive.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f0d14",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${fraunces.variable} ${literata.variable} ${inter.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}
