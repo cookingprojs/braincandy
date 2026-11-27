@@ -1,0 +1,56 @@
+# Main Rules (read this first after any context reset)
+
+BrainCandy: free, open-source (MIT) immersive reading platform. Frankenstein category, Kiroween 2026. Submission period October 30 to December 4, 2026. Repo name: `braincandy`.
+
+Full detail lives in `product-vision.md`, `hackathon-standards.md`, and `.kiro/specs/braincandy-core/requirements.md`. The decision log is `.kiro/specs/DECISION_LOG.md`.
+
+## Process
+- Work spec-first: requirements, design, tasks, then code. Keep `tasks.md` and the decision log current so any session can resume from them.
+- Make reversible decisions with best judgment and log each in the decision log. Stop and ask only for irreversible matters or account access.
+- Everything in the repo is professional and public-safe. No private notes, no future-product plans.
+- The repo starts private with no license file. Before submission (at least 3 days before December 4): add the MIT LICENSE, run the license/asset audit, check the repo for private info, then make it public.
+- Keep a record of real Kiro usage in `docs/KIRO_USAGE.md`. Only record what actually happened.
+- Never show a control that does nothing. Never fake success. Label demos as demos.
+
+## Product
+- Text extracted from any written content renders on the stage, so every feature works on every text. Words are never altered.
+- Discovery: trailers autoplay and auto-advance by default, continuous feed, controls always available. Retention is a goal and must never be coercive. Trailers are made by authors and community. We make them for the public-domain MVP books.
+- Positioning: brain candy, not brain rot. Benefits are described as intended, never as medical claims.
+- Reading: page and scroll modes, auto-scroll, highlighted reading combined with narration. The highlight position drives scene tracking. Speed is adjustable and shared with auto-scroll.
+- Scene engine: deterministic and explainable, driven by reading context, no hardcoded paragraph triggers, manual override always available.
+- Living pages: atmosphere emerges gradually, the page is the stage, scene-dependent figure counts, still/loop/short animation chosen by scene fit, tiny colored whimsical accents as signature. Nothing covers text. Respect reduced motion.
+- Sound: automatic scene-relevant ASMR from a documented library. Never starts without consent.
+- Presets: Quiet, Atmosphere, Story Theatre, Soundscape, Read Along.
+- Trailer comments look like threads, hidden until opened, one reply level, spoiler labels.
+- Authors publish for free, keep full copyright, and the platform takes no commission or royalty. Authors set their own price. Digital and physical. Physical copies use print-on-demand aggregated across authors at a threshold, with a transparent cost split. Checkout is a labeled demo.
+- First run: catalog seeded from free public-domain libraries. Default recommendations are Halloween-themed.
+- Holiday themes: four-month window each. Kiroween theme runs December 1 to March 31. Switched via the dark mode / holiday mood switch.
+- First-time guide: bat with brain candy flies in, drops the candy on the switch, skeleton finger points "tap here" until tapped, small dismiss, no audio, reduced-motion fallback.
+- Mascot: friendly ghost inspired by Kiro. Original artwork.
+
+## Licensing
+- Everything shipped must be free for commercial use: public domain, CC0, MIT, Apache-2.0, BSD, or attribution-only with the attribution recorded. No NonCommercial, NoDerivatives, or conflicting copyleft.
+- Document every asset and dependency in `ASSETS.md`.
+
+## Stack (logged)
+Next.js, TypeScript, SQLite, Canvas/SVG for the stage.
+
+## Out of scope
+Spotify playback, in-text comments, chapter-gated discussion, messaging, real-time AI animation, streaks, leaderboards.
+
+## License flip reminders
+GitHub detects the license from the contents of the `LICENSE` file, so the file must be a properly formatted, recognizable MIT license.
+
+Before the flip:
+- Create `LICENSE` at the repo root, using the unmodified standard MIT text with a copyright line (year and owner name). Do not add extra clauses or reword it, because that can stop GitHub from recognizing it.
+- Check that `package.json` has `"license": "MIT"`.
+- Run the dependency and asset license audit and the private-info scan.
+
+After the flip:
+- Confirm GitHub shows "MIT License" near the top of the repository page and in the About sidebar. Check with `gh api repos/{owner}/{repo} --jq .license` (expect `spdx_id: MIT`).
+- Confirm the repo is public, the `.kiro/` directory is visible, and the README, demo link and Kiro usage doc work.
+- Add the repo description and topics (for example `kiroween`) in the About section.
+- Fix anything that fails before submitting on Devpost.
+
+## Submission checklist
+Working app, public demo URL, public repo with MIT license and `.kiro/`, README (install, setup, usage, architecture, testing), demo video under 3 minutes on YouTube, Kiro usage write-up, third-party disclosure, reproducible setup.

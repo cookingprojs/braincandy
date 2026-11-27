@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Reload main rules at session start",
+      "trigger": "SessionStart",
+      "description": "Prints the main rules so project context is restored at the start of each session.",
+      "action": {
+        "type": "command",
+        "command": "cat /projects/sandbox/.kiro/steering/main-rules.md 2>/dev/null"
+      }
+    }
+  ]
+}

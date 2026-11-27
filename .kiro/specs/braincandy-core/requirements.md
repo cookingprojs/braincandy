@@ -1,0 +1,100 @@
+# Requirements: BrainCandy Core
+
+Source of truth for intent: `.kiro/steering/product-vision.md`. Standards: `.kiro/steering/hackathon-standards.md`.
+
+## R1. Content ingestion
+- R1.1 The app extracts text from any written content (books, chapters, stories, uploaded or fetched text) and renders it on the stage. The pipeline is content-agnostic, so every text works with every feature.
+- R1.2 Sources are plugged in through adapters (public-domain and openly licensed catalogs, author uploads).
+- R1.3 Each item records source, license, and permission metadata.
+- R1.4 Content is split into chapters and reading blocks. Original text is never modified.
+- R1.5 The catalog supports hundreds of books without per-book code changes.
+- R1.6 Third-party media (audio, art, fonts, libraries) must be free for commercial use: public domain, CC0, or permissive licenses (MIT, Apache-2.0, BSD). No NonCommercial or NoDerivatives licenses. Attribution-only licenses are allowed when the attribution is recorded.
+
+## R1b. Initial population and default theme
+- R1b.1 On first run, the catalog is seeded automatically from free public-domain and openly licensed libraries (for example Project Gutenberg, Standard Ebooks, Open Library, Wikisource), so the app is never empty.
+- R1b.2 Seeding is repeatable, runs through the ingestion adapters, and records source and license per item.
+- R1b.3 For this release, the default recommendations and the "Recommended for you" feed are Halloween-themed (gothic, horror, ghost stories, mystery, folklore). Personal signals refine them as they accumulate.
+- R1b.4 The default theme is a configuration value, so other seasons or themes can replace Halloween without code changes.
+
+## R2. Discover
+- R2.1 Discovery shows trailers with cover, title, author, genre, mood tags, spoiler-free description, like, comment, share, save, and start-reading actions.
+- R2.2 Trailers autoplay and advance automatically by default.
+- R2.3 The user can pause, mute, disable autoplay, leave, or start reading at any time. The setting persists.
+- R2.4 Recommendations use genre, mood, saved books, likes, and selected interests. Results are relevant and varied.
+- R2.4a Discovery is a continuous, retention-oriented feed. It loads more recommendations as the user continues and keeps surfacing books worth reading. Every item leads to real reading, so engagement turns into reading rather than empty scrolling.
+- R2.4b The feed never blocks leaving and never uses deceptive controls or pressure. Users can always stop, mute, disable autoplay, or start reading.
+- R2.4c Return visits are supported by "continue reading", saved books, and fresh recommendations.
+- R2.5 Trailers do not reveal major plot twists or endings.
+- R2.6 Trailers are created by authors and the community. Authors and community members can upload or link a trailer to a book.
+- R2.7 For the MVP's public-domain catalog, where no author exists, the project team creates the trailers. They use original or commercially free assets and are labeled as project-made.
+- R2.8 A book without a trailer still appears in discovery with a cover card and is readable.
+
+## R3. Community
+- R3.1 Like and unlike. Comments are hidden until opened. Replies are one level deep.
+- R3.2 Comments can be flagged as spoilers and are hidden behind a reveal control.
+- R3.3 Report content. Share by link and native share sheet where supported.
+
+## R4. Read
+- R4.1 Page mode and scroll mode over the same content. Switching preserves position.
+- R4.2 Font size and family, line and paragraph spacing, margins, and light, dark, warm-paper, and high-contrast themes.
+- R4.3 Bookmarks, chapter navigation, progress persistence, full-screen mode.
+- R4.4 Optional auto-scroll with start, pause, resume, speed, and stop.
+- R4.5 Toolbar hides during reading and returns on tap. Main navigation is hidden during reading.
+
+## R5. Scene context engine
+- R5.1 For any book, derive scene context (environment, time of day, weather, mood, actors, actions) from the text with a deterministic rules approach. Output is explainable.
+- R5.2 Every scene decision exposes the reason it was made (matched terms or rule).
+- R5.3 No hand-placed paragraph triggers. Optional author hints may refine results but are not required.
+- R5.4 The engine runs on any catalog book without per-book work.
+
+## R6. Living pages
+- R6.1 Atmosphere (snow, rain, mist, forest, ocean, night, fireplace, and others) follows scene context in Automatic mode. Manual selection overrides. Off is available.
+- R6.2 Atmosphere emerges gradually and respects reduced motion.
+- R6.3 The reading layout adapts around illustrations. Text remains readable, unchanged, and position-stable.
+- R6.4 Illustration format (still, loop, short animation) is chosen by scene fit.
+- R6.5 Stick-figure performances use scene-dependent figure counts and placement. They never overlap text.
+- R6.6 Small selectively colored accents with whimsical motion appear in illustrations.
+- R6.7 Reader can independently disable performances, animation, and illustrations.
+
+## R7. Immerse audio
+- R7.1 Ambient player: play, pause, volume, seamless loop, gentle crossfades.
+- R7.2 ASMR textures are selected automatically from scene context using an open-source library with documented licenses.
+- R7.3 Sound never starts without user consent. One soundscape source at a time with no conflicts.
+- R7.4 Narration via device text-to-speech with play, pause, speed, stop, and optional highlighting. Return to silent reading keeps position.
+- R7.4a Narration and highlighted reading are combined. The currently spoken or read word and sentence are highlighted in the text.
+- R7.4b The highlight position is the single reading-position signal. The scene context engine (R5), atmosphere, ASMR, illustrations, and performances read from it to know which scene is current.
+- R7.4c Reading speed is adjustable. Auto-scroll (R4.4) uses the same speed and highlight position, so scrolling, narration, and scenes stay in sync.
+- R7.4d Without narration, the highlight advances at the chosen reading speed, so scene tracking works in silent reading too. Manual scrolling updates the position, and the highlight can be hidden.
+- R3.4 Trailer comments are presented as threaded conversations, like a discussion thread per book (one reply level, per R3.1).
+- R7.5 Chapter playlist links open externally. The app works without them.
+
+## R8. Presets and settings
+- R8.1 Presets: Quiet, Atmosphere, Story Theatre, Soundscape, Read Along. Each feature remains individually adjustable.
+
+## R9. Author publishing and physical books
+- R9.1 Authors can publish books. Each book is free or priced, in digital and/or physical form.
+- R9.2 Public-domain books are free to read. Copyrighted books are purchased from the author.
+- R9.3 Physical copies are print-on-demand. Orders for physical books are aggregated across authors. When the combined threshold is reached, one bulk print request is made to reduce cost.
+- R9.4 Listings show cover, title, author, format, price, shipping estimate, threshold, progress toward threshold, and status.
+- R9.5 Publishing is free for authors. Authors keep full copyright and ownership of their work. The platform takes no royalty or commission from authors' sales, so prices stay affordable. Authors set their own price, including free.
+- R9.5a Print costs are split among authors by a documented, transparent formula: direct costs per title, shared costs pro rata, volume discounts passed through by units. The buyer sees the full price breakdown (author price, print cost, shipping) before committing.
+- R9.6 If a threshold is not reached, buyers are not charged, or are refunded.
+- R9.7 Checkout is a demo. It runs the full purchase flow (price breakdown, order record, library entitlement, threshold progress) through a payment-provider interface with a demo implementation. No money moves and no payment data is collected. The checkout and order confirmation clearly say "Demo checkout, no payment is taken." A real provider can be added behind the same interface later.
+
+## R10. Quality
+- R10.1 Keyboard accessible, labeled controls, screen reader support, sufficient contrast.
+- R10.2 Mobile-first responsive layouts.
+- R10.3 Failed asset loads show fallback states without breaking reading.
+- R10.4 All asset and dependency licenses are documented in `ASSETS.md`.
+- R10.5 Engagement signals are recorded privately in a minimal way: trailer completion, book starts, saves, reading continuation, return visits. No coercive mechanics.
+
+## R11. Holiday themes and first-run guide
+- R11.1 Holiday themes are configured data: id, name, active date window, palette, mascot variants, default recommendation tags.
+- R11.2 Each holiday theme is available for a four-month window. The Kiroween (Halloween) theme is available December 1 to March 31. Other holidays use the same mechanism with their own start dates.
+- R11.3 Outside its window a theme is hidden. Inside its window it is selectable from the dark mode / holiday mood switch. The default theme at launch is Halloween.
+- R11.4 First-time users see a short guide. A bat carrying a brain-shaped candy flies toward the screen, zooms past, and drops the candy on the holiday mood switch. A skeleton finger then points at the switch with a "tap here" label and keeps pointing until the user taps the switch.
+- R11.5 Once the switch is tapped, the guide is stored as seen and never shown again. The finger never blocks the interface, and a small dismiss control lets users close it without tapping the switch. Reduced-motion users get a static bat, candy, and finger with the same label. No audio is used.
+- R11.6 The guide never covers reading content and does not appear while reading.
+
+## Out of scope
+Spotify playback, in-text comments, chapter-gated discussion, messaging, real-time AI animation, streaks, leaderboards.

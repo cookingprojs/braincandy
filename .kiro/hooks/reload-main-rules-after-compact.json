@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Reload main rules after compaction",
+      "trigger": "PostCompact",
+      "description": "Prints the main rules again after the context is summarized so nothing is forgotten.",
+      "action": {
+        "type": "command",
+        "command": "cat /projects/sandbox/.kiro/steering/main-rules.md 2>/dev/null"
+      }
+    }
+  ]
+}
