@@ -285,6 +285,11 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenges: a gallery page with twenty sample sentences showed speech bubbles drawn at the speakers' feet. A CSS animation was replacing the SVG placement transform, so the animated group now sits inside the placed one. Riders in a train or plane looked like they were standing on the roof, so enclosed vehicles now draw their body over the riders' legs.
 - Verified: unit and property tests for the director (a descent always has a height reason, vehicles carry at most three riders, every choice is explained) and for the planner's tall shots. The gallery was checked shot by shot, and Perform was checked at phone and desktop sizes: a smiling walker, then a sailboat crossing with a face full of wonder and sparkles. The Perform regression gave the same results.
 
+**2026-11-27, foley.**
+
+- Built: sound effects that follow the shot on stage, layered softly over the scene's ambience: hooves, a train's chug and whistle, sleigh bells, a ship's creak, footsteps, wings, and a heartbeat when a figure is afraid. All are made in the browser.
+- Verified: a unit test maps shots to sounds. In the browser, a walking shot in Frankenstein's first letter started 6 sound sources in 3 seconds, matching footsteps every half second over the wind texture, and nothing played before the reader turned sound on.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
