@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useAmbientSound } from "@/components/audio/useAmbientSound";
+import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
 import { loadProgress } from "@/lib/reading/progress";
 import { useReaderSettings } from "@/lib/reading/settings";
@@ -40,6 +42,10 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const [shownLayout, setShownLayout] = useState(settings.layout);
   const view = useRef<ReaderViewHandle | null>(null);
   const follow = useFollowAlong(chapters, view, finished);
+  // The scene at the reader's place chooses the sound texture, in every reading mode.
+  const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
+  const texture = sceneAt(scenes, current)?.outputs.texture ?? "none";
+  const sound = useAmbientSound(texture, settings.soundVolume);
 
   // Switching modes opens the new mode at the current place. Perform moves the place by
   // itself, so follow-along stops there.
@@ -119,6 +125,8 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         ready={chapters.length > 0}
         following={follow.active}
         canFollow={!performing}
+        soundOn={sound.on}
+        onSound={sound.toggle}
         onContents={() => setPanel("contents")}
         onBookmark={toggleBookmark}
         onFollow={follow.active ? follow.stop : follow.start}

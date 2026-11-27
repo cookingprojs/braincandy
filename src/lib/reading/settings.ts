@@ -31,6 +31,8 @@ export interface ReaderSettings {
   /** Perform mode layers. With both off, the passages appear on a plain stage. */
   performFigures: boolean;
   performScenery: boolean;
+  /** Scene sound volume, 0 to 1. Whether sound is on is never saved. */
+  soundVolume: number;
 }
 
 export const LIMITS = {
@@ -39,6 +41,7 @@ export const LIMITS = {
   paragraphSpacing: { min: 0.4, max: 2, step: 0.2 },
   pace: { min: PACE.min, max: PACE.max, step: PACE.step },
   passagePause: { min: 0, max: 6, step: 0.5 },
+  soundVolume: { min: 0.1, max: 1, step: 0.1 },
 } as const;
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
@@ -53,6 +56,7 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   passagePause: 1.5,
   performFigures: true,
   performScenery: true,
+  soundVolume: 0.6,
 };
 
 const THEMES: ReaderTheme[] = ["dark", "light", "paper", "contrast"];
@@ -90,6 +94,7 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     passagePause: clampTo(v.passagePause, LIMITS.passagePause, DEFAULT_SETTINGS.passagePause),
     performFigures: flag(v.performFigures, DEFAULT_SETTINGS.performFigures),
     performScenery: flag(v.performScenery, DEFAULT_SETTINGS.performScenery),
+    soundVolume: clampTo(v.soundVolume, LIMITS.soundVolume, DEFAULT_SETTINGS.soundVolume),
   };
 }
 

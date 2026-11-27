@@ -187,6 +187,13 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
           />
         </>
       ) : null}
+      <Stepper
+        label="Sound volume"
+        value={settings.soundVolume}
+        display={`${Math.round(settings.soundVolume * 100)}%`}
+        limits={LIMITS.soundVolume}
+        onChange={(soundVolume) => updateSettings({ soundVolume })}
+      />
       {fullscreen.supported ? <Toggle label="Full screen" on={fullscreen.active} onChange={fullscreen.toggle} /> : null}
       <button
         type="button"

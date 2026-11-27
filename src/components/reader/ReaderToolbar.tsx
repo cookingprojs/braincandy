@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { Bookmark, BookmarkCheck, ChevronLeft, Highlighter, TableOfContents, Type } from "lucide-react";
+import {
+  Bookmark,
+  BookmarkCheck,
+  ChevronLeft,
+  Highlighter,
+  TableOfContents,
+  Type,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import styles from "./Reader.module.css";
 
 interface ReaderToolbarProps {
@@ -13,9 +22,11 @@ interface ReaderToolbarProps {
   following: boolean;
   /** Perform mode moves through the book by itself, so follow-along is not offered there. */
   canFollow: boolean;
+  soundOn: boolean;
   onContents: () => void;
   onBookmark: () => void;
   onFollow: () => void;
+  onSound: () => void;
   onSettings: () => void;
 }
 
@@ -28,9 +39,11 @@ export function ReaderToolbar({
   ready,
   following,
   canFollow,
+  soundOn,
   onContents,
   onBookmark,
   onFollow,
+  onSound,
   onSettings,
 }: ReaderToolbarProps) {
   return (
@@ -75,6 +88,17 @@ export function ReaderToolbar({
           <Highlighter aria-hidden="true" size={20} />
         </button>
       ) : null}
+      <button
+        type="button"
+        className={styles.toolButton}
+        onClick={onSound}
+        disabled={!ready}
+        aria-pressed={soundOn}
+        aria-label="Scene sound"
+        title={soundOn ? "Turn scene sound off" : "Turn scene sound on"}
+      >
+        {soundOn ? <Volume2 aria-hidden="true" size={20} /> : <VolumeX aria-hidden="true" size={20} />}
+      </button>
       <button
         type="button"
         className={styles.toolButton}
