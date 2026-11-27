@@ -1,0 +1,67 @@
+.actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color var(--duration-s),
+    transform var(--duration-s) var(--ease-soft);
+}
+
+.action:hover {
+  color: var(--ink);
+}
+
+.action:active {
+  transform: scale(0.92);
+}
+
+.action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.liked {
+  color: #ff5d7a;
+}
+
+.liked svg {
+  animation: beat 380ms var(--ease-soft);
+}
+
+.saved {
+  color: var(--accent);
+}
+
+.note {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+@keyframes beat {
+  40% {
+    transform: scale(1.3);
+  }
+}

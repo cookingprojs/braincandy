@@ -9,7 +9,7 @@ function today(): string {
  * Uses one unit of a daily budget. Returns false when the budget for today is used up, in
  * which case the caller skips the work. Costs one database write.
  */
-export async function useBudget(key: BudgetKey): Promise<boolean> {
+export async function spendBudget(key: BudgetKey): Promise<boolean> {
   const client = await db();
   const result = await client.execute({
     sql: `INSERT INTO usage_daily (day, key, count) VALUES (?, ?, 1)

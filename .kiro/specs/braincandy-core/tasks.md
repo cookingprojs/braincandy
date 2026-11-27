@@ -43,8 +43,8 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 6.1 Recommender with Halloween default, duplicate and multi-volume collapsing [R2.4, R1b.3]
 - [x] 6.2 Trailer feed with autoplay, auto-advance, continuous loading [R2.1-R2.3, R2.4a-c]
 - [x] 6.3 Generated trailers for public-domain books [R2.7, R2.8] (AI scene pictures pending the Cloudflare token)
-- [ ] 6.4 Likes, threaded comments, spoilers, report, share [R3]
-- [ ] 6.5 Library (saved, continue reading) [R2.4c]
+- [x] 6.4 Likes, threaded comments, spoilers, report, share [R3]
+- [x] 6.5 Library (saved, continue reading) [R2.4c]
 - [x] 6.6 Search by title or author across checked books and live library search
 - [x] 6.7 Desktop home: featured hero and sideways shelf rows built from book data, loading more rows on scroll [R2.10, R2.11]
 

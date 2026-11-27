@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Library, Search } from "lucide-react";
 import Link from "next/link";
 import { currentTheme } from "@/lib/themes/current";
 import { availableThemes } from "@/lib/themes/themes";
@@ -19,6 +19,12 @@ export async function SiteHeader() {
           <Search aria-hidden="true" size={20} strokeWidth={1.8} />
           <span className={styles.tooltip} role="tooltip">
             Search
+          </span>
+        </Link>
+        <Link href="/library" className={styles.iconButton} aria-label="Library">
+          <Library aria-hidden="true" size={20} strokeWidth={1.8} />
+          <span className={styles.tooltip} role="tooltip">
+            Library
           </span>
         </Link>
         {options.length > 1 ? (

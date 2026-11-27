@@ -2,7 +2,7 @@ import { parseChapters } from "@/lib/content/parse/chapters";
 import { checkQuality } from "@/lib/content/quality";
 import type { Chapter } from "@/lib/content/types";
 import { SourceError } from "@/lib/sources/http";
-import { useBudget } from "@/lib/usage/budget";
+import { spendBudget } from "@/lib/usage/budget";
 import { SOURCES, sourceFor } from "@/lib/sources/registry";
 import type { SourceAdapter } from "@/lib/sources/types";
 import {
@@ -69,7 +69,7 @@ export async function getChapters(bookId: string): Promise<Chapter[] | null> {
     if (!book || book.status === "rejected") return null;
     // Checking a new book costs library requests and database writes, so it draws on the
     // daily budget. Reading a book that already passed its checks never does.
-    if (book.status === "candidate" && !(await useBudget("libraryChecks"))) return null;
+    if (book.status === "candidate" && !(await spendBudget("libraryChecks"))) return null;
     try {
       return await prepare(book);
     } catch (error) {

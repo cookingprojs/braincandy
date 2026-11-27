@@ -9,7 +9,7 @@ BrainCandy runs entirely on free plans and must never cost money. These rules ap
 ## Rules
 
 1. **No paid plans, no cards.** Only use services whose free plan needs no payment method, so they can block usage but never bill. Record each service and its free allowance in `src/lib/usage/limits.ts` and in `ASSETS.md`.
-2. **Every free service gets a budget before it is used.** Add a daily budget to `DAILY_BUDGETS` in `src/lib/usage/limits.ts`, set well below the free allowance, and call `useBudget()` before the costly work. When a budget is used up, keep serving what already exists and pause new work until the next day.
+2. **Every free service gets a budget before it is used.** Add a daily budget to `DAILY_BUDGETS` in `src/lib/usage/limits.ts`, set well below the free allowance, and call `spendBudget()` before the costly work. When a budget is used up, keep serving what already exists and pause new work until the next day.
 3. **Every public endpoint that triggers costly work has a rate limit** in `RATE_LIMITS`, checked with `allowRequest()` before any work.
 4. **No full-table scans on large tables.** The database charges for every row a query scans. Queries on tables that can grow beyond a few thousand rows must use an index or the full-text index (`gutenberg_fts`). `LIKE '%…%'` on a large table is not allowed.
 5. **Write only what changed.** Refreshes insert new rows; they do not rewrite existing ones. Prefer `INSERT OR IGNORE` over upserts for bulk data.
