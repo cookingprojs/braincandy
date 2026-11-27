@@ -272,6 +272,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenges: a temporary gallery page with every action and emotion caught embracing and fighting figures passing through each other, and a pillow in the wrong place. Leaving the curtains as a frame meant the stage planner had to keep text clear of them. A property test found that this left too little room on 320-pixel screens until the minimum text width was adjusted.
 - Verified: unit and property tests for staging (every chosen mood has a reason, and someone is always on stage), for the planner with the curtain frame, and for gradual emergence. Headless-browser screenshots at phone and desktop sizes showed the curtains mid-opening, the title card, snow emerging over the mountains, a walking figure smiling at "delight", and a figure sailing with a look of wonder. The Perform, page, and trailer regression runs gave the same results as before.
 
+**2026-11-27, scene sound.**
+
+- Built: a sound button in the reader toolbar for every reading mode. The scene engine chooses a texture, and the browser synthesizes it with no audio files: rain on glass, a storm with distant thunder, gusting wind, birds in a forest, ocean swell, crickets at night, a crackling fire, or a quiet room. Textures crossfade slowly when the scene changes, and volume is in Reading settings.
+- Challenge: the first browser check measured silence. The test place was a short letter where the scene had no sound and the page could not scroll to the stormy paragraph. Testing in Perform at the storm passage measured a real signal. That also showed that a scene with no particular sound would leave the button doing nothing, so it now plays a soft room tone.
+- Verified in a headless browser: no audio context exists before the reader taps; after the tap the context runs and the storm passage measures an RMS level of 0.065; turning sound off suspends audio; after a reload sound is off again.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
