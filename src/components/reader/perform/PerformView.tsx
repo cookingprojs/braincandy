@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { bookPassages, passageIndexAt, passageStart, passageText } from "@/lib/perform/passages";
-import { stagePassage } from "@/lib/perform/staging";
+import { directShot } from "@/lib/perform/direction";
 import { curtainFrameWidth, planStage } from "@/lib/perform/plan";
 import { readingTimeMs } from "@/lib/reading/pace";
 import type { SentencePosition } from "@/lib/reading/position";
@@ -11,7 +11,7 @@ import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import type { AtmosphereId } from "@/lib/scene/mapping";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
-import { StickFigures } from "@/components/stage/StickFigures";
+import { DirectedScene } from "@/components/stage/director/DirectedScene";
 import { Atmosphere } from "@/components/stage/atmosphere/Atmosphere";
 import { BookEnd } from "../BookEnd";
 import { keyBelongsElsewhere } from "../input";
@@ -188,13 +188,15 @@ export function PerformView({
   // The scene sets the place; the passage itself decides what the figures do and feel.
   const lastPart = passage?.parts.at(-1);
   const frame = passage && lastPart ? sceneAt(scenes, { chapter: passage.chapter, block: lastPart.block }) : null;
-  const staging = useMemo(
-    () => (passage && chapter && passage.kind === "text" ? stagePassage(passageText(passage, chapter), frame) : null),
-    [passage, chapter, frame],
+  const shot = useMemo(
+    () =>
+      passage && chapter && passage.kind === "text" ? directShot(passageText(passage, chapter), frame, index) : null,
+    [passage, chapter, frame, index],
   );
   const atmosphere: AtmosphereId =
     frame?.outputs.atmosphere && frame.outputs.atmosphere !== "none" ? frame.outputs.atmosphere : "night";
-  const performance = settings.performFigures ? (staging?.performance ?? null) : null;
+  const directed = settings.performFigures ? shot : null;
+  const performance = directed?.performance ?? null;
   // The cast changes sides when the action changes, so a new moment reads as a new scene.
   const side = ((performance?.action.length ?? 0) + (passage?.chapter ?? 0)) % 2 === 0 ? "right" : "left";
   const showing = phase === "passages" && passage !== null;
@@ -207,6 +209,7 @@ export function PerformView({
     hasFigures: showing && performance !== null && passage?.kind === "text",
     side,
     words: passage?.words ?? 0,
+    tall: directed !== null && directed.blocking !== "floor" && directed.blocking !== "journey",
   });
   const box = (b: { x: number; y: number; width: number; height: number }) => ({
     left: b.x,
@@ -242,14 +245,19 @@ export function PerformView({
         </div>
       ) : null}
 
-      {showing && plan.figures && performance ? (
-        <div key={`${performance.action}-${side}`} className={styles.cast} style={box(plan.figures)}>
-          <StickFigures
-            performance={performance}
+      {showing && plan.figures && directed ? (
+        <div
+          key={`${directed.blocking}-${directed.performance.action}-${side}`}
+          className={styles.cast}
+          style={box(plan.figures)}
+        >
+          <DirectedScene
+            shot={directed}
+            width={plan.figures.width}
+            height={plan.figures.height}
             playing={playing && !reducedMotion}
             ink={INK}
-            accentColor={ACCENT}
-            maxFigures={Math.max(1, Math.floor(plan.figures.width / 36))}
+            accent={ACCENT}
           />
         </div>
       ) : null}
