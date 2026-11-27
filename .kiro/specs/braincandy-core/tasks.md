@@ -38,7 +38,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 4b.3 Passages and stage planner as pure modules with property tests [R4b.3, R4b.5]
 - [x] 4b.4 Perform view: curtains, title card, Skip intro, passages with timing and controls, keyboard [R4b.1, R4b.2, R4b.4, R4b.9]
 - [x] 4b.5 Staging: backdrop, figures, and accent from the scene, placed by the planner [R4b.5, R4b.6]
-- [ ] 4b.6 Atmosphere layer with gradual emergence, shared with scroll and page mode [R4b.6, R6.2, R6.8]
+- [~] 4b.6 Atmosphere layer with gradual emergence, shared with scroll and page mode [R4b.6, R6.2, R6.8] (built and used in Perform; scroll and page mode next)
 - [ ] 4b.7 Sound in Perform and the reading modes, consent first [R4b.7, R7.1-R7.3]
 - [~] 4b.8 Layer switches and presets [R4b.8, R8.1] (Scenery and Figures switches and passage pause done; presets with sound)
 

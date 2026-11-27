@@ -265,6 +265,13 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: the first stage drew the figures at full height, and a walking figure could pass behind the text. The planner now sizes the cast to the drawing's shape and caps its height, and the cast area clips its figures and fades them in from the edges.
 - Verified in a headless browser at phone and desktop sizes: the curtains, then the title card, then the first passage; the shown words matched the book's text; the text and cast areas never overlapped and stayed on screen; pause held; previous and next worked; a reload with Skip intro returned to the saved place; switching to scroll mode opened the same paragraph.
 
+**2026-11-27, a stage that performs.**
+
+- Owner review: after a first look, the owner reported three problems. The curtains looked like a rigid surface, the figures were often missing and never acted out the text, and the background was the static trailer scenery.
+- Built: stick figures with real joints and faces. Each action is a set of joint keyframes, and each emotion is a separate posture layer, which gives 22 actions and 8 emotions. Staging now reads every passage, so the figures act out what is on screen: writing a letter, sailing with a look of wonder, two speakers for quoted dialogue. A canvas atmosphere layer makes scenes emerge: stars appear one by one, the moon rises, rain builds, mist drifts in. The curtains are now gathered velvet with tie-backs, a swagged valance, and a spotlight.
+- Challenges: a temporary gallery page with every action and emotion caught embracing and fighting figures passing through each other, and a pillow in the wrong place. Leaving the curtains as a frame meant the stage planner had to keep text clear of them. A property test found that this left too little room on 320-pixel screens until the minimum text width was adjusted.
+- Verified: unit and property tests for staging (every chosen mood has a reason, and someone is always on stage), for the planner with the curtain frame, and for gradual emergence. Headless-browser screenshots at phone and desktop sizes showed the curtains mid-opening, the title card, snow emerging over the mountains, a walking figure smiling at "delight", and a figure sailing with a look of wonder. The Perform, page, and trailer regression runs gave the same results as before.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
