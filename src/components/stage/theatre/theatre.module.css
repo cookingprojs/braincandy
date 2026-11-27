@@ -1,0 +1,1479 @@
+/*
+ * The stick-figure theatre.
+ *
+ * Every joint angle is a registered custom property, so keyframes can animate it and the
+ * value flows down to the joint that uses it. An action combines three layers that never
+ * touch the same property:
+ *   legs-*  thighs and shins          (--th-f --sh-f --th-b --sh-b)
+ *   arms-*  upper arms and forearms   (--ua-f --fa-f --ua-b --fa-b)
+ *   body-*  position, lean, head      (--x --y --lean --head-a)
+ * An emotion is a fourth layer on the inner `.mood` group (--mx --my --mlean --head-m), and
+ * for figures that are only standing it also sets the arms, so a still figure can still show
+ * joy, fear, or anger. Angles: 0 is a limb hanging straight down; negative swings it forward.
+ */
+
+@property --th-f {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --sh-f {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --th-b {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --sh-b {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --ua-f {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: -6deg;
+}
+@property --fa-f {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: -6deg;
+}
+@property --ua-b {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 6deg;
+}
+@property --fa-b {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: -4deg;
+}
+@property --x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --y {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --lean {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --head-a {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --mx {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --my {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --mlean {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --head-m {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.stage {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* ---------- Drawing ---------- */
+
+.limb,
+.limbBack,
+.skull,
+.set,
+.feature,
+.paper,
+.ink,
+.handle,
+.accentLine {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.limb,
+.limbBack,
+.skull {
+  stroke: var(--ink);
+  stroke-width: var(--stroke, 3px);
+}
+
+/* Far limbs are a little fainter, which gives the figure depth. */
+.limbBack {
+  opacity: 0.72;
+}
+
+.skull {
+  fill: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.feature {
+  stroke: var(--ink);
+  stroke-width: 1.4px;
+}
+
+.eye {
+  fill: var(--ink);
+}
+
+.tear {
+  fill: #9cc8ff;
+  animation: tear 2.6s ease-in infinite;
+}
+
+.set {
+  stroke: var(--ink);
+  stroke-width: 2px;
+  opacity: 0.75;
+}
+
+.paper {
+  stroke: #f7f1e3;
+  stroke-width: 2.4px;
+}
+
+.ink {
+  stroke: var(--accent);
+  stroke-width: 1.2px;
+}
+
+.accent {
+  fill: var(--accent);
+}
+
+.accentLine {
+  stroke: var(--accent);
+  stroke-width: 1.6px;
+}
+
+.handle {
+  stroke: var(--ink);
+  stroke-width: 1.6px;
+}
+
+.glow {
+  filter: drop-shadow(0 0 3px var(--accent));
+}
+
+.zzz {
+  fill: var(--ink);
+  font: 600 4px var(--font-ui, sans-serif);
+  animation: zzz 3s ease-out infinite;
+}
+
+.zzzLate {
+  animation-delay: 1.5s;
+}
+
+/* ---------- Joints ---------- */
+
+.joint {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.body {
+  transform: translate(var(--x), var(--y)) rotate(var(--lean));
+}
+
+.mood {
+  transform: translate(var(--mx), var(--my)) rotate(var(--mlean));
+}
+
+.head {
+  transform: rotate(calc(var(--head-a) + var(--head-m)));
+}
+
+.thighFront {
+  transform: rotate(var(--th-f));
+}
+.shinFront {
+  transform: rotate(var(--sh-f));
+}
+.thighBack {
+  transform: rotate(var(--th-b));
+}
+.shinBack {
+  transform: rotate(var(--sh-b));
+}
+.armFront {
+  transform: rotate(var(--ua-f));
+}
+.foreFront {
+  transform: rotate(var(--fa-f));
+}
+.armBack {
+  transform: rotate(var(--ua-b));
+}
+.foreBack {
+  transform: rotate(var(--fa-b));
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.6s infinite;
+}
+
+/* ---------- Playback ---------- */
+
+.stage * {
+  animation-play-state: paused;
+}
+
+.playing * {
+  animation-play-state: running;
+}
+
+/* A still performance holds its pose; only faces stay alive. */
+.still .figure,
+.still .mood {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Actions ---------- */
+
+.act-stand {
+  animation:
+    arms-rest 3.4s ease-in-out infinite alternate,
+    body-breathe 3.4s ease-in-out infinite alternate;
+}
+
+.act-walk {
+  animation:
+    legs-walk 1s linear infinite,
+    arms-swing 1s linear infinite,
+    body-bob 0.5s ease-in-out infinite alternate;
+}
+
+.act-umbrella {
+  animation:
+    legs-walk 1.1s linear infinite,
+    arms-hold-up 1.1s linear infinite,
+    body-bob 0.55s ease-in-out infinite alternate;
+}
+
+.act-run {
+  animation:
+    legs-run 0.55s linear infinite,
+    arms-pump 0.55s linear infinite,
+    body-run 0.275s ease-in-out infinite alternate;
+}
+
+.act-sit {
+  animation:
+    legs-sit 4s ease-in-out infinite alternate,
+    arms-lap 4s ease-in-out infinite alternate,
+    body-seat 4s ease-in-out infinite alternate;
+}
+
+.act-read {
+  animation:
+    legs-sit 5s ease-in-out infinite alternate,
+    arms-book 5s ease-in-out infinite alternate,
+    body-seat-read 5s ease-in-out infinite alternate;
+}
+
+.act-write {
+  animation:
+    legs-sit 4s ease-in-out infinite alternate,
+    arms-scribble 0.45s ease-in-out infinite alternate,
+    body-seat-write 4s ease-in-out infinite alternate;
+}
+
+.act-warm {
+  animation:
+    legs-sit 4s ease-in-out infinite alternate,
+    arms-warm 0.9s ease-in-out infinite alternate,
+    body-seat 4s ease-in-out infinite alternate;
+}
+
+.act-sail {
+  animation:
+    legs-sit 4s ease-in-out infinite alternate,
+    arms-row 2s ease-in-out infinite,
+    body-seat 4s ease-in-out infinite alternate;
+}
+
+.act-wait {
+  animation:
+    legs-tap 2.4s ease-in-out infinite,
+    arms-crossed 2.4s ease-in-out infinite,
+    body-shift 4.8s ease-in-out infinite alternate;
+}
+
+.act-talk,
+.act-gather {
+  animation:
+    arms-gesture 1.3s ease-in-out infinite alternate,
+    body-talk 2.6s ease-in-out infinite alternate;
+}
+
+.act-stargaze {
+  animation:
+    arms-point 3s ease-in-out infinite alternate,
+    body-look-up 6s ease-in-out infinite alternate;
+}
+
+.act-gaze {
+  animation:
+    arms-brow 3s ease-in-out infinite alternate,
+    body-scan 6s ease-in-out infinite alternate;
+}
+
+.act-kneel {
+  animation:
+    legs-kneel 4s ease-in-out infinite alternate,
+    arms-pray 4s ease-in-out infinite alternate,
+    body-kneel 4s ease-in-out infinite alternate;
+}
+
+.act-mourn {
+  animation:
+    legs-kneel 4s ease-in-out infinite alternate,
+    arms-face 4s ease-in-out infinite alternate,
+    body-kneel-bowed 4s ease-in-out infinite alternate;
+}
+
+.act-climb {
+  animation:
+    legs-climb 1.2s ease-in-out infinite alternate,
+    arms-reach 1.2s ease-in-out infinite alternate,
+    body-climb 1.2s ease-in-out infinite alternate;
+}
+
+.act-embrace {
+  animation:
+    arms-hug 5s ease-in-out infinite,
+    body-approach 5s ease-in-out infinite;
+}
+
+.act-fight {
+  animation:
+    legs-stance 1.2s ease-in-out infinite,
+    arms-punch 1.2s ease-in-out infinite,
+    body-lunge 1.2s ease-in-out infinite;
+}
+
+.act-dance {
+  animation:
+    legs-dance 0.8s ease-in-out infinite alternate,
+    arms-high 0.8s ease-in-out infinite alternate,
+    body-bounce 0.4s ease-in-out infinite alternate;
+}
+
+.act-sleep {
+  animation: body-lie 4s ease-in-out infinite alternate;
+}
+
+.act-fall {
+  animation:
+    arms-flail 3.2s ease-in-out infinite,
+    body-tumble 3.2s ease-in-out infinite;
+}
+
+/* ---------- Emotions ---------- */
+
+.feel-fear .mood {
+  animation: feel-fear 0.14s linear infinite alternate;
+}
+.feel-sorrow .mood {
+  animation: feel-sorrow 4s ease-in-out infinite alternate;
+}
+.feel-joy .mood {
+  animation: feel-joy 0.7s ease-in-out infinite alternate;
+}
+.feel-anger .mood {
+  animation: feel-anger 0.6s ease-in-out infinite;
+}
+.feel-love .mood {
+  animation: feel-love 3s ease-in-out infinite alternate;
+}
+.feel-wonder .mood {
+  animation: feel-wonder 5s ease-in-out infinite alternate;
+}
+.feel-calm .mood {
+  animation: feel-calm 6s ease-in-out infinite alternate;
+}
+
+/* A figure that is only standing shows the feeling with its arms too. */
+.act-stand.feel-joy .mood {
+  animation:
+    feel-joy 0.7s ease-in-out infinite alternate,
+    arms-cheer 0.7s ease-in-out infinite alternate;
+}
+.act-stand.feel-fear .mood {
+  animation:
+    feel-fear 0.14s linear infinite alternate,
+    arms-cower 1.4s ease-in-out infinite alternate;
+}
+.act-stand.feel-anger .mood {
+  animation:
+    feel-anger 0.6s ease-in-out infinite,
+    arms-fist 0.6s ease-in-out infinite;
+}
+.act-stand.feel-love .mood {
+  animation:
+    feel-love 3s ease-in-out infinite alternate,
+    arms-heart 3s ease-in-out infinite alternate;
+}
+.act-stand.feel-wonder .mood {
+  animation:
+    feel-wonder 5s ease-in-out infinite alternate,
+    arms-reach-out 5s ease-in-out infinite alternate;
+}
+
+/* ---------- Cast movement and set pieces ---------- */
+
+.travel-walk,
+.travel-umbrella {
+  animation: cross 16s linear infinite;
+}
+.travel-run {
+  animation: dash 5s ease-in-out infinite;
+}
+.travel-climb {
+  animation: ascend 9s linear infinite;
+}
+
+.rock {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rock 3.2s ease-in-out infinite alternate;
+}
+
+.waves {
+  animation: waves 3s linear infinite;
+}
+
+.writing {
+  stroke-dasharray: 6;
+  animation: writing 3s linear infinite;
+}
+
+.flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 0.35s ease-in-out infinite alternate;
+}
+
+.heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: float 2.4s ease-in-out infinite;
+}
+
+.bird {
+  animation: flap 1.2s ease-in-out infinite alternate;
+}
+
+.leafFall {
+  animation: leaf 5s ease-in-out infinite;
+}
+
+/* ---------- Keyframes: legs ---------- */
+
+@keyframes legs-walk {
+  0%,
+  100% {
+    --th-f: -24deg;
+    --sh-f: 4deg;
+    --th-b: 22deg;
+    --sh-b: 18deg;
+  }
+  25% {
+    --th-f: -4deg;
+    --sh-f: 24deg;
+    --th-b: 4deg;
+    --sh-b: 4deg;
+  }
+  50% {
+    --th-f: 22deg;
+    --sh-f: 18deg;
+    --th-b: -24deg;
+    --sh-b: 4deg;
+  }
+  75% {
+    --th-f: 4deg;
+    --sh-f: 4deg;
+    --th-b: -4deg;
+    --sh-b: 24deg;
+  }
+}
+
+@keyframes legs-run {
+  0%,
+  100% {
+    --th-f: -45deg;
+    --sh-f: 20deg;
+    --th-b: 35deg;
+    --sh-b: 70deg;
+  }
+  50% {
+    --th-f: 35deg;
+    --sh-f: 70deg;
+    --th-b: -45deg;
+    --sh-b: 20deg;
+  }
+}
+
+@keyframes legs-sit {
+  from {
+    --th-f: -88deg;
+    --sh-f: 88deg;
+    --th-b: -84deg;
+    --sh-b: 80deg;
+  }
+  to {
+    --th-f: -86deg;
+    --sh-f: 82deg;
+    --th-b: -84deg;
+    --sh-b: 84deg;
+  }
+}
+
+@keyframes legs-tap {
+  0%,
+  60%,
+  100% {
+    --th-f: -4deg;
+    --sh-f: 0deg;
+    --th-b: 4deg;
+    --sh-b: 0deg;
+  }
+  70%,
+  90% {
+    --th-f: -10deg;
+    --sh-f: 14deg;
+  }
+  80% {
+    --th-f: -4deg;
+    --sh-f: 0deg;
+  }
+}
+
+@keyframes legs-kneel {
+  from {
+    --th-f: -90deg;
+    --sh-f: 90deg;
+    --th-b: 10deg;
+    --sh-b: 80deg;
+  }
+  to {
+    --th-f: -88deg;
+    --sh-f: 88deg;
+    --th-b: 12deg;
+    --sh-b: 78deg;
+  }
+}
+
+@keyframes legs-climb {
+  from {
+    --th-f: -62deg;
+    --sh-f: 50deg;
+    --th-b: 10deg;
+    --sh-b: 10deg;
+  }
+  to {
+    --th-f: -14deg;
+    --sh-f: 12deg;
+    --th-b: -50deg;
+    --sh-b: 45deg;
+  }
+}
+
+@keyframes legs-stance {
+  0%,
+  100% {
+    --th-f: -22deg;
+    --sh-f: 12deg;
+    --th-b: 24deg;
+    --sh-b: 8deg;
+  }
+  50% {
+    --th-f: -34deg;
+    --sh-f: 26deg;
+    --th-b: 30deg;
+    --sh-b: 4deg;
+  }
+}
+
+@keyframes legs-dance {
+  from {
+    --th-f: -40deg;
+    --sh-f: 30deg;
+    --th-b: 6deg;
+    --sh-b: 0deg;
+  }
+  to {
+    --th-f: 6deg;
+    --sh-f: 0deg;
+    --th-b: -40deg;
+    --sh-b: 30deg;
+  }
+}
+
+/* ---------- Keyframes: arms ---------- */
+
+@keyframes arms-rest {
+  from {
+    --ua-f: -6deg;
+    --fa-f: -6deg;
+    --ua-b: 6deg;
+    --fa-b: -4deg;
+  }
+  to {
+    --ua-f: -10deg;
+    --fa-f: -10deg;
+    --ua-b: 10deg;
+    --fa-b: -6deg;
+  }
+}
+
+@keyframes arms-swing {
+  0%,
+  100% {
+    --ua-f: 22deg;
+    --fa-f: -12deg;
+    --ua-b: -22deg;
+    --fa-b: -24deg;
+  }
+  50% {
+    --ua-f: -22deg;
+    --fa-f: -24deg;
+    --ua-b: 22deg;
+    --fa-b: -12deg;
+  }
+}
+
+@keyframes arms-hold-up {
+  0%,
+  100% {
+    --ua-f: -168deg;
+    --fa-f: 4deg;
+    --ua-b: -18deg;
+    --fa-b: -20deg;
+  }
+  50% {
+    --ua-f: -164deg;
+    --fa-f: 0deg;
+    --ua-b: 18deg;
+    --fa-b: -10deg;
+  }
+}
+
+@keyframes arms-pump {
+  0%,
+  100% {
+    --ua-f: 45deg;
+    --fa-f: -85deg;
+    --ua-b: -45deg;
+    --fa-b: -85deg;
+  }
+  50% {
+    --ua-f: -45deg;
+    --fa-f: -85deg;
+    --ua-b: 45deg;
+    --fa-b: -85deg;
+  }
+}
+
+@keyframes arms-lap {
+  from {
+    --ua-f: -25deg;
+    --fa-f: -45deg;
+    --ua-b: -20deg;
+    --fa-b: -42deg;
+  }
+  to {
+    --ua-f: -28deg;
+    --fa-f: -42deg;
+    --ua-b: -22deg;
+    --fa-b: -40deg;
+  }
+}
+
+@keyframes arms-book {
+  0%,
+  90% {
+    --ua-f: -42deg;
+    --fa-f: -78deg;
+    --ua-b: -38deg;
+    --fa-b: -80deg;
+  }
+  /* Turning a page. */
+  100% {
+    --ua-f: -42deg;
+    --fa-f: -110deg;
+    --ua-b: -38deg;
+    --fa-b: -80deg;
+  }
+}
+
+@keyframes arms-scribble {
+  from {
+    --ua-f: -45deg;
+    --fa-f: -50deg;
+    --ua-b: -40deg;
+    --fa-b: -55deg;
+  }
+  to {
+    --ua-f: -42deg;
+    --fa-f: -38deg;
+    --ua-b: -40deg;
+    --fa-b: -55deg;
+  }
+}
+
+@keyframes arms-warm {
+  from {
+    --ua-f: -80deg;
+    --fa-f: -4deg;
+    --ua-b: -74deg;
+    --fa-b: -8deg;
+  }
+  to {
+    --ua-f: -76deg;
+    --fa-f: -12deg;
+    --ua-b: -78deg;
+    --fa-b: 0deg;
+  }
+}
+
+@keyframes arms-row {
+  0%,
+  100% {
+    --ua-f: -70deg;
+    --fa-f: -20deg;
+    --ua-b: -66deg;
+    --fa-b: -20deg;
+  }
+  50% {
+    --ua-f: -25deg;
+    --fa-f: -60deg;
+    --ua-b: -22deg;
+    --fa-b: -60deg;
+  }
+}
+
+@keyframes arms-crossed {
+  0%,
+  100% {
+    --ua-f: -14deg;
+    --fa-f: -112deg;
+    --ua-b: -10deg;
+    --fa-b: -108deg;
+  }
+  50% {
+    --ua-f: -16deg;
+    --fa-f: -110deg;
+  }
+}
+
+@keyframes arms-gesture {
+  from {
+    --ua-f: -30deg;
+    --fa-f: -40deg;
+    --ua-b: 8deg;
+    --fa-b: -10deg;
+  }
+  to {
+    --ua-f: -68deg;
+    --fa-f: -64deg;
+    --ua-b: 4deg;
+    --fa-b: -24deg;
+  }
+}
+
+@keyframes arms-point {
+  from {
+    --ua-f: -158deg;
+    --fa-f: -4deg;
+    --ua-b: 8deg;
+    --fa-b: -6deg;
+  }
+  to {
+    --ua-f: -150deg;
+    --fa-f: 6deg;
+    --ua-b: 10deg;
+    --fa-b: -6deg;
+  }
+}
+
+@keyframes arms-brow {
+  from {
+    --ua-f: -138deg;
+    --fa-f: -104deg;
+    --ua-b: 8deg;
+    --fa-b: -6deg;
+  }
+  to {
+    --ua-f: -134deg;
+    --fa-f: -100deg;
+    --ua-b: 12deg;
+    --fa-b: -8deg;
+  }
+}
+
+@keyframes arms-pray {
+  from {
+    --ua-f: -40deg;
+    --fa-f: -96deg;
+    --ua-b: -34deg;
+    --fa-b: -98deg;
+  }
+  to {
+    --ua-f: -44deg;
+    --fa-f: -94deg;
+    --ua-b: -38deg;
+    --fa-b: -96deg;
+  }
+}
+
+@keyframes arms-face {
+  from {
+    --ua-f: -64deg;
+    --fa-f: -124deg;
+    --ua-b: -58deg;
+    --fa-b: -126deg;
+  }
+  to {
+    --ua-f: -68deg;
+    --fa-f: -120deg;
+    --ua-b: -62deg;
+    --fa-b: -122deg;
+  }
+}
+
+@keyframes arms-reach {
+  from {
+    --ua-f: -160deg;
+    --fa-f: 0deg;
+    --ua-b: -120deg;
+    --fa-b: -20deg;
+  }
+  to {
+    --ua-f: -125deg;
+    --fa-f: -20deg;
+    --ua-b: -158deg;
+    --fa-b: 0deg;
+  }
+}
+
+@keyframes arms-hug {
+  0%,
+  100% {
+    --ua-f: -6deg;
+    --fa-f: -6deg;
+    --ua-b: 6deg;
+    --fa-b: -4deg;
+  }
+  35%,
+  85% {
+    --ua-f: -78deg;
+    --fa-f: -96deg;
+    --ua-b: -70deg;
+    --fa-b: -100deg;
+  }
+}
+
+@keyframes arms-punch {
+  0%,
+  100% {
+    --ua-f: -70deg;
+    --fa-f: -80deg;
+    --ua-b: -55deg;
+    --fa-b: -100deg;
+  }
+  45% {
+    --ua-f: -92deg;
+    --fa-f: -2deg;
+  }
+  60% {
+    --ua-f: -70deg;
+    --fa-f: -80deg;
+  }
+}
+
+@keyframes arms-high {
+  from {
+    --ua-f: -160deg;
+    --fa-f: -20deg;
+    --ua-b: 120deg;
+    --fa-b: 30deg;
+  }
+  to {
+    --ua-f: -120deg;
+    --fa-f: -40deg;
+    --ua-b: 160deg;
+    --fa-b: 20deg;
+  }
+}
+
+@keyframes arms-flail {
+  0%,
+  30% {
+    --ua-f: -6deg;
+    --fa-f: -6deg;
+    --ua-b: 6deg;
+    --fa-b: -4deg;
+  }
+  40% {
+    --ua-f: -150deg;
+    --fa-f: -30deg;
+    --ua-b: 150deg;
+    --fa-b: 30deg;
+  }
+  55%,
+  100% {
+    --ua-f: -100deg;
+    --fa-f: 0deg;
+    --ua-b: 80deg;
+    --fa-b: 0deg;
+  }
+}
+
+/* Feelings, for figures that are only standing. */
+
+@keyframes arms-cheer {
+  from {
+    --ua-f: -150deg;
+    --fa-f: -10deg;
+    --ua-b: 150deg;
+    --fa-b: 10deg;
+  }
+  to {
+    --ua-f: -168deg;
+    --fa-f: 10deg;
+    --ua-b: 168deg;
+    --fa-b: -10deg;
+  }
+}
+
+@keyframes arms-cower {
+  from {
+    --ua-f: -118deg;
+    --fa-f: -70deg;
+    --ua-b: -108deg;
+    --fa-b: -76deg;
+  }
+  to {
+    --ua-f: -124deg;
+    --fa-f: -64deg;
+    --ua-b: -112deg;
+    --fa-b: -72deg;
+  }
+}
+
+@keyframes arms-fist {
+  0%,
+  100% {
+    --ua-f: -80deg;
+    --fa-f: -100deg;
+    --ua-b: 14deg;
+    --fa-b: -90deg;
+  }
+  50% {
+    --ua-f: -96deg;
+    --fa-f: -86deg;
+  }
+}
+
+@keyframes arms-heart {
+  from {
+    --ua-f: -22deg;
+    --fa-f: -140deg;
+    --ua-b: -18deg;
+    --fa-b: -138deg;
+  }
+  to {
+    --ua-f: -26deg;
+    --fa-f: -136deg;
+    --ua-b: -20deg;
+    --fa-b: -134deg;
+  }
+}
+
+@keyframes arms-reach-out {
+  from {
+    --ua-f: -108deg;
+    --fa-f: -8deg;
+    --ua-b: 10deg;
+    --fa-b: -6deg;
+  }
+  to {
+    --ua-f: -118deg;
+    --fa-f: -16deg;
+    --ua-b: 12deg;
+    --fa-b: -8deg;
+  }
+}
+
+/* ---------- Keyframes: body ---------- */
+
+@keyframes body-breathe {
+  from {
+    --y: 0px;
+  }
+  to {
+    --y: -0.3px;
+  }
+}
+
+@keyframes body-bob {
+  from {
+    --y: 0px;
+    --lean: 2deg;
+  }
+  to {
+    --y: -0.6px;
+    --lean: 3deg;
+  }
+}
+
+@keyframes body-run {
+  from {
+    --y: 0px;
+    --lean: 12deg;
+  }
+  to {
+    --y: -1.2px;
+    --lean: 14deg;
+  }
+}
+
+@keyframes body-seat {
+  from {
+    --y: 5px;
+    --head-a: 0deg;
+  }
+  to {
+    --y: 4.8px;
+    --head-a: 4deg;
+  }
+}
+
+@keyframes body-seat-read {
+  from {
+    --y: 5px;
+    --head-a: 18deg;
+  }
+  to {
+    --y: 4.8px;
+    --head-a: 22deg;
+  }
+}
+
+@keyframes body-seat-write {
+  from {
+    --y: 5px;
+    --lean: 6deg;
+    --head-a: 22deg;
+  }
+  to {
+    --y: 4.9px;
+    --lean: 8deg;
+    --head-a: 26deg;
+  }
+}
+
+@keyframes body-shift {
+  from {
+    --x: -0.4px;
+    --head-a: -8deg;
+  }
+  to {
+    --x: 0.4px;
+    --head-a: 8deg;
+  }
+}
+
+@keyframes body-talk {
+  from {
+    --lean: 2deg;
+    --head-a: -5deg;
+  }
+  to {
+    --lean: 4deg;
+    --head-a: 5deg;
+  }
+}
+
+@keyframes body-look-up {
+  from {
+    --lean: -3deg;
+    --head-a: -26deg;
+  }
+  to {
+    --lean: -4deg;
+    --head-a: -32deg;
+  }
+}
+
+@keyframes body-scan {
+  from {
+    --lean: 4deg;
+    --head-a: -10deg;
+  }
+  to {
+    --lean: 5deg;
+    --head-a: 10deg;
+  }
+}
+
+@keyframes body-kneel {
+  from {
+    --y: 4px;
+    --head-a: 20deg;
+  }
+  to {
+    --y: 4.1px;
+    --head-a: 24deg;
+  }
+}
+
+@keyframes body-kneel-bowed {
+  from {
+    --y: 4px;
+    --lean: 10deg;
+    --head-a: 30deg;
+  }
+  to {
+    --y: 4.2px;
+    --lean: 12deg;
+    --head-a: 34deg;
+  }
+}
+
+@keyframes body-climb {
+  from {
+    --lean: 16deg;
+    --y: 0px;
+  }
+  to {
+    --lean: 20deg;
+    --y: -0.8px;
+  }
+}
+
+@keyframes body-approach {
+  0%,
+  100% {
+    --x: 0px;
+    --head-a: 0deg;
+  }
+  35%,
+  85% {
+    --x: 1.6px;
+    --head-a: 14deg;
+  }
+}
+
+@keyframes body-lunge {
+  0%,
+  100% {
+    --x: 0px;
+    --lean: 2deg;
+  }
+  45% {
+    --x: 2.2px;
+    --lean: 12deg;
+  }
+  60% {
+    --x: 1px;
+    --lean: 4deg;
+  }
+}
+
+@keyframes body-bounce {
+  from {
+    --y: 0px;
+    --lean: -6deg;
+  }
+  to {
+    --y: -1.6px;
+    --lean: 6deg;
+  }
+}
+
+/* Lying down: the whole figure turns onto its back, head on the pillow, breathing slowly. */
+@keyframes body-lie {
+  from {
+    --lean: 90deg;
+    --y: -3px;
+  }
+  to {
+    --lean: 90deg;
+    --y: -3.3px;
+  }
+}
+
+@keyframes body-tumble {
+  0%,
+  30% {
+    --lean: 0deg;
+    --y: 0px;
+  }
+  50% {
+    --lean: 84deg;
+    --y: -2.6px;
+  }
+  90% {
+    --lean: 86deg;
+    --y: -3px;
+  }
+  100% {
+    --lean: 0deg;
+    --y: 0px;
+  }
+}
+
+/* ---------- Keyframes: feelings ---------- */
+
+@keyframes feel-fear {
+  from {
+    --mx: -0.22px;
+    --mlean: -3deg;
+    --head-m: -6deg;
+  }
+  to {
+    --mx: 0.22px;
+    --mlean: -3deg;
+    --head-m: -6deg;
+  }
+}
+
+@keyframes feel-sorrow {
+  from {
+    --my: 0.6px;
+    --mlean: 6deg;
+    --head-m: 18deg;
+  }
+  to {
+    --my: 0.9px;
+    --mlean: 8deg;
+    --head-m: 22deg;
+  }
+}
+
+@keyframes feel-joy {
+  from {
+    --my: 0px;
+    --head-m: -6deg;
+  }
+  to {
+    --my: -1.1px;
+    --head-m: -10deg;
+  }
+}
+
+@keyframes feel-anger {
+  0%,
+  100% {
+    --my: 0px;
+    --mlean: 5deg;
+    --head-m: 6deg;
+  }
+  40% {
+    --my: -0.7px;
+    --mlean: 6deg;
+  }
+}
+
+@keyframes feel-love {
+  from {
+    --mlean: 4deg;
+    --head-m: 10deg;
+  }
+  to {
+    --mlean: 6deg;
+    --head-m: 14deg;
+  }
+}
+
+@keyframes feel-wonder {
+  from {
+    --mlean: -4deg;
+    --head-m: -16deg;
+  }
+  to {
+    --mlean: -5deg;
+    --head-m: -22deg;
+  }
+}
+
+@keyframes feel-calm {
+  from {
+    --mlean: -1deg;
+  }
+  to {
+    --mlean: 1deg;
+  }
+}
+
+/* ---------- Keyframes: set and accents ---------- */
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes tear {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+}
+
+@keyframes zzz {
+  from {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(3px, -6px);
+    opacity: 0;
+  }
+}
+
+@keyframes cross {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+
+@keyframes dash {
+  from {
+    transform: translateX(-70px);
+  }
+  to {
+    transform: translateX(70px);
+  }
+}
+
+@keyframes ascend {
+  from {
+    transform: translate(-14px, 7px);
+  }
+  to {
+    transform: translate(22px, -11px);
+  }
+}
+
+@keyframes rock {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes waves {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes writing {
+  from {
+    stroke-dashoffset: 12;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flicker {
+  from {
+    transform: scale(1, 1);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(0.92, 1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-3px) scale(1.15);
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: translateY(-2px) scaleY(0.6);
+  }
+}
+
+@keyframes leaf {
+  from {
+    transform: translate(0, -4px) rotate(0);
+  }
+  to {
+    transform: translate(-10px, 30px) rotate(160deg);
+    opacity: 0;
+  }
+}
+
+/* With reduced motion every figure holds its pose and nobody crosses the stage. */
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation-play-state: paused !important;
+  }
+
+  .travel-walk,
+  .travel-umbrella,
+  .travel-run,
+  .travel-climb {
+    animation: none;
+  }
+}
