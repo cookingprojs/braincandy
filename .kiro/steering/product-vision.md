@@ -29,14 +29,14 @@ The book is the central content. Every immersive layer is optional, individually
 
 1. **Discover**: trailer-led discovery with recommendations. Trailers autoplay and advance automatically by default. The user can pause, mute, disable autoplay, leave, or start reading at any time. Continuous loading is allowed where it serves discovery and does not hurt usability.
 2. **Community**: likes, comments (hidden until opened), replies one level deep, spoiler labels, sharing, reporting.
-3. **Read**: page mode and vertical-scroll mode. Switching modes preserves progress.
+3. **Read**: page mode, vertical-scroll mode, and Perform mode, where the screen becomes a stage that shows the book one passage at a time while the scene performs around it (curtains, title card, figures, atmosphere, sound). Switching modes preserves progress.
 4. **Immerse**: ambient sound, automatically selected scene-relevant ASMR textures, optional narration, optional chapter playlist links.
 5. **Living Pages**: gradually emerging atmospheric environments and scene-responsive miniature stick-figure performances.
 6. **Physical Books**: interest-only prototype for collective printing. No payments, no fulfillment. Prices and quantities are clearly labeled as estimates.
 
 ## Living page rules
 
-- Book words are never altered, animated, resized, or restyled by meaning.
+- Book words are never altered, animated, resized, or restyled by meaning. Perform mode only chooses which passage is on screen and when (like a trailer); passages fade in and out as a whole.
 - The page is the scene's stage. Atmosphere and illustration may appear anywhere the scene calls for it, not only in margins.
 - The layout adapts around illustrations. Line and paragraph spacing are not rigidly fixed. Readability, accessibility, and reading progress are always preserved.
 - Atmosphere emerges gradually (a moon slowly appearing, rain beginning and building, mist forming). It respects reduced-motion settings.

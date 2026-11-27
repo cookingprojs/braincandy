@@ -32,6 +32,16 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 4.4 Progress, bookmarks, chapter navigation, full screen [R4.3]
 - [x] 4.5 Toolbar that hides while reading [R4.5]
 
+## 4b. Perform mode [R4b]
+- [ ] 4b.1 Cleanup before Perform: view-free reading position and pace (shared by follow-along, Perform, narration), memoized sentence splitting, shared block and sentence id helpers, shared manual-input and reduced-motion helpers, progress and toolbar pulled out of the reader shell, figure count as a prop
+- [ ] 4b.2 Scene lookup for the reader: `sceneAt` and a chapter-aware timeline with lead, tests across chapter breaks [R5, R7.4b]
+- [ ] 4b.3 Passages and stage planner as pure modules with property tests [R4b.3, R4b.5]
+- [ ] 4b.4 Perform view: curtains, title card, Skip intro, passages with timing and controls, keyboard [R4b.1, R4b.2, R4b.4, R4b.9]
+- [ ] 4b.5 Staging: backdrop, figures, and accent from the scene, placed by the planner [R4b.5, R4b.6]
+- [ ] 4b.6 Atmosphere layer with gradual emergence, shared with scroll and page mode [R4b.6, R6.2, R6.8]
+- [ ] 4b.7 Sound in Perform and the reading modes, consent first [R4b.7, R7.1-R7.3]
+- [ ] 4b.8 Layer switches and presets [R4b.8, R8.1]
+
 ## 5. Immersion
 - [ ] 5.1 Ambient and ASMR synthesis engine following scenes [R7.1-R7.3]
 - [ ] 5.2 Narration with highlight sync [R7.4, R7.4a]
