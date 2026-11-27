@@ -26,11 +26,11 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 3.3 Scene-to-output mapping (atmosphere, texture, performance, format) [R6.1, R6.4, R7.2]
 
 ## 4. Reader
-- [~] 4.1 Reader shell, scroll mode, typography and themes [R4.1, R4.2] (scroll mode, chapters, italics, front-matter skip done; settings next)
+- [x] 4.1 Reader shell, scroll mode, typography and themes [R4.1, R4.2]
 - [ ] 4.2 Page mode with shared position [R4.1]
 - [ ] 4.3 Reading position, highlight, speed, auto-scroll [R4.4, R7.4b-d]
 - [~] 4.4 Progress, bookmarks, chapter navigation [R4.3] (progress and chapter menu done; bookmarks next)
-- [ ] 4.5 Toolbar that hides while reading [R4.5]
+- [x] 4.5 Toolbar that hides while reading [R4.5]
 
 ## 5. Immersion
 - [ ] 5.1 Ambient and ASMR synthesis engine following scenes [R7.1-R7.3]

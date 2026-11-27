@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Type } from "lucide-react";
 import { loadProgress, saveProgress } from "@/lib/reading/progress";
+import { useReaderSettings } from "@/lib/reading/settings";
+import { ReaderSettingsPanel } from "./ReaderSettingsPanel";
+import { useAutoHide } from "./useAutoHide";
 import { InlineText } from "./InlineText";
 import { useBookChapters } from "./useBookChapters";
 import styles from "./ScrollReader.module.css";
@@ -91,10 +95,24 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
   );
 
   const chapterTitle = contents.find((c) => c.index === current.chapter)?.title;
+  const settings = useReaderSettings();
+  const { hidden, onPageTap } = useAutoHide();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const readingStyle = {
+    "--reading-size": `${settings.fontSize}px`,
+    "--reading-leading": settings.lineHeight,
+    "--reading-gap": `${settings.paragraphSpacing}em`,
+    "--reading-font": settings.font === "sans" ? "var(--font-ui)" : "var(--font-reading)",
+  } as React.CSSProperties;
 
   return (
-    <div className={styles.reader}>
-      <header className={styles.toolbar}>
+    <div
+      className={`${styles.reader} ${styles[settings.width]}`}
+      data-reader-theme={settings.theme}
+      style={readingStyle}
+      onClick={onPageTap}
+    >
+      <header className={`${styles.toolbar} ${hidden ? styles.toolbarHidden : ""}`}>
         <Link href="/" className={styles.back} aria-label="Back to discover">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <path
@@ -123,6 +141,14 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
             </select>
           </label>
         ) : null}
+        <button
+          type="button"
+          className={styles.settingsButton}
+          onClick={() => setSettingsOpen(true)}
+          aria-label="Reading settings"
+        >
+          <Type aria-hidden="true" size={20} />
+        </button>
       </header>
 
       <main className={styles.page}>
@@ -164,6 +190,7 @@ export function ScrollReader({ bookId, title, author }: ScrollReaderProps) {
           </footer>
         ) : null}
       </main>
+      {settingsOpen ? <ReaderSettingsPanel onClose={() => setSettingsOpen(false)} /> : null}
     </div>
   );
 }
