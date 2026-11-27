@@ -20,7 +20,7 @@ async function main(): Promise<void> {
     console.log(`  ${await refreshGutenbergIndex()} entries`);
   }
   console.log(`Warming the ${theme.name} pool to ${TARGET} verified books...`);
-  const ready = await topUpPool(theme.id, theme.recommendationTags, TARGET, TARGET * 3);
+  const ready = await topUpPool(theme.id, theme.recommendationTags, TARGET, TARGET * 3, { allowSlowSetup: true });
   const books = await listReady({ themeId: theme.id, limit: TARGET });
   for (const book of books)
     console.log(`  ${book.source.padEnd(9)} ${book.title} by ${book.author} (${book.chapterCount} chapters)`);

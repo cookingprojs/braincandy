@@ -2,7 +2,7 @@ import { spoilerSafeDescription } from "@/lib/content/description";
 import { fetchText } from "../http";
 import type { DiscoverPage, DiscoverQuery, SourceAdapter, SourceBook } from "../types";
 import { MIRROR, downloadCatalog, type CatalogEntry } from "./catalog";
-import { indexIsStale, queryIndex, saveIndex } from "./index-store";
+import { indexIsStale, indexRefreshedAt, queryIndex, saveIndex } from "./index-store";
 import { stripGutenbergBoilerplate } from "./clean";
 import { fetchRightsRecord } from "./rdf";
 
@@ -42,8 +42,12 @@ export const gutenbergAdapter: SourceAdapter = {
   name: "Project Gutenberg",
   requiresTitleMatch: false,
 
-  async discover({ tags, cursor, limit }: DiscoverQuery): Promise<DiscoverPage> {
-    if (await indexIsStale()) await refreshGutenbergIndex();
+  async discover({ tags, cursor, limit, allowSlowSetup }: DiscoverQuery): Promise<DiscoverPage> {
+    if (await indexIsStale()) {
+      // The index download takes minutes on some networks. Only background jobs do it.
+      if (!allowSlowSetup && (await indexRefreshedAt()) === null) return { books: [], cursor, deferred: true };
+      if (allowSlowSetup) await refreshGutenbergIndex();
+    }
     const offset = Number(cursor ?? 0);
     const entries = await queryIndex(tags, offset, limit);
     return { books: entries.map(toSourceBook), cursor: entries.length === limit ? String(offset + limit) : null };
