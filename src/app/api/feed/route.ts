@@ -1,3 +1,4 @@
+import { toFeedBook } from "@/lib/recommend/feed-book";
 import { allowRequest, visitorKey } from "@/lib/usage/rate-limit";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { topUpPool } from "@/lib/catalog/service";
@@ -23,14 +24,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
 
   return NextResponse.json({
-    books: page.books.map(({ id, title, author, description, source, chapterCount }) => ({
-      id,
-      title,
-      author,
-      description,
-      source,
-      chapterCount,
-    })),
+    books: page.books.map(toFeedBook),
     nextOffset: page.nextOffset,
     // Tell the client to ask again shortly when the pool is still being filled.
     filling: page.nextOffset === null && page.poolSize < offset + limit + AHEAD,

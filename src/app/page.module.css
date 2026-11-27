@@ -1,0 +1,14 @@
+/* Phones and small tablets get the vertical feed; wider screens get the shelf home. */
+.desktop {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .phone {
+    display: none;
+  }
+
+  .desktop {
+    display: block;
+  }
+}

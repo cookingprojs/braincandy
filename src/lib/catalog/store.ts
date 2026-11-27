@@ -81,6 +81,7 @@ export async function addCandidates(books: SourceBook[], themeId: string): Promi
 
 export async function markReady(book: SourceBook, counts: { wordCount: number; chapterCount: number }): Promise<void> {
   const client = await db();
+  await addToSearchIndex([{ id: book.id, title: book.title, author: book.author }]);
   await client.execute({
     sql: `UPDATE books SET status = 'ready', source_ref = ?, description = ?, popularity = ?, word_count = ?, chapter_count = ?, reject_reason = NULL, checked_at = ? WHERE id = ?`,
     args: [
@@ -101,6 +102,31 @@ export async function markRejected(bookId: string, reason: string): Promise<void
     sql: `UPDATE books SET status = 'rejected', reject_reason = ?, checked_at = ? WHERE id = ?`,
     args: [reason, Date.now(), bookId],
   });
+}
+
+/** Adds books that passed their checks to the full-text search index (one row each). */
+export async function addToSearchIndex(books: Array<{ id: string; title: string; author: string }>): Promise<void> {
+  if (books.length === 0) return;
+  const client = await db();
+  await client.batch(
+    books.flatMap((b) => [
+      { sql: `DELETE FROM books_fts WHERE id = ?`, args: [b.id] },
+      { sql: `INSERT INTO books_fts (id, title, author) VALUES (?, ?, ?)`, args: [b.id, b.title, b.author] },
+    ]),
+    "write",
+  );
+}
+
+/**
+ * Fills the book search index from books checked before the index existed. Runs only when
+ * the index is empty, so it costs one small read on every later call.
+ */
+export async function ensureBooksSearchIndex(): Promise<void> {
+  const client = await db();
+  if ((await client.execute(`SELECT id FROM books_fts LIMIT 1`)).rows.length > 0) return;
+  await client.execute(
+    `INSERT INTO books_fts (id, title, author) SELECT id, title, author FROM books WHERE status = 'ready'`,
+  );
 }
 
 /** Records a failed attempt caused by a temporary problem, so the book moves down the queue. */

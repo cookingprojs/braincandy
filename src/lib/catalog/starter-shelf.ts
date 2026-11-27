@@ -61,6 +61,14 @@ async function loadShelf(themeId: string, books: StarterBook[]): Promise<void> {
     })),
     "write",
   );
+  // Index the shelf for search: one row per book, written once per new database.
+  await client.batch(
+    books.map((b) => ({
+      sql: `INSERT INTO books_fts (id, title, author) VALUES (?, ?, ?)`,
+      args: [b.id, b.title, b.author],
+    })),
+    "write",
+  );
 }
 
 /**

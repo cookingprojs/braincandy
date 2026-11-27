@@ -1,12 +1,7 @@
-/** The fields of a book that the discovery feed needs. */
-export interface FeedBook {
-  id: string;
-  title: string;
-  author: string;
-  description: string;
-  source: string;
-  chapterCount: number;
-}
+import type { FeedBookData } from "@/lib/recommend/feed-book";
+
+/** The fields of a book that the discovery screens need. */
+export type FeedBook = FeedBookData;
 
 export interface FeedResponse {
   books: FeedBook[];

@@ -40,6 +40,7 @@ The `.kiro/` directory documents how we used Kiro. This file tracks every Kiro f
 | `.kiro/steering/main-rules.md`             | One-page summary of every major rule, read first after any context reset                      | always    | 2026-11-20   | 2026-11-27   |
 | `.kiro/steering/product-vision.md`         | Product vision, living-page rules, audio rules, the 19 non-negotiable principles              | always    | 2026-11-20   | 2026-11-27   |
 | `.kiro/steering/hackathon-standards.md`    | Judging criteria, engineering, accessibility, licensing, submission standards                 | always    | 2026-11-20   | 2026-11-27   |
+| `.kiro/steering/free-tier-guardrails.md`   | Permanent rules that keep every service inside its free plan: budgets, rate limits, no table scans, add-only writes, caching | always    | 2026-11-27   | 2026-11-27   |
 | `.kiro/steering/COMMON_RULES.md`           | Coding standards, git conventions, testing requirements                                       | always    | 2026-11-20   | 2026-11-20   |
 | `.kiro/steering/PROJECT_PLAN.md`           | Early tech stack options and requirements                                                     | manual    | 2026-11-20   | 2026-11-20   |
 | `.kiro/steering/TASK_LIST.md`              | Phase-by-phase hackathon checklist                                                            | manual    | 2026-11-20   | 2026-11-20   |
@@ -218,6 +219,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Built: eight original creatures that take turns appearing beside each Kiroween feed card and react when tapped (the ghost says boo, the spider climbs its thread, the bat flutters away). The bottom pumpkins wiggle and glow when tapped.
 - Verified: a browser check measured every creature against the cover, title, description, and buttons on phone, laptop, and desktop sizes. It first caught overlaps on desktop; the creatures were moved and the check now reports none. A property test confirms neighbouring cards never repeat a creature.
 - Challenge: a branch was started from an out-of-date copy of main, which made already-merged work look deleted. It was restored from main, and the main rules now require fetching before every new branch.
+
+**2026-11-27, desktop home and permanent guardrails.**
+
+- Built: on desktop, a Netflix-style home with a rotating featured book, shelf rows built from book data (for example "Ghost stories", "Vampires", "Short reads"), and an endless grid. Phones keep the vertical swipe feed. Cover titles are shortened to the main title.
+- Steering: the free-tier guardrails became an always-loaded steering file. Applying it to existing code immediately found one violation (search over checked books scanned the table), which now uses a full-text index.
+- Verified in a headless browser at desktop size: 8 Kiroween rows and 7 Everyday rows, row arrows, the endless grid loading more books, no creature overlapping text, and phones still showing the swipe feed.
 
 ## 9. Submission Checklist
 

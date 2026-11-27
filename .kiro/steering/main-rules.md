@@ -20,7 +20,8 @@ Full detail lives in `product-vision.md`, `hackathon-standards.md`, and `.kiro/s
 
 ## Product
 - Text extracted from any written content renders on the stage, so every feature works on every text. Words are never altered.
-- Discovery: trailers autoplay and auto-advance by default, continuous feed, controls always available. Retention is a goal and must never be coercive. Trailers are made by authors and community. We make them for the public-domain MVP books.
+- Discovery: trailers autoplay and auto-advance by default, continuous feed, controls always available. Phones: a vertical swipe feed (TikTok-style). Desktop: a Netflix-style home with a featured hero and sideways-scrolling shelf rows, loading more rows as you go down.
+- Frankenstein inspirations (stitched together, not copied): Netflix (hero, shelf rows), TikTok (vertical feed), Threads (trailer comment threads), Goodreads (shelves, saves, finished books), Kindle (page and scroll reading), Audible (narration with highlighted reading), Spotify (soundscapes and chapter playlists). Retention is a goal and must never be coercive. Trailers are made by authors and community. We make them for the public-domain MVP books.
 - Positioning: brain candy, not brain rot. Benefits are described as intended, never as medical claims.
 - Reading: page and scroll modes, auto-scroll, highlighted reading combined with narration. The highlight position drives scene tracking. Speed is adjustable and shared with auto-scroll.
 - Scene engine: deterministic and explainable, driven by reading context, no hardcoded paragraph triggers, manual override always available.
@@ -33,6 +34,9 @@ Full detail lives in `product-vision.md`, `hackathon-standards.md`, and `.kiro/s
 - Holiday themes: four-month window each. Kiroween theme runs December 1 to March 31. Switched via the dark mode / holiday mood switch.
 - First-time guide: bat with brain candy flies in, drops the candy on the switch, skeleton finger points "tap here" until tapped, small dismiss, no audio, reduced-motion fallback.
 - Mascot: friendly ghost inspired by Kiro. Original artwork.
+
+## Free-tier guardrails (permanent)
+- Everything runs on free plans with no card. Every free service gets a daily budget and rate limits before use, no full-table scans on large tables, write only what changed, cache before querying. Full rules: `free-tier-guardrails.md`. Never remove a guardrail.
 
 ## Licensing
 - Everything shipped must be free for commercial use: public domain, CC0, MIT, Apache-2.0, BSD, or attribution-only with the attribution recorded. No NonCommercial, NoDerivatives, or conflicting copyleft.

@@ -4,6 +4,7 @@ import { refreshGutenbergIndex } from "@/lib/sources/gutenberg/adapter";
 import { indexIsStale } from "@/lib/sources/gutenberg/index-store";
 import { ALL_THEMES } from "@/lib/themes/themes";
 import { budgetReport } from "@/lib/usage/budget";
+import { ensureBooksSearchIndex } from "@/lib/catalog/store";
 
 /**
  * Daily background job, run by Vercel Cron. Adds new Gutenberg books to the stored index once
@@ -23,6 +24,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
 
   const report: Record<string, unknown> = {};
+  await ensureBooksSearchIndex();
   if (await indexIsStale()) report.gutenbergIndex = await refreshGutenbergIndex();
   for (const theme of ALL_THEMES) {
     report[theme.id] = await topUpPool(theme.id, theme.recommendationTags, POOL_TARGET, CHECKS_PER_THEME, {

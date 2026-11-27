@@ -2,7 +2,7 @@ import { db } from "@/lib/db/client";
 import { dedupeWorks } from "@/lib/recommend/dedupe";
 import { SOURCES } from "@/lib/sources/registry";
 import { useBudget } from "@/lib/usage/budget";
-import { likePattern } from "@/lib/sources/gutenberg/index-store";
+import { ftsQuery } from "@/lib/sources/gutenberg/index-store";
 import { getChapters } from "./service";
 import { addCandidates, getBooksByIds, type CatalogBook } from "./store";
 import { ensureStarterShelf } from "./starter-shelf";
@@ -22,13 +22,14 @@ export interface SearchResult {
   pending: string[];
 }
 
+/** Checked books whose title or author matches, through the full-text index (no table scan). */
 async function readyMatches(text: string): Promise<string[]> {
+  const query = ftsQuery(text);
+  if (!query) return [];
   const client = await db();
-  const pattern = likePattern(text);
   const result = await client.execute({
-    sql: `SELECT id FROM books WHERE status = 'ready' AND (title LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\')
-          ORDER BY (title LIKE ? ESCAPE '\\') DESC, popularity DESC LIMIT ?`,
-    args: [pattern, pattern, pattern, MAX_RESULTS],
+    sql: `SELECT id FROM books_fts WHERE books_fts MATCH ? ORDER BY bm25(books_fts, 0.0, 10.0, 5.0) LIMIT ?`,
+    args: [`{title author} : (${query})`, MAX_RESULTS],
   });
   return result.rows.map((r) => String(r.id));
 }

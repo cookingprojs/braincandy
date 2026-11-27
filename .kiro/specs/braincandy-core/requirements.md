@@ -28,6 +28,9 @@ Source of truth for intent: `.kiro/steering/product-vision.md`. Standards: `.kir
 - R2.6 Trailers are created by authors and the community. Authors and community members can upload or link a trailer to a book.
 - R2.7 For the MVP's public-domain catalog, where no author exists, the project team creates the trailers. They use original or commercially free assets and are labeled as project-made.
 - R2.8 A book without a trailer still appears in discovery with a cover card and is readable.
+- R2.9 On phones, discovery is a vertical swipe feed, one book per screen.
+- R2.10 On desktop, discovery is a home screen with a featured book (hero) at the top, showing its trailer when one exists, followed by shelf rows (for example "Ghost stories", "Short reads") that scroll sideways. More rows load as the reader scrolls down.
+- R2.11 Shelf rows are built from book data (subjects, length, popularity) for any catalog, not hand-picked lists.
 
 ## R3. Community
 - R3.1 Like and unlike. Comments are hidden until opened. Replies are one level deep.

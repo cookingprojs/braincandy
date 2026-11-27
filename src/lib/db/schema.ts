@@ -32,6 +32,10 @@ export const SCHEMA: string[] = [
     created_at INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS books_status ON books(status, theme_id, popularity DESC)`,
+  // The background job's waiting list per source, without scanning every candidate.
+  `CREATE INDEX IF NOT EXISTS books_queue ON books(status, theme_id, source, attempts, popularity DESC)`,
+  // Full-text search over books that passed their checks (title and author).
+  `CREATE VIRTUAL TABLE IF NOT EXISTS books_fts USING fts5(id UNINDEXED, title, author)`,
 
   `CREATE TABLE IF NOT EXISTS text_cache (
     book_id TEXT PRIMARY KEY REFERENCES books(id) ON DELETE CASCADE,
