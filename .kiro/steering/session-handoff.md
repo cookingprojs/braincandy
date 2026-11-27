@@ -24,8 +24,8 @@ Build in this order (requirements R4, R5, R6, R7, R8; product spec sections 5C, 
 
 1. Done: reader settings panel (`ReaderSettingsPanel`, `src/lib/reading/settings.ts`) and the auto-hiding toolbar (`useAutoHide`).
 2. Page mode alongside scroll mode, sharing one reading position; switching keeps the place. Bookmarks. Chapter navigation exists.
-3. Reading position model: one position (block and sentence) drives highlight, scene lookup, auto-scroll, and narration. Speed in words per minute. Silent reading advances the highlight at that speed; manual scroll sets it. Highlight can be hidden.
-4. Auto-scroll: start, pause, resume, speed, stop, without leaving the reader.
+3. Done (scroll mode): reading position model: one position (block and sentence) drives highlight, scene lookup, auto-scroll, and narration. Speed in words per minute. Silent reading advances the highlight at that speed; manual scroll sets it. Highlight can be hidden.
+4. Done (scroll mode, `useFollowAlong`, `FollowAlongBar`): auto-scroll: start, pause, resume, speed, stop, without leaving the reader.
 5. Living page: the scene engine (`buildTimeline`, pass the previous chapter's end as `lead`) drives atmosphere around and behind the text. Atmosphere emerges gradually (moon rising, rain building, mist forming) and respects reduced motion. The page is the stage: illustrations and the stick-figure theatre (`src/components/stage/StickFigures.tsx`, `SceneBackdrop.tsx`) appear wherever the scene calls for, including gaps between paragraphs; the text layout makes room so nothing ever covers a word. Figure count depends on the scene. Still, loop, and short formats are chosen by scene fit, not as fallbacks. Signature: one small coloured accent with whimsical motion.
 6. Sound: ambient and ASMR textures synthesized with Web Audio (rain, wind, ocean, fire, night, forest, room), chosen automatically from the scene, gentle crossfades, never starts without the reader turning sound on.
 7. Narration: device text-to-speech with play, pause, speed, stop, highlighted words in sync; returning to silent reading keeps the place.

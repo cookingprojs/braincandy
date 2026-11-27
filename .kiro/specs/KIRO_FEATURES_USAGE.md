@@ -239,6 +239,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Steering in action: the free-tier guardrails shaped the design. Counts are stored instead of recounted, posting and liking have rate limits and daily caps, and a small migration system adds columns to the deployed database safely.
 - Verified with a browser run and API checks: likes count once per visitor, comments and replies nest correctly, spoilers stay blurred until tapped, script tags in a comment are stored and shown as plain text, share copies the link, and saved books appear in the Library.
 
+**2026-11-27, follow-along reading.**
+
+- Built: a Follow along button in the reader. The current sentence is highlighted and moves on at the reader's pace (words per minute, adjustable from a small bar at the bottom), and the page scrolls by itself to keep it in view. Scrolling by hand pauses it; play picks up from where the reader scrolled. The same position and pace will drive narration.
+- Challenge: the first browser run highlighted "To Mrs." as a whole sentence. The sentence splitter now ignores titles and initials, and the book-description splitter uses the same rule instead of its own copy. React's lint rules also flagged a ref written during render and a state update inside an effect; both were moved into event callbacks.
+- Verified in a headless browser at phone and desktop sizes: every paragraph's sentence pieces join back to its exact text, the highlight advanced through four paragraphs in 20 seconds at 450 words a minute while staying near the same screen height, pause held the place, a manual scroll paused and play resumed from the new place, and stop removed the highlight and the bar.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
