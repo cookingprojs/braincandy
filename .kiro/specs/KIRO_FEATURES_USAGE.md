@@ -200,6 +200,8 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: switching themes changed the colours but kept the old books. The feed now reloads with the new theme's books.
 - Verified with a headless browser at phone size: theme switch, hover labels, continuous loading, search results.
 
+- Owner feedback applied: the everyday look became a dark midnight library so trailers feel immersive, and the Kiroween look gained small original pumpkins, bats, cobweb, and candy corn at the screen edges, kept out of the reader.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

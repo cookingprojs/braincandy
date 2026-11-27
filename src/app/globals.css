@@ -20,17 +20,22 @@
   --duration-s: 160ms;
   --duration-m: 320ms;
 
-  /* Everyday theme: warm paper. */
-  --bg: #f6f0e4;
-  --bg-raised: #fffaf0;
-  --ink: #2a241c;
-  --ink-soft: #5c5244;
-  --ink-faint: #75695a;
-  --line: #e2d8c6;
-  --accent: #a6461f;
-  --accent-ink: #fffaf0;
-  --focus: #1d5fbf;
-  color-scheme: light;
+  /* Everyday theme: a calm midnight library with warm amber light. */
+  --bg: #11131a;
+  --bg-raised: #1b1e28;
+  --ink: #eee8dc;
+  --ink-soft: #b9b2a4;
+  --ink-faint: #8d8678;
+  --line: #2a2e3a;
+  --accent: #e8a54b;
+  --accent-ink: #1a1206;
+  --focus: #8ab4ff;
+  color-scheme: dark;
+}
+
+:root[data-look="everyday"] body {
+  background: radial-gradient(70% 45% at 50% -10%, rgba(232, 165, 75, 0.1), transparent 70%), var(--bg);
+  background-attachment: fixed;
 }
 
 /* Kiroween holiday theme: candlelit night with pumpkin orange and a violet glow. */

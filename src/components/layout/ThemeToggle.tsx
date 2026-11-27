@@ -1,6 +1,6 @@
 "use client";
 
-import { Ghost, Sun } from "lucide-react";
+import { BookOpen, Ghost } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { THEME_COOKIE, type ThemeLook } from "@/lib/themes/themes";
@@ -24,7 +24,7 @@ export function ThemeToggle({ current, options }: { current: ThemeOption; option
   const next = options.find((o) => o.id !== current.id);
   if (!next) return null;
 
-  const Icon = next.look === "kiroween" ? Ghost : Sun;
+  const Icon = next.look === "kiroween" ? Ghost : BookOpen;
   const label = `${next.name} theme`;
 
   function switchTheme() {
