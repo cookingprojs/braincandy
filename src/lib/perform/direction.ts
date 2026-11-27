@@ -123,8 +123,13 @@ export function directShot(text: string, frame: SceneFrame | null, seed = 0): Sh
   if (vehicle === "train" || vehicle === "plane") cues.add("smoke");
   if (action === "run" || action === "fly" || blocking === "descent" || vehicle === "plane") cues.add("speed");
 
+  // A ship needs water under it; a passage that names no other place puts it at sea.
+  const atmosphere =
+    vehicle === "ship" && !hits.some((h) => h.category === "environment") ? "ocean" : staging.atmosphere;
+
   return {
     ...staging,
+    atmosphere,
     performance,
     reasons,
     blocking,

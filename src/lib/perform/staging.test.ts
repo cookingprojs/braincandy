@@ -29,6 +29,12 @@ describe("stagePassage", () => {
     expect(stagePassage("She laughed with joy and delight.", null).performance.emotion).toBe("joy");
   });
 
+  it("lets a passage that names its place change the setting", () => {
+    const frame = frameFor("Snow fell on the mountains; the snow lay deep on every peak.");
+    expect(stagePassage("We walked along the shore of the sea.", frame).atmosphere).toBe("ocean");
+    expect(stagePassage("He said nothing more.", frame).atmosphere).toBe(frame!.outputs.atmosphere);
+  });
+
   it("keeps the scene's setting and its reasons", () => {
     const frame = frameFor("Rain lashed the dark street; the rain would not stop.");
     const staging = stagePassage("He walked on.", frame);
