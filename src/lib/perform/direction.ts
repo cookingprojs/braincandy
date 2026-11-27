@@ -1,3 +1,4 @@
+import type { FoleyId } from "@/lib/audio/textures";
 import type { PerformanceAction } from "@/lib/scene/mapping";
 import { scoreText, type SignalHit } from "@/lib/scene/scoring";
 import type { SceneFrame, SceneReason } from "@/lib/scene/types";
@@ -132,4 +133,23 @@ export function directShot(text: string, frame: SceneFrame | null, seed = 0): Sh
     cues: [...cues],
     heading: seed % 2 === 0 ? 1 : -1,
   };
+}
+
+/** The sound of what happens in a shot, played softly over the scene's texture. */
+export function foleyFor(shot: Shot): FoleyId | null {
+  switch (shot.vehicle) {
+    case "horse":
+    case "carriage":
+      return "hooves";
+    case "train":
+      return "train";
+    case "sledge":
+      return "sleigh";
+    case "ship":
+      return "ship";
+  }
+  if (shot.performance.action === "fly") return "wings";
+  if (shot.performance.emotion === "fear") return "heartbeat";
+  if (shot.blocking === "journey" && !shot.vehicle) return "steps";
+  return null;
 }
