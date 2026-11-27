@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAmbientSound } from "@/components/audio/useAmbientSound";
+import type { FoleyId } from "@/lib/audio/textures";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
 import { loadProgress } from "@/lib/reading/progress";
@@ -45,7 +46,10 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   // The scene at the reader's place chooses the sound texture, in every reading mode.
   const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
   const texture = sceneAt(scenes, current)?.outputs.texture ?? "none";
-  const sound = useAmbientSound(texture, settings.soundVolume);
+  const performing = settings.layout === "perform";
+  // In Perform, the shot on stage adds the sound of what the figures are doing.
+  const [foley, setFoley] = useState<FoleyId | null>(null);
+  const sound = useAmbientSound(texture, settings.soundVolume, performing ? foley : null);
 
   // Switching modes opens the new mode at the current place. Perform moves the place by
   // itself, so follow-along stops there.
@@ -96,7 +100,6 @@ export function Reader({ bookId, title, author }: ReaderProps) {
     "--reading-font": settings.font === "sans" ? "var(--font-ui)" : "var(--font-reading)",
   } as React.CSSProperties;
   const paged = settings.layout === "page";
-  const performing = settings.layout === "perform";
   const viewProps = {
     ref: view,
     chapters,
@@ -144,6 +147,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           storyStart={storyStart}
           openChapter={openAt}
           appendNext={appendNext}
+          onFoley={setFoley}
         />
       ) : paged ? (
         <PageView

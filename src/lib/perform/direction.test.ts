@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import { SIGNALS } from "@/lib/scene/lexicon";
-import { directShot, GIANT_SCALE, SMALL_SCALE } from "./direction";
+import { directShot, foleyFor, GIANT_SCALE, SMALL_SCALE } from "./direction";
 
 describe("directShot", () => {
   it("drops a fall from a height from the top of the stage", () => {
@@ -41,6 +41,14 @@ describe("directShot", () => {
     expect(directShot("He trembled with terror.", null).cues).toContain("sweat");
     expect(directShot("He raged in fury.", null).cues).toContain("steam");
     expect(directShot("Suddenly the door burst open!", null).cues).toContain("exclaim");
+  });
+
+  it("gives each shot the sound of what happens in it", () => {
+    expect(foleyFor(directShot("He galloped away on his horse.", null))).toBe("hooves");
+    expect(foleyFor(directShot("The train rushed through the valley.", null))).toBe("train");
+    expect(foleyFor(directShot("He trembled with terror.", null))).toBe("heartbeat");
+    expect(foleyFor(directShot("They walked on.", null))).toBe("steps");
+    expect(foleyFor(directShot("She sat quietly.", null))).toBeNull();
   });
 
   it("explains every choice and keeps the cast within the vehicle (property)", () => {

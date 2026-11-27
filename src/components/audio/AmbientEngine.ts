@@ -2,8 +2,10 @@ import type { TextureId } from "@/lib/scene/mapping";
 import {
   CROSSFADE_SECONDS,
   FADE_IN_SECONDS,
+  FOLEY,
   TEXTURES,
   type Bed,
+  type FoleyId,
   type NoiseColor,
   type SoundEvent,
 } from "@/lib/audio/textures";
@@ -54,6 +56,7 @@ export class AmbientEngine {
   private master: GainNode | null = null;
   private noise = new Map<NoiseColor, AudioBuffer>();
   private voice: Voice | null = null;
+  private foley: { id: FoleyId; stop(): void } | null = null;
   private volume = 0.6;
 
   /** Starts audio. Must be called from the reader's tap or click. */
@@ -83,6 +86,8 @@ export class AmbientEngine {
     setTimeout(() => {
       this.voice?.stop();
       this.voice = null;
+      this.foley?.stop();
+      this.foley = null;
       void ctx.suspend();
     }, 900);
   }
@@ -111,8 +116,32 @@ export class AmbientEngine {
     this.voice.gain.gain.linearRampToValueAtTime(1, now + CROSSFADE_SECONDS);
   }
 
+  /** Plays the sound of what the figures are doing, or stops it. */
+  setFoley(id: FoleyId | null): void {
+    const ctx = this.ctx;
+    if (this.foley?.id === id) return;
+    this.foley?.stop();
+    this.foley = null;
+    if (!ctx || !this.master || !id || ctx.state !== "running") return;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 1.5);
+    gain.connect(this.master);
+    const timers = FOLEY[id].map((event) => this.scheduleEvents(ctx, event, gain));
+    this.foley = {
+      id,
+      stop: () => {
+        timers.forEach((t) => t.cancel());
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+        setTimeout(() => gain.disconnect(), 1500);
+      },
+    };
+  }
+
   /** Releases the audio device. */
   dispose(): void {
+    this.foley?.stop();
+    this.foley = null;
     this.voice?.stop();
     this.voice = null;
     void this.ctx?.close();
@@ -236,6 +265,29 @@ export class AmbientEngine {
       case "chirp": {
         const base = 2600 + Math.random() * 1600;
         return tone(base, base * (1.3 + Math.random() * 0.4), 0.12 + Math.random() * 0.1, g);
+      }
+      case "hoof":
+        // Two quick knocks, like a hoof striking the road.
+        burst("brown", "bandpass", 700, 0.05, g);
+        return;
+      case "chug":
+        return burst("white", "bandpass", 900 + Math.random() * 200, 0.12, g);
+      case "whistle":
+        return tone(1100, 1180, 1.4, g);
+      case "bell":
+        return tone(2400 + Math.random() * 600, 2300, 0.35, g);
+      case "step":
+        return burst("brown", "lowpass", 300, 0.08, g);
+      case "flap":
+        return burst("pink", "bandpass", 500, 0.18, g);
+      case "heartbeat": {
+        // Lub-dub: two low thumps close together.
+        tone(70, 50, 0.16, g);
+        setTimeout(
+          () => ctx.state === "running" && this.playEvent(ctx, { ...event, kind: "step", gain: g * 0.6 }, out),
+          180,
+        );
+        return;
       }
       case "cricket": {
         // A cricket is a quick train of short pulses at one pitch.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { FoleyId } from "@/lib/audio/textures";
 import type { TextureId } from "@/lib/scene/mapping";
 import { AmbientEngine } from "./AmbientEngine";
 
@@ -14,7 +15,7 @@ const engine = () => (shared ??= new AmbientEngine());
  * when the reader leaves. Being on is not remembered between visits, so a book never opens
  * with sound playing.
  */
-export function useAmbientSound(sceneTexture: TextureId, volume: number) {
+export function useAmbientSound(sceneTexture: TextureId, volume: number, foley: FoleyId | null = null) {
   const [on, setOn] = useState(false);
   // A scene with no particular sound still gets a soft room tone, so turning sound on is
   // always heard.
@@ -38,6 +39,10 @@ export function useAmbientSound(sceneTexture: TextureId, volume: number) {
   useEffect(() => {
     engine().setVolume(volume);
   }, [volume]);
+
+  useEffect(() => {
+    if (on) engine().setFoley(foley);
+  }, [on, foley]);
 
   useEffect(
     () => () => {
