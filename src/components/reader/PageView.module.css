@@ -1,0 +1,70 @@
+/* The page fills the screen below the toolbar; text flows into columns, one page per column. */
+.frame {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4.75rem var(--space-6) 0;
+  touch-action: pan-y;
+}
+
+/* Room for the follow-along controls, so they never cover the text. */
+:global([data-following]) .frame {
+  padding-bottom: 4.5rem;
+}
+
+.columns {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  max-width: var(--reading-width);
+  overflow: hidden;
+  column-count: 1;
+  column-gap: var(--space-12);
+  column-fill: auto;
+}
+
+/* Wide screens show two pages side by side, like an open book. */
+@media (min-width: 1024px) and (min-aspect-ratio: 4 / 3) {
+  .columns {
+    column-count: 2;
+    max-width: calc(var(--reading-width) * 2 + var(--space-12));
+  }
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 3.5rem;
+  padding-bottom: env(safe-area-inset-bottom);
+  color: var(--ink-faint);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.footer button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.status {
+  padding: var(--space-12) 0;
+  text-align: center;
+  color: var(--ink-soft);
+}

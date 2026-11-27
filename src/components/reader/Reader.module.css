@@ -86,18 +86,6 @@
   transform: translateY(-100%);
 }
 
-.settingsButton {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-}
-
 .back {
   display: inline-grid;
   place-items: center;
@@ -144,92 +132,10 @@
   font-size: 0.85rem;
 }
 
-.page {
-  max-width: var(--reading-width);
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-6) 40dvh;
-}
-
-.chapter + .chapter {
-  margin-top: var(--space-12);
-}
-
-.chapterHeading {
-  margin: var(--space-12) 0 var(--space-8);
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 600;
-  text-align: center;
-  scroll-margin-top: 6rem;
-}
-
-.paragraph {
-  margin: 0 0 var(--reading-gap);
-  font-family: var(--reading-font);
-  font-size: var(--reading-size);
-  line-height: var(--reading-leading);
-  hyphens: manual;
-  text-wrap: pretty;
-  scroll-margin-top: 6rem;
-}
-
-.sceneBreak {
-  width: 3rem;
-  margin: var(--space-8) auto;
-  border: none;
-  border-top: 1px solid var(--line);
-}
-
 .status {
   padding: var(--space-12) 0;
   text-align: center;
   color: var(--ink-soft);
-}
-
-.finished {
-  margin-top: var(--space-12);
-  padding-top: var(--space-8);
-  border-top: 1px solid var(--line);
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-}
-
-.byline {
-  margin-top: 0;
-  color: var(--ink-soft);
-  font-family: var(--font-ui);
-  font-size: 0.9rem;
-}
-
-.next {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  margin-top: var(--space-4);
-  padding: 0 var(--space-8);
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: var(--font-ui);
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-/* Follow-along highlight. Only the background changes, so the words keep their exact look. */
-.paragraph :global(.reading-highlight) {
-  border-radius: 0.2em;
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  transition: background-color var(--duration-m) var(--ease-soft);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .paragraph :global(.reading-highlight) {
-    transition: none;
-  }
 }
 
 .toolButton {
@@ -246,4 +152,17 @@
 
 .toolButton[aria-pressed="true"] {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Page mode: the page fills the screen, and the toolbar floats above it. */
+.paged {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.paged .toolbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
 }

@@ -1,0 +1,43 @@
+.heading {
+  margin: var(--space-12) 0 var(--space-8);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
+  scroll-margin-top: 6rem;
+  break-after: avoid;
+}
+
+.paragraph {
+  margin: 0 0 var(--reading-gap);
+  font-family: var(--reading-font);
+  font-size: var(--reading-size);
+  line-height: var(--reading-leading);
+  hyphens: manual;
+  text-wrap: pretty;
+  scroll-margin-top: 6rem;
+  orphans: 2;
+  widows: 2;
+}
+
+.sceneBreak {
+  width: 3rem;
+  margin: var(--space-8) auto;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+/* Follow-along highlight. Only the background changes, so the words keep their exact look. */
+.paragraph :global(.reading-highlight) {
+  border-radius: 0.2em;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color var(--duration-m) var(--ease-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paragraph :global(.reading-highlight) {
+    transition: none;
+  }
+}
