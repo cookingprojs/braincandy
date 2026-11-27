@@ -213,6 +213,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: Turso charges for every row a query scans, not only the rows it returns. Each search scanned all 78,518 index rows, so about 6,000 searches would have used the month's read allowance, and the daily refresh rewrote every row.
 - Fix: searches and theme discovery use a full-text index (a search for "dracula" now reads a handful of rows); the refresh is weekly and adds only new books; daily budgets cap new-book checks and live library searches; per-visitor rate limits stop one visitor or bot from using the budgets; feed results are cached for a minute.
 
+**2026-11-27, interactive Halloween creatures.**
+
+- Built: eight original creatures that take turns appearing beside each Kiroween feed card and react when tapped (the ghost says boo, the spider climbs its thread, the bat flutters away). The bottom pumpkins wiggle and glow when tapped.
+- Verified: a browser check measured every creature against the cover, title, description, and buttons on phone, laptop, and desktop sizes. It first caught overlaps on desktop; the creatures were moved and the check now reports none. A property test confirms neighbouring cards never repeat a creature.
+- Challenge: a branch was started from an out-of-date copy of main, which made already-merged work look deleted. It was restored from main, and the main rules now require fetching before every new branch.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

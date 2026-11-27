@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookCover } from "@/components/covers/BookCover";
+import { HalloweenCreature } from "./HalloweenCreature";
 import { prefetchOpening } from "@/lib/reading/prefetch";
 import type { ThemeLook } from "@/lib/themes/themes";
 import type { FeedBook, FeedResponse } from "./types";
@@ -99,6 +100,7 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
     <ol ref={list} className={styles.feed} aria-label="Books to discover">
       {books.map((book, index) => (
         <li key={book.id} className={styles.card} data-index={index}>
+          {look === "kiroween" ? <HalloweenCreature index={index} /> : null}
           <BookCover
             bookId={book.id}
             title={book.title}
