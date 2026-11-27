@@ -137,7 +137,7 @@ export async function countReady(themeId: string): Promise<number> {
 }
 
 export async function listReady(options: { themeId?: string; limit: number; offset?: number }): Promise<CatalogBook[]> {
-  await ensureStarterShelf();
+  await ensureStarterShelf(options.themeId);
   const client = await db();
   const where = options.themeId ? `status = 'ready' AND theme_id = ?` : `status = 'ready'`;
   const args = options.themeId

@@ -2,7 +2,7 @@ import { spoilerSafeDescription } from "@/lib/content/description";
 import { fetchText } from "../http";
 import type { DiscoverPage, DiscoverQuery, SourceAdapter, SourceBook } from "../types";
 import { MIRROR, downloadCatalog, type CatalogEntry } from "./catalog";
-import { indexIsStale, indexRefreshedAt, queryIndex, saveIndex } from "./index-store";
+import { indexIsStale, indexRefreshedAt, queryIndex, saveIndex, searchIndex } from "./index-store";
 import { stripGutenbergBoilerplate } from "./clean";
 import { fetchRightsRecord } from "./rdf";
 
@@ -51,6 +51,10 @@ export const gutenbergAdapter: SourceAdapter = {
     const offset = Number(cursor ?? 0);
     const entries = await queryIndex(tags, offset, limit);
     return { books: entries.map(toSourceBook), cursor: entries.length === limit ? String(offset + limit) : null };
+  },
+
+  async search(text: string, limit: number): Promise<SourceBook[]> {
+    return (await searchIndex(text, limit)).map(toSourceBook);
   },
 
   async verify(book: SourceBook): Promise<SourceBook | null> {

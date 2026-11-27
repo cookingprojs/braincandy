@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookCover } from "@/components/covers/BookCover";
 import { prefetchOpening } from "@/lib/reading/prefetch";
+import type { ThemeLook } from "@/lib/themes/themes";
 import type { FeedBook, FeedResponse } from "./types";
 import styles from "./FeedView.module.css";
 
@@ -22,13 +23,12 @@ const SOURCE_NAMES: Record<string, string> = {
  * load before the reader reaches the end. When a card comes into view, the opening of that
  * book and the next one are fetched in the background, so Start reading opens instantly.
  */
-export function FeedView({ initial }: { initial: FeedResponse }) {
+export function FeedView({ initial, look }: { initial: FeedResponse; look: ThemeLook }) {
   const [books, setBooks] = useState<FeedBook[]>(initial.books);
   const [nextOffset, setNextOffset] = useState<number | null>(initial.nextOffset);
   const [filling, setFilling] = useState(initial.filling);
   const [failed, setFailed] = useState(false);
   const loading = useRef(false);
-  const observer = useRef<IntersectionObserver | null>(null);
 
   const loadMore = useCallback(async () => {
     if (loading.current) return;
@@ -60,8 +60,11 @@ export function FeedView({ initial }: { initial: FeedResponse }) {
     return () => clearTimeout(timer);
   }, [filling, nextOffset, loadMore, books.length]);
 
+  // Watch every card. The observer is rebuilt when the list changes, and it observes the
+  // cards itself, so new cards are always watched.
+  const list = useRef<HTMLOListElement | null>(null);
   useEffect(() => {
-    observer.current = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
@@ -73,14 +76,11 @@ export function FeedView({ initial }: { initial: FeedResponse }) {
           if (index >= books.length - LOAD_AHEAD) void loadMore();
         }
       },
-      { threshold: 0.6 },
+      { root: list.current, threshold: 0.6 },
     );
-    return () => observer.current?.disconnect();
+    list.current?.querySelectorAll("li[data-index]").forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
   }, [books, loadMore]);
-
-  const observe = useCallback((node: HTMLElement | null) => {
-    if (node) observer.current?.observe(node);
-  }, []);
 
   if (books.length === 0) {
     return (
@@ -96,10 +96,15 @@ export function FeedView({ initial }: { initial: FeedResponse }) {
   }
 
   return (
-    <ol className={styles.feed} aria-label="Books to discover">
+    <ol ref={list} className={styles.feed} aria-label="Books to discover">
       {books.map((book, index) => (
-        <li key={book.id} className={styles.card} data-index={index} ref={observe}>
-          <BookCover bookId={book.id} title={book.title} author={book.author} />
+        <li key={book.id} className={styles.card} data-index={index}>
+          <BookCover
+            bookId={book.id}
+            title={book.title}
+            author={book.author}
+            theme={look === "kiroween" ? "kiroween" : "standard"}
+          />
           <div className={styles.details}>
             <h2 className={styles.title}>{book.title.split(/[;:]/)[0]}</h2>
             <p className={styles.author}>{book.author}</p>

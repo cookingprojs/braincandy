@@ -20,30 +20,36 @@
   --duration-s: 160ms;
   --duration-m: 320ms;
 
-  /* Night (default) */
-  --bg: #0f0d14;
-  --bg-raised: #1a1722;
-  --ink: #f1ecf7;
-  --ink-soft: #b9b0c7;
-  --ink-faint: #8a8199;
-  --line: #2c2738;
-  --accent: #ff9a4d;
-  --accent-ink: #1a0f05;
-  --focus: #ffd27a;
-  color-scheme: dark;
-}
-
-:root[data-theme="paper"] {
+  /* Everyday theme: warm paper. */
   --bg: #f6f0e4;
   --bg-raised: #fffaf0;
   --ink: #2a241c;
   --ink-soft: #5c5244;
-  --ink-faint: #7d7263;
+  --ink-faint: #75695a;
   --line: #e2d8c6;
   --accent: #a6461f;
   --accent-ink: #fffaf0;
   --focus: #1d5fbf;
   color-scheme: light;
+}
+
+/* Kiroween holiday theme: candlelit night with pumpkin orange and a violet glow. */
+:root[data-look="kiroween"] {
+  --bg: #0f0c16;
+  --bg-raised: #1b1626;
+  --ink: #f3ecfb;
+  --ink-soft: #bdb2cf;
+  --ink-faint: #8f84a3;
+  --line: #2e2740;
+  --accent: #ff9a3d;
+  --accent-ink: #1a0d02;
+  --focus: #c9a7ff;
+  color-scheme: dark;
+}
+
+:root[data-look="kiroween"] body {
+  background: radial-gradient(80% 50% at 50% -10%, rgba(155, 107, 255, 0.18), transparent 70%), var(--bg);
+  background-attachment: fixed;
 }
 
 *,
@@ -59,6 +65,9 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
+  transition:
+    background-color var(--duration-m) var(--ease-soft),
+    color var(--duration-m) var(--ease-soft);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

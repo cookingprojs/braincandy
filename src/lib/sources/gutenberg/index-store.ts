@@ -45,6 +45,30 @@ export async function saveIndex(entries: CatalogEntry[]): Promise<void> {
   });
 }
 
+/** Escapes a value for use inside a LIKE pattern with ESCAPE '\\'. */
+export function likePattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
+}
+
+/** Finds English entries whose title or author contains the text. Empty if the index is not loaded. */
+export async function searchIndex(text: string, limit: number): Promise<CatalogEntry[]> {
+  const client = await db();
+  const pattern = likePattern(text);
+  const result = await client.execute({
+    sql: `SELECT ebook_number, title, author, language, subjects FROM gutenberg_index
+          WHERE language = 'en' AND (title LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\')
+          ORDER BY (title LIKE ? ESCAPE '\\') DESC, ebook_number ASC LIMIT ?`,
+    args: [pattern, pattern, likePattern(text).slice(1), limit],
+  });
+  return result.rows.map((row) => ({
+    ebookNumber: Number(row.ebook_number),
+    title: String(row.title),
+    author: String(row.author),
+    language: String(row.language),
+    subjects: String(row.subjects).split(" ; ").filter(Boolean),
+  }));
+}
+
 /**
  * Finds English entries whose subjects mention any tag. Entries matching more tags come
  * first; older ebook numbers break ties because they are mostly the well-known classics.

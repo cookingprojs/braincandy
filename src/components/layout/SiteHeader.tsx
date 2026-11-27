@@ -1,13 +1,30 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
+import { currentTheme } from "@/lib/themes/current";
+import { availableThemes } from "@/lib/themes/themes";
+import { ThemeToggle } from "./ThemeToggle";
 import styles from "./SiteHeader.module.css";
 
-/** Floating wordmark over the discovery feed. Reading screens use their own toolbar. */
-export function SiteHeader() {
+/** Floating header over the discovery screens: wordmark, search, and theme switch. */
+export async function SiteHeader() {
+  const theme = await currentTheme();
+  const options = availableThemes().map(({ id, name, look }) => ({ id, name, look }));
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.wordmark} aria-label="BrainCandy, discover">
         Brain<span>Candy</span>
       </Link>
+      <nav className={styles.actions} aria-label="Site">
+        <Link href="/search" className={styles.iconButton} aria-label="Search">
+          <Search aria-hidden="true" size={20} strokeWidth={1.8} />
+          <span className={styles.tooltip} role="tooltip">
+            Search
+          </span>
+        </Link>
+        {options.length > 1 ? (
+          <ThemeToggle current={{ id: theme.id, name: theme.name, look: theme.look }} options={options} />
+        ) : null}
+      </nav>
     </header>
   );
 }

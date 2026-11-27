@@ -45,6 +45,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 6.3 Generated trailers for public-domain books [R2.7, R2.8]
 - [ ] 6.4 Likes, threaded comments, spoilers, report, share [R3]
 - [ ] 6.5 Library (saved, continue reading) [R2.4c]
+- [x] 6.6 Search by title or author across checked books and live library search
 
 ## 7. Authors and print
 - [ ] 7.1 Author publishing (text upload, price, formats) [R9.1, R9.5]
@@ -52,7 +53,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 7.3 Demo checkout [R9.7]
 
 ## 8. Theme and guide
-- [ ] 8.1 Kiroween theme, ghost mascot, mood switch [R11.3]
+- [~] 8.1 Kiroween theme, ghost mascot, mood switch [R11.3] (Everyday and Kiroween looks and feeds, switch with hover label done; mascot next)
 - [ ] 8.2 First-time bat guide with skeleton finger [R11.4-R11.6]
 
 ## 8b. Covers

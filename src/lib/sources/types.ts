@@ -38,6 +38,8 @@ export interface SourceAdapter {
    * must confirm the text mentions the title.
    */
   requiresTitleMatch: boolean;
+  /** Finds books by title or author. Results may still fail the rights or quality checks. */
+  search(text: string, limit: number): Promise<SourceBook[]>;
   /** Finds candidate books. Results may still fail the rights or quality checks. */
   discover(query: DiscoverQuery): Promise<DiscoverPage>;
   /**
