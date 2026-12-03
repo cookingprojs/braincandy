@@ -303,7 +303,8 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
       />
       {fullscreen.supported ? <Toggle label="Full screen" on={fullscreen.active} onChange={fullscreen.toggle} /> : null}
       <p className={styles.credits}>
-        Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Thunder by Gregor Quendel, CC BY 4.0. Other sounds are CC0.
+        Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Thunder and the opening impact by Gregor Quendel, CC BY
+        4.0. Opening music from "Adventure Intro Title" by nene, CC0. Other sounds are CC0.
       </p>
       <button
         type="button"
