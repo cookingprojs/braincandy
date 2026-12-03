@@ -431,6 +431,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: on a phone, the featured trailer's music played on under the shelves. Counting the looping sounds in the browser showed a music track that never stopped: restarting the engine replayed the last track without its owner, creating a second copy. Trailer stops also used the 6-second musical fade, so a pause sounded like no pause.
 - Verified on a 390x844 touch screen with the looping sounds counted: 2 loops (scene and music) while the featured trailer played, 0 with it half off screen, 2 back in view, and 0 after a tap paused it; the first line was spoken after the first tap.
 
+**2026-12-03, an opening animation, varied heading decorations, and phone fixes.**
+
+- Built: the ghost logo now opens the app (it shakes its head, "BOOOO" tumbles out, then it smiles holding its candy); headings get 14 different small Halloween touches; narration and translation were fixed for phones.
+- Challenge: the first heading picks came from a hash, and three Library headings landed on the same crossbones, which read as a close button. The app's own headings now each have a chosen design, and the bones were redrawn with knobbed ends. The splash letters were white on the white ghost, so they became orange with a dark outline.
+- Verified: frames of the splash at 0.3 to 3.2 s and no splash on a second load in the visit; screenshots of the Library and the reader's Menu with every heading decorated differently; unit tests with a stand-in device voice for the blocked voice and the cancel-then-speak delay.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import Link from "next/link";
 import { Trash2, Upload } from "@/components/brand/icons";
 import { BookCover } from "@/components/covers/BookCover";
@@ -18,7 +19,10 @@ export function OwnBooksShelf({ theme }: { theme: "kiroween" | "standard" }) {
 
   return (
     <section className={styles.shelf} aria-label="Your own books" id="your-own-books">
-      <h2 className={styles.heading}>Your own books</h2>
+      <h2 className={styles.heading}>
+        Your own books
+        <HeadingDecor text="Your own books" />
+      </h2>
       <p className={styles.empty}>
         Have a book that is not in our library? Add your own copy (plain text or EPUB) and read it with every mode,
         including Candy. It stays on this device and is never uploaded.

@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import { X } from "@/components/brand/icons";
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./ReaderSheet.module.css";
@@ -42,6 +43,7 @@ export function ReaderSheet({
         <header className={styles.header}>
           <h2 id={`${id}-title`} className={styles.title}>
             {title}
+            <HeadingDecor text={title} />
           </h2>
           <button
             type="button"

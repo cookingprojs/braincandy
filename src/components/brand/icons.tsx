@@ -154,9 +154,13 @@ export const Bookmark = spooky(
 export const BookmarkCheck = spooky(BookmarkCheckPlain, <Drip x={16.4} y={3} length={2.6} />, "BookmarkCheck");
 export const ChevronLeft = spooky(ChevronLeftPlain, <Pumpkin x={19.4} y={12.6} r={1.7} />, "ChevronLeft");
 export const ChevronRight = spooky(ChevronRightPlain, <Pumpkin x={4.6} y={12.6} r={1.7} />, "ChevronRight");
-export const GalleryVertical = spooky(GalleryVerticalPlain, <Eyes x1={10} x2={14} y={11.6} />, "GalleryVertical");
+export const GalleryVertical = spooky(
+  GalleryVerticalPlain,
+  <path className={`${VIOLET} bc-line`} d="M3.5 6.5l4 3.5M3.5 9.2l2 1.8M3.5 6.5l2.5 0" />,
+  "GalleryVertical",
+);
 export const LayoutGrid = spooky(LayoutGridPlain, <Pumpkin x={17.5} y={7.1} r={1.8} />, "LayoutGrid");
-export const BookOpen = spooky(BookOpenPlain, <Eyes x1={5.8} x2={8.6} y={10} r={1} />, "BookOpen");
+export const BookOpen = spooky(BookOpenPlain, <Pumpkin x={7.2} y={11} r={1.6} />, "BookOpen");
 export const Ghost = spooky(GhostPlain, <Eyes x1={9} x2={15} y={10.5} r={1.25} />, "Ghost");
 export const Trash2 = spooky(Trash2Plain, <Drip x={17} y={6} length={3} />, "Trash2");
 export const Upload = spooky(UploadPlain, <Bat x={19} y={3.4} s={0.78} />, "Upload");
@@ -166,7 +170,7 @@ export const CloudDownload = spooky(
   <path className={PUMPKIN} d="M20.6 2.2a3 3 0 1 0 2.2 4.6 2.4 2.4 0 1 1-2.2-4.6Z" />,
   "CloudDownload",
 );
-export const Flag = spooky(FlagPlain, <Eyes x1={10} x2={14.4} y={8.4} />, "Flag");
+export const Flag = spooky(FlagPlain, <Bat x={12.2} y={8.6} s={0.7} />, "Flag");
 export const X = spooky(XPlain, <Drip x={17.4} y={17.4} length={2.2} />, "X");
 export const Crown = spooky(CrownPlain, <circle className={SLIME} cx={12} cy={12.2} r={1.5} />, "Crown");
 export const Headphones = spooky(HeadphonesPlain, <Bat x={12} y={9} s={0.7} />, "Headphones");

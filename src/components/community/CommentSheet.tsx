@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import { Flag, Heart, X, Crown } from "@/components/brand/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CommentView } from "@/lib/community/comments";
@@ -241,6 +242,7 @@ export function CommentSheet({ book, onClose, onPosted }: CommentSheetProps) {
         <header className={styles.header}>
           <h2 id="comments-title" className={styles.title}>
             Comments on {title}
+            <HeadingDecor text="Comments" />
           </h2>
           <button
             type="button"

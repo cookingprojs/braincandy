@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import { Bookmark as BookmarkIcon, Trash2 } from "@/components/brand/icons";
 import type { Bookmark } from "@/lib/reading/bookmarks";
 import { closeSheet, ReaderSheet } from "./ReaderSheet";
@@ -72,12 +73,14 @@ export function ContentsPanel({
       <section aria-labelledby="offline-heading">
         <h3 id="offline-heading" className={styles.heading}>
           Offline
+          <HeadingDecor text="Offline" />
         </h3>
         <OfflineControl book={{ ...book, chapterCount: contents.length }} />
       </section>
       <section aria-labelledby="bookmarks-heading">
         <h3 id="bookmarks-heading" className={styles.heading}>
           Bookmarks
+          <HeadingDecor text="Bookmarks" />
         </h3>
         {bookmarks.length === 0 ? (
           <p className={styles.empty}>
@@ -108,6 +111,7 @@ export function ContentsPanel({
         <section aria-labelledby="chapters-heading">
           <h3 id="chapters-heading" className={styles.heading}>
             Chapters
+            <HeadingDecor text="Chapters" />
           </h3>
           <ol className={styles.list}>
             {contents.map((c) => (
