@@ -174,6 +174,11 @@ const CHOSEN: Record<string, Design> = {
   Chapters: "catface",
   "Reading settings": "skull",
   Comments: "hat",
+  Page: "moon",
+  Candy: "candycorn",
+  Voice: "catface",
+  Translation: "potion",
+  Sound: "broom",
 };
 
 export function HeadingDecor({ text }: { text: string }) {

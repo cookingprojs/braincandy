@@ -101,6 +101,10 @@ const CANDY_LEFT: CandyLeftControl[] = ["brightness", "speed"];
 const CANDY_RIGHT: CandyRightControl[] = ["music", "sounds", "narration"];
 const KEY = "braincandy:reader-settings";
 
+/** Narrator choices besides a device voice: no narrator, or the reader's own audiobook. */
+export const NO_NARRATOR = "none";
+export const AUDIOBOOK_NARRATOR = "audiobook";
+
 function clampTo(value: unknown, limits: { min: number; max: number; step: number }, fallback: number): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
   const stepped = Math.round(value / limits.step) * limits.step;

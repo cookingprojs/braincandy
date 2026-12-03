@@ -1,7 +1,10 @@
 "use client";
 
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import { Minus, Plus } from "@/components/brand/icons";
 import {
+  AUDIOBOOK_NARRATOR,
+  NO_NARRATOR,
   DEFAULT_SETTINGS,
   LIMITS,
   updateSettings,
@@ -131,7 +134,23 @@ function Choice<T extends string>({
 }
 
 /** Reading settings: reading mode, full screen, text size, font, spacing, page width, and reading theme. Changes apply at once. */
-export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
+/** A small section heading inside the settings, with its Halloween touch in the Kiroween look. */
+function Section({ title }: { title: string }) {
+  return (
+    <h3 className={styles.section}>
+      {title}
+      <HeadingDecor text={title} />
+    </h3>
+  );
+}
+
+export function ReaderSettingsPanel({
+  onClose,
+  hasAudiobook = false,
+}: {
+  onClose: () => void;
+  hasAudiobook?: boolean;
+}) {
   const settings = useReaderSettings();
   const fullscreen = useFullscreen();
   const canSpeak = useSpeechSupported();
@@ -141,6 +160,7 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <ReaderSheet id="reader-settings" title="Reading settings" closeLabel="Close reading settings" onClose={onClose}>
+      <Section title="Page" />
       <Choice
         label="Reading mode"
         options={LAYOUTS}
@@ -183,6 +203,7 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
       />
       {settings.layout === "perform" ? (
         <>
+          <Section title="Candy" />
           <p className={styles.note}>
             <CandyIcon size={18} /> Tap the stage to pause. Swipe sideways for the next passage. Drag up or down on the
             left or right side to adjust.
@@ -242,15 +263,23 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
           />
         </>
       ) : null}
-      {canSpeak && voices.length > 0 ? (
+      {canSpeak || hasAudiobook ? (
         <>
+          <Section title="Voice" />
           <label className={styles.field}>
-            <span className={styles.label}>Narration voice</span>
+            <span className={styles.label}>Narrator</span>
             <select
               className={styles.select}
-              value={voice?.name ?? ""}
+              value={
+                settings.narrationVoice === NO_NARRATOR ||
+                (settings.narrationVoice === AUDIOBOOK_NARRATOR && hasAudiobook)
+                  ? settings.narrationVoice
+                  : (voice?.name ?? NO_NARRATOR)
+              }
               onChange={(e) => updateSettings({ narrationVoice: e.target.value })}
             >
+              <option value={NO_NARRATOR}>None</option>
+              {hasAudiobook ? <option value={AUDIOBOOK_NARRATOR}>Your audiobook</option> : null}
               {voices.map((v) => (
                 <option key={v.name} value={v.name}>
                   {v.name}
@@ -267,6 +296,7 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
           />
         </>
       ) : null}
+      <Section title="Translation" />
       {canTranslate ? (
         <label className={styles.field}>
           <span className={styles.label}>Translate into</span>
@@ -287,6 +317,7 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
       ) : (
         <p className={styles.credits}>Translation is not available in this browser.</p>
       )}
+      <Section title="Sound" />
       <Stepper
         label="Music volume"
         value={settings.musicVolume}

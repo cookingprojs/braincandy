@@ -25,6 +25,8 @@ interface SceneBackdropProps {
    * derived from the book and chapter, so each book has its own look and keeps it.
    */
   variant?: number;
+  /** Holiday decorations, only where they fit (Candy's night scenes in dark books), never in trailers. */
+  holiday?: boolean;
 }
 
 const SKIES: Record<AtmosphereId, [string, string]> = {
@@ -232,7 +234,15 @@ function Weather({ atmosphere }: { atmosphere: AtmosphereId }) {
   return null;
 }
 
-export function SceneBackdrop({ atmosphere, accent, camera, playing, sky = true, variant = 0 }: SceneBackdropProps) {
+export function SceneBackdrop({
+  atmosphere,
+  accent,
+  camera,
+  playing,
+  sky = true,
+  variant = 0,
+  holiday = false,
+}: SceneBackdropProps) {
   const place = Math.abs(Math.floor(variant)) % VARIANT_COUNT[atmosphere];
   const [top, bottom] = SKIES[atmosphere];
   return (
@@ -253,7 +263,7 @@ export function SceneBackdrop({ atmosphere, accent, camera, playing, sky = true,
         )}
       </svg>
       {sky ? <Weather atmosphere={atmosphere} /> : null}
-      <HolidayDecor />
+      {holiday ? <HolidayDecor /> : null}
     </div>
   );
 }
