@@ -7,8 +7,9 @@
  *   Vercel Hobby: 1 million function calls, 4 hours of active CPU, 100 GB transfer per month.
  *   Cloudflare Workers AI Free: 10,000 neurons a day. A FLUX.1 schnell cover (1024 square,
  *     4 steps) is about 57 neurons; an Aura voice line is about 1.4 neurons per character
- *     (lines are at most 240 characters, about 330 neurons). 45 covers and 28 lines use at
- *     most about 2,600 + 9,200 neurons on the longest lines, and about 8,300 on typical ones.
+ *     (lines are at most 240 characters, about 330 neurons). 140 covers and 8 lines use about
+ *     8,000 + 2,600 at most, about 9,100 on typical lines. Covers come first: they show on
+ *     every shelf. The daily cover job runs just after the allowance resets (00:00 UTC).
  *     On the free plan, work past the allowance is refused, never billed.
  *
  * The daily budgets below are set well under those allowances. When a budget is used up,
@@ -28,10 +29,10 @@ export const DAILY_BUDGETS = {
   reports: 1_000,
   /** Diagnostic events sent from the diagnostics link (1 row each). */
   diagnostics: 500,
-  /** AI cover paintings made with Cloudflare Workers AI (1 row written each, about 60 KB). */
-  aiCovers: 45,
+  /** AI cover paintings made with Cloudflare Workers AI (1 row written each, about 22 KB). */
+  aiCovers: 140,
   /** Trailer voice-over lines spoken by Cloudflare Workers AI (1 row written each, about 35 KB). */
-  aiVoiceLines: 28,
+  aiVoiceLines: 8,
 } as const;
 
 export type BudgetKey = keyof typeof DAILY_BUDGETS;
