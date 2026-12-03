@@ -1,3 +1,4 @@
+import type { ItemId } from "@/lib/perform/items";
 import type { SceneState } from "./types";
 
 export type AtmosphereId =
@@ -61,6 +62,8 @@ export interface PerformanceSpec {
   accent: AccentId | null;
   /** Shown on faces and in posture. Absent means neutral. */
   emotion?: Emotion;
+  /** Things the passage names that the figures have beside them (bread, a cup, a key). */
+  items?: ItemId[];
 }
 
 export interface SceneOutputs {

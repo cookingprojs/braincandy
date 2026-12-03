@@ -419,6 +419,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the first decorations were drawn into the scene, which tall phone screens crop at the sides, so the pumpkins vanished in Candy. They now sit in their own layer pinned to the frame's corners.
 - Verified: atmosphere runs on real chapters before and after (Dracula: night 34 blocks became 17 and 4 with breaks; at sea 36 became 18); all unit tests pass; screenshots of Candy and a trailer show the decorations, and a passage about a late train put a train on stage.
 
+**2026-12-03, things the figures use.**
+
+- Built: when a passage names everyday things (bread and tea, apples and flowers, a key, a hammer, coins, a pot of soup, and 18 more), up to two of them appear on a little table beside the figures, each a few strokes with one colour, the cup and the pot steaming.
+- Challenge: in Candy the director places figures around a centre of 0, but the side props were clamped to the trailer stage's 0 to 100, so a bare tree landed beside the table. Props now take the stage's bounds from whoever draws them.
+- Verified: unit tests for the lexicon (most mentioned first, at most two, "a sweet smile" is not candy). In Candy, a short story about a kitchen showed bread and a steaming cup, then an apple and flowers on the table, with the tree on the other side.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

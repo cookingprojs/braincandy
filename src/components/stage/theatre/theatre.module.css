@@ -1526,3 +1526,44 @@
     animation: none;
   }
 }
+
+/* Things beside the cast (ItemTable): thin ink lines and a little rising steam. */
+.itemLine {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.steam {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.35px;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.playing .steam {
+  animation: steam 2.4s ease-in-out infinite;
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(0.6px);
+  }
+  50% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing .steam {
+    animation: none;
+  }
+}
