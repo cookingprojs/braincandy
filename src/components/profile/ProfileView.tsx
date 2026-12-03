@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Share2 } from "lucide-react";
 import { useState } from "react";
 import { CandyIcon } from "@/components/brand/CandyIcon";
+import { isOwnBook } from "@/lib/library/own-books";
 import { MILESTONES, milestoneProgress, pagesFor, treatsFor, useTreats } from "@/lib/reading/treats";
 import styles from "./ProfileView.module.css";
 
@@ -91,7 +92,7 @@ export function ProfileView() {
           <ul className={styles.books}>
             {books.map(([id, b]) => (
               <li key={id}>
-                <Link href={`/read/${encodeURIComponent(id)}`}>{b.title}</Link>
+                <Link href={`/${isOwnBook(id) ? "mine" : "read"}/${encodeURIComponent(id)}`}>{b.title}</Link>
                 <span>
                   {b.author} · {treatsFor(b.words)} treats{b.finished ? " · finished" : ""}
                 </span>
