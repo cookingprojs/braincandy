@@ -57,6 +57,106 @@
   background-attachment: fixed;
 }
 
+/* Christmas: a snowy night in pine green, with berry red and candle gold. */
+:root[data-look="christmas"] {
+  --bg: #0b1712;
+  --bg-raised: #14251d;
+  --ink: #f4f1e8;
+  --ink-soft: #c3cdbf;
+  --ink-faint: #8fa094;
+  --line: #24392e;
+  --accent: #e8433a;
+  --accent-ink: #fff6ee;
+  --focus: #ffd36b;
+  --holiday-gold: #ffd36b;
+  color-scheme: dark;
+}
+
+:root[data-look="christmas"] body {
+  background: radial-gradient(80% 50% at 50% -10%, rgba(255, 211, 107, 0.14), transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
+/* Hanukkah: deep blue night, silver, and candle gold. */
+:root[data-look="hanukkah"] {
+  --bg: #0b1226;
+  --bg-raised: #141d38;
+  --ink: #f1f4fb;
+  --ink-soft: #bcc6de;
+  --ink-faint: #8a96b4;
+  --line: #26304f;
+  --accent: #7fb2ff;
+  --accent-ink: #071026;
+  --focus: #ffd36b;
+  --holiday-gold: #ffd36b;
+  color-scheme: dark;
+}
+
+:root[data-look="hanukkah"] body {
+  background: radial-gradient(80% 50% at 50% -10%, rgba(127, 178, 255, 0.2), transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
+/* Genna and Timkat: warm candlelit dusk with the green, gold, and red of tibeb weaving. */
+:root[data-look="genna"] {
+  --bg: #15110a;
+  --bg-raised: #221b10;
+  --ink: #f8f1e2;
+  --ink-soft: #d6c8a8;
+  --ink-faint: #a3957a;
+  --line: #3a2f1c;
+  --accent: #f2c230;
+  --accent-ink: #1d1500;
+  --focus: #5fbf6f;
+  --holiday-gold: #f2c230;
+  color-scheme: dark;
+}
+
+:root[data-look="genna"] body {
+  background: radial-gradient(80% 50% at 50% -10%, rgba(242, 194, 48, 0.16), transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
+/* Lunar New Year: lantern red and gold. */
+:root[data-look="lunar"] {
+  --bg: #170909;
+  --bg-raised: #271111;
+  --ink: #fdf0e6;
+  --ink-soft: #e0c2b4;
+  --ink-faint: #ad8b7e;
+  --line: #3e1c1a;
+  --accent: #ff4d3d;
+  --accent-ink: #fff4ea;
+  --focus: #ffcc4d;
+  --holiday-gold: #ffcc4d;
+  color-scheme: dark;
+}
+
+:root[data-look="lunar"] body {
+  background: radial-gradient(80% 50% at 50% -10%, rgba(255, 77, 61, 0.2), transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
+/* Diwali: a night of lamps in deep violet, marigold, and pink. */
+:root[data-look="diwali"] {
+  --bg: #130a1d;
+  --bg-raised: #20132e;
+  --ink: #fbf1ff;
+  --ink-soft: #d5c2e0;
+  --ink-faint: #a08cb0;
+  --line: #34224a;
+  --accent: #ffa41b;
+  --accent-ink: #1d0f00;
+  --focus: #ff6fa8;
+  --holiday-gold: #ffc94d;
+  color-scheme: dark;
+}
+
+:root[data-look="diwali"] body {
+  background: radial-gradient(80% 50% at 50% -10%, rgba(255, 164, 27, 0.18), transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
 *,
 *::before,
 *::after {

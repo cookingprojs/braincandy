@@ -12,7 +12,7 @@ import styles from "./SiteHeader.module.css";
 /** Floating header over the discovery screens: wordmark, search, and theme switch. */
 export async function SiteHeader({ home = false }: { home?: boolean }) {
   const theme = await currentTheme();
-  const options = availableThemes().map(({ id, name, look }) => ({ id, name, look }));
+  const options = availableThemes().map(({ id, name, look, blurb }) => ({ id, name, look, blurb }));
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.wordmark} aria-label="BrainCandy, discover">

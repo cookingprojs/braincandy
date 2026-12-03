@@ -1,6 +1,10 @@
+"use client";
+
 import type { AtmosphereId } from "@/lib/scene/mapping";
 import { VARIANT_COUNT, VariantLayers } from "./BackdropVariants";
 import { KidsDecor } from "./KidsDecor";
+import { HolidayEdges } from "@/components/holidays/HolidayEdges";
+import { useLook } from "@/lib/themes/use-look";
 import { HolidayDecor } from "./HolidayDecor";
 import styles from "./SceneBackdrop.module.css";
 
@@ -28,6 +32,8 @@ interface SceneBackdropProps {
   variant?: number;
   /** Holiday decorations, only where they fit (Candy's night scenes in dark books), never in trailers. */
   holiday?: boolean;
+  /** The Candy stage (not a trailer): holidays other than Kiroween dress its cozy and night scenes. */
+  holidayStage?: boolean;
   /** A kids' book: the same scene in bright picture-book colours under a sunny sky. */
   kids?: boolean;
 }
@@ -237,6 +243,9 @@ function Weather({ atmosphere }: { atmosphere: AtmosphereId }) {
   return null;
 }
 
+/** Scenes the other holidays dress: snowy, by the fire, a night sky. */
+const FESTIVE = new Set<AtmosphereId>(["snow", "hearth", "night", "mountains"]);
+
 /** Kids' books play under a bright sky, top to horizon. */
 const KIDS_SKY: [string, string] = ["#6ec6ff", "#ffe9a8"];
 
@@ -248,9 +257,12 @@ export function SceneBackdrop({
   sky = true,
   variant = 0,
   holiday = false,
+  holidayStage = false,
   kids = false,
 }: SceneBackdropProps) {
   const place = Math.abs(Math.floor(variant)) % VARIANT_COUNT[atmosphere];
+  const look = useLook();
+  const festive = holidayStage && FESTIVE.has(atmosphere);
   const [top, bottom] = kids ? KIDS_SKY : SKIES[atmosphere];
   return (
     <div
@@ -270,7 +282,9 @@ export function SceneBackdrop({
         )}
       </svg>
       {sky && !kids ? <Weather atmosphere={atmosphere} /> : null}
-      {holiday && !kids ? <HolidayDecor /> : null}
+      {holiday && !kids && look === "kiroween" ? <HolidayDecor /> : null}
+      {/* Other holidays dress cozy and night scenes (snow, a fire, a starry night). */}
+      {festive && look !== "kiroween" && look !== "everyday" && sky ? <HolidayEdges look={look} stage /> : null}
       {kids ? <KidsDecor playing={playing} /> : null}
     </div>
   );

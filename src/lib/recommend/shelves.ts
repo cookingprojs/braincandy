@@ -40,6 +40,11 @@ const SHORT: ShelfRule = {
 
 const SPOOKY = /ghost|haunt|witch|halloween|goblin|monster|magic|mystery|fairy|legend|spirit/i;
 
+/** Children's books about a holiday's subjects (or its title words). */
+function kidsAbout(pattern: RegExp): ShelfRule["matches"] {
+  return (b) => forChildren(b) && (pattern.test(b.subjects.join(" ")) || pattern.test(b.title));
+}
+
 /** The kids' shelf for a theme: spooky-but-friendly at Kiroween, every children's book otherwise. */
 const KIDS: Record<string, ShelfRule> = {
   kiroween: {
@@ -48,6 +53,19 @@ const KIDS: Record<string, ShelfRule> = {
     matches: (b) => forChildren(b) && (SPOOKY.test(b.subjects.join(" ")) || SPOOKY.test(b.title)),
   },
   everyday: { id: "kids", title: "For kids", matches: forChildren },
+  christmas: {
+    id: "kids",
+    title: "Christmas stories for kids",
+    matches: kidsAbout(/christmas|winter|snow|santa|fairy|toy/i),
+  },
+  hanukkah: { id: "kids", title: "Stories for kids", matches: kidsAbout(/jew|hebrew|bible|legend|fairy|folklore/i) },
+  genna: { id: "kids", title: "Tales for kids", matches: kidsAbout(/africa|ethiopia|folklore|fairy|legend|animal/i) },
+  lunar: {
+    id: "kids",
+    title: "Tales for kids",
+    matches: kidsAbout(/china|chinese|japan|korea|folklore|fairy|dragon/i),
+  },
+  diwali: { id: "kids", title: "Tales for kids", matches: kidsAbout(/india|hindu|fable|folklore|fairy|jungle/i) },
 };
 
 const RULES: Record<string, ShelfRule[]> = {
@@ -70,6 +88,37 @@ const RULES: Record<string, ShelfRule[]> = {
     { id: "scifi", title: "Science fiction", matches: bySubject(/science fiction|space|mars/i) },
     { id: "fantasy", title: "Fairy tales and fantasy", matches: bySubject(/fairy|fantasy|folklore|legends/i) },
     { id: "humor", title: "Humor", matches: bySubject(/humor|humorous|comic/i) },
+    SHORT,
+  ],
+  christmas: [
+    { id: "christmas", title: "Christmas tales", matches: bySubject(/christmas|santa claus|nativity|carol/i) },
+    { id: "winter", title: "Winter's tales", matches: bySubject(/winter|snow|ice|frost/i) },
+    { id: "fairy", title: "Fairy tales by the fire", matches: bySubject(/fairy|folklore|legends/i) },
+    SHORT,
+    { id: "long", title: "For long winter nights", matches: (b) => b.wordCount > LONG_READ_WORDS },
+  ],
+  hanukkah: [
+    { id: "jewish", title: "Jewish stories", matches: bySubject(/jew|jewish|hebrew|yiddish/i) },
+    { id: "legends", title: "Legends and wisdom", matches: bySubject(/legend|folklore|talmud|midrash|proverb/i) },
+    { id: "history", title: "History and heroes", matches: bySubject(/history|maccabe|biography/i) },
+    SHORT,
+  ],
+  genna: [
+    { id: "ethiopia", title: "Ethiopia and Abyssinia", matches: bySubject(/ethiopia|abyssinia|abissinia/i) },
+    { id: "africa", title: "Tales from Africa", matches: bySubject(/africa/i) },
+    { id: "saints", title: "Saints and legends", matches: bySubject(/saint|legend|folklore|church/i) },
+    SHORT,
+  ],
+  lunar: [
+    { id: "china", title: "Tales from China", matches: bySubject(/china|chinese/i) },
+    { id: "japan", title: "Japan and Korea", matches: bySubject(/japan|korea/i) },
+    { id: "wisdom", title: "Old wisdom", matches: bySubject(/confuci|tao|philosophy|proverb/i) },
+    SHORT,
+  ],
+  diwali: [
+    { id: "epics", title: "The Ramayana and the Mahabharata", matches: bySubject(/ramayana|mahabharata|epic/i) },
+    { id: "india", title: "Tales from India", matches: bySubject(/india|hindu|bengal/i) },
+    { id: "fables", title: "Fables and jungle stories", matches: bySubject(/fable|jataka|panchatantra|jungle/i) },
     SHORT,
   ],
 };

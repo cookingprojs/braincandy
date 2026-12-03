@@ -1,5 +1,6 @@
 "use client";
 
+import { coverThemeFor } from "@/lib/covers/palette";
 import { useTreats } from "@/lib/reading/treats";
 import { TasteBox } from "@/components/discover/TasteBox";
 
@@ -49,7 +50,7 @@ export function LibraryView({ look }: { look: ThemeLook }) {
     (p) => p.title && !done(p.bookId),
   );
   const completed = Object.entries(treats.books).filter(([, b]) => b.finished);
-  const theme = look === "kiroween" ? "kiroween" : "standard";
+  const theme = coverThemeFor(look);
 
   return (
     <div className={styles.view}>

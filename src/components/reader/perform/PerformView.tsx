@@ -490,6 +490,7 @@ export function PerformView({
               kids={kids}
               variant={scenePlace}
               holiday={character.dark && (atmosphere === "night" || atmosphere === "graveyard" || atmosphere === "fog")}
+              holidayStage
               atmosphere={atmosphere}
               accent={ACCENT}
               camera="drift"

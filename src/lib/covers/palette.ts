@@ -48,7 +48,42 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-export function coverStyle(bookId: string, theme: "standard" | "kiroween" | "kids"): CoverStyle {
-  const set = theme === "kids" ? KIDS : theme === "kiroween" ? KIROWEEN : STANDARD;
+/** Holiday cover sets: each holiday's colours, with the shared motifs. */
+const HOLIDAYS: Record<string, CoverStyle[]> = {
+  christmas: [
+    { background: "#0f2a1c", ink: "#f4f1e8", accent: "#e8433a", motif: "star" },
+    { background: "#2a0f12", ink: "#fff3ea", accent: "#ffd36b", motif: "candle" },
+    { background: "#12202e", ink: "#eef4fb", accent: "#f4f1e8", motif: "moon" },
+  ],
+  hanukkah: [
+    { background: "#0f1c3a", ink: "#f1f4fb", accent: "#ffd36b", motif: "candle" },
+    { background: "#162a52", ink: "#eef3ff", accent: "#c9d4ea", motif: "star" },
+    { background: "#0b1226", ink: "#f1f4fb", accent: "#7fb2ff", motif: "moon" },
+  ],
+  genna: [
+    { background: "#1d2a14", ink: "#f8f1e2", accent: "#f2c230", motif: "candle" },
+    { background: "#2a1a0c", ink: "#f8f1e2", accent: "#d8322a", motif: "star" },
+    { background: "#15110a", ink: "#f8f1e2", accent: "#5fbf6f", motif: "leaf" },
+  ],
+  lunar: [
+    { background: "#3a0c0c", ink: "#fff1e4", accent: "#ffcc4d", motif: "moon" },
+    { background: "#1f0a0a", ink: "#fdf0e6", accent: "#ff4d3d", motif: "star" },
+    { background: "#2a1508", ink: "#fff1e4", accent: "#ffb3c4", motif: "leaf" },
+  ],
+  diwali: [
+    { background: "#24123a", ink: "#fbf1ff", accent: "#ffa41b", motif: "candle" },
+    { background: "#3a0f2a", ink: "#fff0f8", accent: "#ffc94d", motif: "star" },
+    { background: "#130a1d", ink: "#fbf1ff", accent: "#ff6fa8", motif: "moon" },
+  ],
+};
+
+/** The cover set for a page's look. */
+export type CoverTheme = "standard" | "kiroween" | "kids" | keyof typeof HOLIDAYS;
+export function coverThemeFor(look: string): CoverTheme {
+  return look === "kiroween" ? "kiroween" : look in HOLIDAYS ? (look as CoverTheme) : "standard";
+}
+
+export function coverStyle(bookId: string, theme: CoverTheme): CoverStyle {
+  const set = theme === "kids" ? KIDS : theme === "kiroween" ? KIROWEEN : (HOLIDAYS[theme] ?? STANDARD);
   return set[hash(bookId) % set.length]!;
 }

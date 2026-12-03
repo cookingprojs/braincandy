@@ -1,3 +1,4 @@
+import { coverThemeFor } from "@/lib/covers/palette";
 import { isPopular } from "@/lib/catalog/popularity";
 import { forChildren } from "@/lib/recommend/shelves";
 import Link from "next/link";
@@ -27,7 +28,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           bookId={book.id}
           title={book.title}
           author={book.author}
-          theme={theme.look === "kiroween" ? "kiroween" : "standard"}
+          theme={coverThemeFor(theme.look)}
           popular={isPopular(book.source, book.popularity)}
           kids={forChildren(book)}
         />
