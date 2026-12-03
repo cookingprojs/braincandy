@@ -21,6 +21,8 @@ import { keyBelongsElsewhere } from "../input";
 import type { ReaderViewHandle, ReaderViewProps } from "../readerView";
 import { useTicker } from "../useTicker";
 import { Curtains } from "./Curtains";
+import { CandyTutorial, tutorialSeen } from "./CandyTutorial";
+import { useFullscreen } from "../useFullscreen";
 import { PassageText } from "./PassageText";
 import { LEFT_LABELS, RIGHT_LABELS, StageControls, type Adjusting } from "./StageControls";
 import { useStageGestures, type StageSide } from "./useStageGestures";
@@ -56,6 +58,8 @@ const CANDY_TEXT_SCALE = 1.3;
 const BASE_CHANNELS: CandyRightControl[] = ["music", "sounds"];
 /** A long sentence that still overflows is shrunk, never below this share of the size. */
 const MIN_FIT = 0.75;
+/** Paused controls slide away after this long without a touch. */
+const CONTROLS_IDLE_MS = 3500;
 /** Stage ink and the signature accent: light lines on the dark stage, one warm colour. */
 const INK = "#f4efe4";
 const ACCENT = "#ff8a4c";
@@ -95,6 +99,12 @@ export function PerformView({
   const [flash, setFlash] = useState<{ kind: "pause" | "play"; id: number } | null>(null);
   const [adjusting, setAdjusting] = useState<Adjusting | null>(null);
   const [fit, setFit] = useState(1);
+  /** The first-time ghost tutorial, shown once when the first passage appears. */
+  const [tutorial, setTutorial] = useState<"pending" | "showing" | "done">("pending");
+  /** While paused, the controls slide away after a few idle seconds. */
+  const [controlsAway, setControlsAway] = useState(false);
+  const [activity, setActivity] = useState(0);
+  const fullscreen = useFullscreen();
   const passageEl = useRef<HTMLDivElement | null>(null);
   /** The unrounded value while a side is being dragged, so small moves add up. */
   const dragValue = useRef<number | null>(null);
@@ -133,6 +143,9 @@ export function PerformView({
   const chapter = passage ? (chapters.find((c) => c.index === passage.chapter) ?? null) : null;
   const atEnd = finished && index === passages.length - 1;
   const passageKey = passage ? `${passage.chapter}:${passage.parts[0]!.block}:${passage.parts[0]!.first}` : "none";
+  // The tutorial waits for the first passage, and holds the show while it is open.
+  if (tutorial === "pending" && phase === "passages") setTutorial(tutorialSeen() ? "done" : "showing");
+  const showingTutorial = tutorial === "showing";
   const [fittedKey, setFittedKey] = useState(passageKey);
   if (fittedKey !== passageKey) {
     setFittedKey(passageKey);
@@ -206,7 +219,7 @@ export function PerformView({
   });
   const sentences = useMemo(() => (passage && chapter ? passageSentences(passage, chapter) : []), [passage, chapter]);
   useEffect(() => {
-    if (!narrating || phase !== "passages" || !playing || sentences.length === 0 || atEnd) return;
+    if (!narrating || phase !== "passages" || !playing || showingTutorial || sentences.length === 0 || atEnd) return;
     let stopCurrent = () => {};
     let cancelled = false;
     const speakFrom = (i: number) => {
@@ -223,20 +236,45 @@ export function PerformView({
       cancelled = true;
       stopCurrent();
     };
-  }, [narrating, phase, playing, sentences, atEnd, settings.pace, settings.narrationVolume, settings.narrationVoice]);
+  }, [
+    narrating,
+    phase,
+    playing,
+    showingTutorial,
+    sentences,
+    atEnd,
+    settings.pace,
+    settings.narrationVolume,
+    settings.narrationVoice,
+  ]);
 
   const holdMs = passage
     ? readingTimeMs(passage.words, settings.pace, MIN_PASSAGE_MS) + settings.passagePause * 1000
     : 0;
-  useTicker(phase === "passages" && playing && passage !== null && !atEnd && !narrating, holdMs, passageKey, forward);
+  useTicker(
+    phase === "passages" && playing && !showingTutorial && passage !== null && !atEnd && !narrating,
+    holdMs,
+    passageKey,
+    forward,
+  );
 
   const togglePlaying = useCallback(() => {
     setFlash((f) => ({ kind: playing ? "pause" : "play", id: (f?.id ?? 0) + 1 }));
     setPlaying(!playing);
   }, [playing]);
 
-  // While paused, the toolbar shows; while playing, the stage is all there is.
-  useEffect(() => onChrome(!playing), [playing, onChrome]);
+  // While paused, the toolbar and side controls show, then slide away when left alone.
+  useTicker(!playing && !controlsAway && !showingTutorial, CONTROLS_IDLE_MS, String(activity), () =>
+    setControlsAway(true),
+  );
+  const wake = useCallback(() => {
+    setControlsAway(false);
+    setActivity((n) => n + 1);
+  }, []);
+  useEffect(
+    () => onChrome(!playing && !controlsAway && !showingTutorial),
+    [playing, controlsAway, showingTutorial, onChrome],
+  );
 
   const rightChannels: CandyRightControl[] = narrating ? [...BASE_CHANNELS, "narration"] : BASE_CHANNELS;
   const rightControl: CandyRightControl = rightChannels.includes(settings.candyRight)
@@ -275,7 +313,13 @@ export function PerformView({
   };
 
   const gestures = useStageGestures({
-    onTap: () => (phase === "curtains" ? setPhase("title") : togglePlaying()),
+    onTap: () => {
+      wake();
+      if (phase === "curtains") setPhase("title");
+      else togglePlaying();
+    },
+    onDoubleTap: () => (fullscreen.supported ? fullscreen.toggle() : undefined),
+    onActivity: () => !playing && controlsAway && wake(),
     onSwipe: (direction) => (direction > 0 ? forward() : back()),
     onAdjust: adjust,
     onAdjustEnd: () => {
@@ -446,8 +490,9 @@ export function PerformView({
         </button>
       ) : null}
 
+      {showingTutorial ? <CandyTutorial onDone={() => setTutorial("done")} /> : null}
       <StageControls
-        showChoices={!playing && phase === "passages" && adjusting === null}
+        showChoices={!playing && phase === "passages" && adjusting === null && !controlsAway && !showingTutorial}
         left={settings.candyLeft}
         right={rightControl}
         rightOptions={rightChannels}

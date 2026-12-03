@@ -1,0 +1,146 @@
+.ghost {
+  overflow: visible;
+}
+
+.float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.hand {
+  transform-box: view-box;
+  transform-origin: 118px 88px;
+}
+
+.ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Tap: the hand presses once, with a ripple. */
+.tap .hand {
+  animation: press 1.4s ease-in-out infinite;
+}
+.tap .ripple {
+  animation: ripple 1.4s ease-out infinite;
+}
+
+/* Double tap: two quick presses. */
+.doubletap .hand {
+  animation: press-twice 1.6s ease-in-out infinite;
+}
+.doubletap .ripple {
+  animation: ripple-twice 1.6s ease-out infinite;
+}
+
+/* Swipe: the hand sweeps sideways. */
+.swipe .hand {
+  animation: swipe 1.6s ease-in-out infinite;
+}
+
+/* Drag: the hand slides slowly up and down. */
+.drag .hand {
+  animation: drag 2.4s ease-in-out infinite;
+}
+
+.wave .hand {
+  animation: wave 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes press {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  40% {
+    transform: translate(0, 6px);
+  }
+}
+
+@keyframes ripple {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  45% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes press-twice {
+  0%,
+  100% {
+    transform: none;
+  }
+  15%,
+  45% {
+    transform: translate(0, 6px);
+  }
+  30% {
+    transform: none;
+  }
+}
+
+@keyframes ripple-twice {
+  0%,
+  10% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  20%,
+  50% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes swipe {
+  0%,
+  100% {
+    transform: translate(10px, 0) rotate(0);
+  }
+  50% {
+    transform: translate(-34px, 0) rotate(-8deg);
+  }
+}
+
+@keyframes drag {
+  0%,
+  100% {
+    transform: translate(0, 14px);
+  }
+  50% {
+    transform: translate(0, -26px);
+  }
+}
+
+@keyframes wave {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost * {
+    animation: none !important;
+  }
+}
