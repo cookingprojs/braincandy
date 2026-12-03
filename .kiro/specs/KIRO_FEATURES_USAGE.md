@@ -401,6 +401,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the first lighthouse and mountain castle were drawn too high and were cropped in wide frames, which show only the lower two thirds of the scene. A gallery page of every scene made this visible; both were moved down. A test sentence about a letter kept choosing "write", so the variety test uses a sentence with no action.
 - Verified: unit tests that every trailer line has a scene with more than one action, and that plain passages vary by passage and stay the same for the same passage. The Dracula trailer now runs through five scenes (snow, storm, snow, night, snow, each with different acting); screenshots of a Frankenstein trailer showed a snowy village with a sledge, a lighthouse at sea, and mountains with a tree.
 
+**2026-12-03, sound that behaves.**
+
+- Built: sound now pauses when the page is hidden or left and resumes on return, trailer and reading sound are separate (reading sound is on by default and remembered), and the opening sting was redesigned to build suspense before "ta-DUM", played alone and louder, only as the Candy curtains open.
+- Challenge: a quick off-and-on left a delayed stop that silenced the restarted sound, and the trailer engine kept its audio device after the reader left the home page. The engine now cancels pending stops and listens to the page's visibility.
+- Verified: in a 390x844 browser with the audio contexts tracked, home with trailer sound on was running, hidden was suspended, and visible was running again; after opening a book the trailer engine was suspended and the reader's was running with sound on by default; hiding the reader suspended both. The new sting rendered offline peaked at 0.82 with no invalid samples, the rise peaking just before the hit at 1.4 s.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

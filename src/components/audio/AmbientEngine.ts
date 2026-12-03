@@ -11,6 +11,17 @@ const DUCK_LEVEL = 0.35;
 const DUCK_SECONDS = 0.8;
 /** Cues sit at this share of the music volume. */
 const CUE_LEVEL = 0.6;
+/**
+ * The opening sting has its own bus at a fixed level, louder than the music, and the rest of
+ * the sound waits until it has played: atmosphere and music come up only after it.
+ */
+const STING_LEVEL = 0.95;
+const STING_HOLD_SECONDS = 4;
+const AFTER_STING_FADE_SECONDS = 2;
+/** A cue that could not play at its moment is dropped after this long. */
+const LATE_CUE_MS = 4000;
+/** When the page is hidden or left, sound fades out this fast and the device is paused. */
+const HIDE_FADE_SECONDS = 0.25;
 
 /** A playing recording and the gain that fades it. */
 interface Voice {
@@ -30,6 +41,13 @@ interface Voice {
  */
 export class AmbientEngine {
   private ctx: AudioContext | null = null;
+  /** Holds atmosphere, music, and foley back while the opening sting plays. */
+  private gate: GainNode | null = null;
+  private stingBus: GainNode | null = null;
+  private stopTimer: ReturnType<typeof setTimeout> | null = null;
+  /** True while the page is hidden; sound resumes when the reader comes back. */
+  private hidden = false;
+  private listening = false;
   private master: GainNode | null = null;
   private layers: Record<"ambience" | "music" | "foley", GainNode> | null = null;
   private duckBus: GainNode | null = null;
@@ -51,6 +69,12 @@ export class AmbientEngine {
   /** Starts audio. Must be called from the reader's tap or click. */
   async start(): Promise<void> {
     this.on = true;
+    // A stop that is still fading out must not silence the sound that starts now.
+    if (this.stopTimer) {
+      clearTimeout(this.stopTimer);
+      this.stopTimer = null;
+    }
+    this.listen();
     if (!this.ctx) {
       this.ctx = new AudioContext();
       this.master = this.ctx.createGain();
@@ -63,14 +87,19 @@ export class AmbientEngine {
       glue.attack.value = 0.02;
       glue.release.value = 0.4;
       this.master.connect(glue).connect(this.ctx.destination);
+      this.gate = this.ctx.createGain();
+      this.gate.connect(this.master);
       this.duckBus = this.ctx.createGain();
-      this.duckBus.connect(this.master);
+      this.duckBus.connect(this.gate);
       const layer = (to: AudioNode) => {
         const g = this.ctx!.createGain();
         g.connect(to);
         return g;
       };
-      this.layers = { ambience: layer(this.duckBus), music: layer(this.duckBus), foley: layer(this.master) };
+      this.layers = { ambience: layer(this.duckBus), music: layer(this.duckBus), foley: layer(this.gate) };
+      this.stingBus = this.ctx.createGain();
+      this.stingBus.gain.value = STING_LEVEL;
+      this.stingBus.connect(this.master);
       const level = this.ctx.createGain();
       level.connect(this.master);
       const reverb = makeReverb(this.ctx);
@@ -78,6 +107,7 @@ export class AmbientEngine {
       this.cueBus = { level, reverb };
       this.applyVolumes();
     }
+    if (this.hidden) return;
     await this.ctx.resume();
     const now = this.ctx.currentTime;
     this.startedAt = now;
@@ -99,13 +129,56 @@ export class AmbientEngine {
     this.master.gain.setValueAtTime(this.master.gain.value, now);
     this.master.gain.linearRampToValueAtTime(0, now + 0.8);
     const ctx = this.ctx;
-    setTimeout(() => {
+    this.stopTimer = setTimeout(() => {
+      this.stopTimer = null;
+      if (this.on) return;
       for (const layer of ["ambience", "music", "foley"] as const) {
         this.voices[layer]?.stop();
         this.voices[layer] = null;
       }
       void ctx.suspend();
     }, 900);
+  }
+
+  /** Pauses with the page: hidden tab, another app, a locked screen, or leaving the page. */
+  private listen(): void {
+    if (this.listening || typeof document === "undefined") return;
+    this.listening = true;
+    document.addEventListener("visibilitychange", this.onVisibility);
+    window.addEventListener("pagehide", this.onHide);
+    window.addEventListener("pageshow", this.onVisibility);
+  }
+
+  private onHide = () => this.pageHidden(true);
+  private onVisibility = () => this.pageHidden(document.visibilityState === "hidden");
+
+  private pageHidden(hidden: boolean): void {
+    if (hidden === this.hidden) return;
+    this.hidden = hidden;
+    const ctx = this.ctx;
+    if (!ctx || !this.master || ctx.state === "closed") return;
+    const now = ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setValueAtTime(this.master.gain.value, now);
+    if (hidden) {
+      this.master.gain.linearRampToValueAtTime(0, now + HIDE_FADE_SECONDS);
+      setTimeout(() => this.hidden && void ctx.suspend(), HIDE_FADE_SECONDS * 1000 + 50);
+    } else if (this.on) {
+      void ctx.resume().then(() => {
+        const t = ctx.currentTime;
+        this.master?.gain.setValueAtTime(0, t);
+        this.master?.gain.linearRampToValueAtTime(1, t + FADE_IN_SECONDS / 2);
+        // Anything the scene asked for while hidden starts now.
+        this.setTexture(this.wanted.texture);
+        this.setMusic(this.wanted.music);
+        this.setFoley(this.wanted.foley);
+      });
+    }
+  }
+
+  /** Whether audio is actually playing (the browser may wait for a tap before allowing it). */
+  get running(): boolean {
+    return this.ctx?.state === "running";
   }
 
   /** Volumes for the atmosphere and foley ("sounds") and for the music, each 0 to 1. */
@@ -144,19 +217,28 @@ export class AmbientEngine {
    */
   cue(sting: Sting): void {
     const ctx = this.ctx;
-    if (!this.on || !ctx || !this.cueBus || ctx.state === "closed") return;
-    // Sound was just turned on and the device is still waking: play once it is ready.
+    if (!this.on || this.hidden || !ctx || !this.cueBus || ctx.state === "closed") return;
+    // Sound was just turned on and the device is still waking: play once it is ready, but
+    // only if that is soon. A cue belongs to its moment, never minutes later.
     if (ctx.state !== "running") {
-      void ctx.resume().then(() => this.cue(sting));
+      const asked = Date.now();
+      void ctx.resume().then(() => Date.now() - asked < LATE_CUE_MS && this.cue(sting));
       return;
     }
     const now = ctx.currentTime;
     const emotional = sting !== "opening" && sting !== "closing";
     if (emotional && (now - this.lastCueAt < CUE_GAP_SECONDS || now - this.startedAt < CUE_QUIET_START_SECONDS)) return;
     if (emotional) this.lastCueAt = now;
-    // Each cue gets its own input, released when it has rung out.
+    // Each cue gets its own input, released when it has rung out. The opening sting plays
+    // alone on its own louder bus; everything else waits, then fades in after it.
     const input = ctx.createGain();
-    input.connect(this.cueBus.level);
+    if (sting === "opening" && this.stingBus && this.gate) {
+      input.connect(this.stingBus);
+      this.gate.gain.cancelScheduledValues(now);
+      this.gate.gain.setValueAtTime(0, now);
+      this.gate.gain.setValueAtTime(0, now + STING_HOLD_SECONDS);
+      this.gate.gain.linearRampToValueAtTime(1, now + STING_HOLD_SECONDS + AFTER_STING_FADE_SECONDS);
+    } else input.connect(this.cueBus.level);
     const wet = ctx.createGain();
     wet.connect(this.cueBus.reverb);
     playSting(ctx, input, wet, sting);
@@ -178,6 +260,14 @@ export class AmbientEngine {
 
   /** Releases the audio device. */
   dispose(): void {
+    if (this.stopTimer) clearTimeout(this.stopTimer);
+    if (this.listening) {
+      document.removeEventListener("visibilitychange", this.onVisibility);
+      window.removeEventListener("pagehide", this.onHide);
+      window.removeEventListener("pageshow", this.onVisibility);
+      this.listening = false;
+    }
+    this.on = false;
     for (const layer of ["ambience", "music", "foley"] as const) this.voices[layer]?.stop();
     void this.ctx?.close();
     this.ctx = null;
@@ -185,6 +275,8 @@ export class AmbientEngine {
     this.layers = null;
     this.duckBus = null;
     this.cueBus = null;
+    this.gate = null;
+    this.stingBus = null;
   }
 
   private applyVolumes(): void {
@@ -222,7 +314,7 @@ export class AmbientEngine {
     pulse?: number,
   ): void {
     const ctx = this.ctx;
-    if (!ctx || !this.layers || ctx.state !== "running" || this.voices[layer]?.key === key) return;
+    if (!ctx || !this.layers || this.hidden || ctx.state !== "running" || this.voices[layer]?.key === key) return;
     const old = this.voices[layer];
     if (old) {
       const now = ctx.currentTime;
@@ -277,7 +369,11 @@ export class AmbientEngine {
       if (pulse) {
         // Slightly uneven timing, so repeated steps sound like walking, not a metronome.
         playOnce(false);
-        timer = setInterval(() => !stopped && playOnce(false), pulse * 1000 * (0.95 + Math.random() * 0.1));
+        // Steps never pile up while the page is paused.
+        timer = setInterval(
+          () => !stopped && ctx.state === "running" && playOnce(false),
+          pulse * 1000 * (0.95 + Math.random() * 0.1),
+        );
       } else source = playOnce(true);
     });
   }

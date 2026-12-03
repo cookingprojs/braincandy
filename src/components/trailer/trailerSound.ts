@@ -7,11 +7,12 @@ import { pickTexture, type AtmosphereId } from "@/lib/scene/mapping";
 import type { TrailerStyleId } from "@/lib/trailers/style";
 
 /**
- * Sound for trailers: the opening scene's atmosphere (rain, wind, a fire), music in the
- * trailer's genre, and the BrainCandy sting on the title card. Off until the reader turns it
+ * Sound for trailers: the opening scene's atmosphere (rain, wind, a fire) and music in the
+ * trailer's genre. Off until the reader turns it
  * on with the speaker button (which is also what lets the browser play sound); then it stays
  * on for the visit and follows whichever trailer is on screen. One engine serves the whole
- * discovery page, so two trailers are never heard at once.
+ * discovery page, so two trailers are never heard at once. It is separate from the reader's
+ * sound, so muting trailers never mutes a book. It pauses when the page is hidden.
  */
 const KEY = "braincandy:trailer-sound";
 
@@ -96,7 +97,18 @@ export function stopTrailerSound(bookId: string): void {
   engine.setMusic(null);
 }
 
-/** The BrainCandy sting, for the title card. */
-export function trailerSting(bookId: string): void {
-  if (current() && owner === bookId) engine?.cue("opening");
+/**
+ * Trailers on the page. When the last one leaves (the reader opened a book, say), the engine
+ * lets go of the audio device; the reader's choice to have sound on is kept for the visit.
+ */
+let mounted = 0;
+export function trailerMounted(): () => void {
+  mounted++;
+  return () => {
+    mounted--;
+    if (mounted === 0) {
+      owner = null;
+      engine?.stop();
+    }
+  };
 }

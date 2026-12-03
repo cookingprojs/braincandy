@@ -117,3 +117,12 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 12.8 Your own books: attach your own audiobook file, and link a playlist (Spotify, Apple Music, YouTube, or any link)
 - [ ] 12.9 AI covers and AI trailer lines with Cloudflare Workers AI, within the free daily allowance (needs the owner's account ID and token)
 
+
+## Round 5 (owner review, 2026-12-03)
+
+- [x] 13.1 Sound stops when the page is hidden or left, and comes back when the reader returns; no layering of music; trailer sound and reading sound are separate; reading sound is on by default and remembered
+- [x] 13.2 The opening sting: a suspenseful "ta-dum" that plays alone, louder, only as the curtains open; other sounds start after it
+- [ ] 13.3 Music and atmosphere fit the book: no horror score or dark scenes for books that are not dark (self-help, essays)
+- [ ] 13.4 Scenes let go: an atmosphere fades when the text stops supporting it; figures act each passage instead of repeating the last obvious action; holiday decorations on the stage in the Kiroween look
+- [ ] 13.5 Props the figures use: food, fruit, cups, tools, and other things the passage names
+- [ ] 13.6 Installed app shows the new ghost logo; stray lit windows no longer float on dark backdrops
