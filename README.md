@@ -32,7 +32,7 @@ BrainCandy stitches together the parts of apps people love into one place for re
 - **Your own books**: add a plain-text or EPUB file you own and read it in every mode, including Candy. It stays on your device.
 - **Offline and installable**: install BrainCandy as an app, download books from their Contents panel, and read (or listen) without a connection.
 - **Translation** on your device (Chrome and Edge on computers): one tap shows each paragraph in your language under the original.
-- **Trick or Treat**: a treat for every 500 words you read, milestones, and a shareable profile. Treats are never taken away.
+- **Trick or Treat**: treats for reading that start easy and grow, eight levels up to the Candy Crown (a crown next to your name in comments), and a shareable profile. Treats are never taken away.
 - **Narration** with the device's own voices: Listen reads aloud while the highlight follows the voice.
 
 ### Candy, the theatrical page

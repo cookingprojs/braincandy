@@ -341,3 +341,9 @@
     animation: none;
   }
 }
+
+.crown {
+  margin-left: 4px;
+  color: #ffc94d;
+  vertical-align: -2px;
+}

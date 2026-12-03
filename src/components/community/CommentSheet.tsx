@@ -1,9 +1,10 @@
 "use client";
 
-import { Flag, Heart, X } from "lucide-react";
+import { Flag, Heart, X, Crown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CommentView } from "@/lib/community/comments";
 import { COMMENT_MAX, NAME_MAX, REPORT_REASONS, type ReportReason } from "@/lib/community/validate";
+import { crowned, readTreats, treatsFor } from "@/lib/reading/treats";
 import styles from "./CommentSheet.module.css";
 
 interface CommentSheetProps {
@@ -81,7 +82,10 @@ function Comment({
       </div>
       <div className={styles.body}>
         <header className={styles.meta}>
-          <span className={styles.name}>{comment.name}</span>
+          <span className={styles.name}>
+            {comment.name}
+            {comment.crown ? <Crown className={styles.crown} aria-label="Candy Crown reader" size={14} /> : null}
+          </span>
           <time className={styles.time} dateTime={new Date(comment.createdAt).toISOString()}>
             {timeAgo(comment.createdAt)}
           </time>
@@ -197,7 +201,13 @@ export function CommentSheet({ book, onClose, onPosted }: CommentSheetProps) {
       const response = await fetch(`/api/books/${encodeURIComponent(book.id)}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, name, spoiler, parentId: replyTo?.id ?? null }),
+        body: JSON.stringify({
+          text,
+          name,
+          spoiler,
+          parentId: replyTo?.id ?? null,
+          crown: crowned(treatsFor(readTreats().words)),
+        }),
       });
       const data = (await response.json()) as { comment?: CommentView; error?: string };
       if (!response.ok || !data.comment)

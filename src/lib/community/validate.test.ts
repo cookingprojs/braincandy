@@ -10,7 +10,13 @@ describe("validateComment", () => {
     });
     expect(result).toEqual({
       ok: true,
-      value: { text: "What a chilling opening!\n\nLoved it.", name: "Night Owl", spoiler: true, parentId: null },
+      value: {
+        text: "What a chilling opening!\n\nLoved it.",
+        name: "Night Owl",
+        spoiler: true,
+        parentId: null,
+        crown: false,
+      },
     });
   });
 

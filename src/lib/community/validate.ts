@@ -9,6 +9,8 @@ export interface CommentInput {
   name: string;
   spoiler: boolean;
   parentId: string | null;
+  /** The commenter has reached the Candy Crown (shown as a crown next to their name). */
+  crown: boolean;
 }
 
 export type Validated<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -31,7 +33,7 @@ export function validateComment(body: unknown): Validated<CommentInput> {
   if (!name) return { ok: false, error: "Please choose a display name." };
   if (name.length > NAME_MAX) return { ok: false, error: `Names can be up to ${NAME_MAX} characters.` };
   const parentId = typeof b.parentId === "string" && /^[0-9a-f-]{36}$/.test(b.parentId) ? b.parentId : null;
-  return { ok: true, value: { text, name, spoiler: b.spoiler === true, parentId } };
+  return { ok: true, value: { text, name, spoiler: b.spoiler === true, parentId, crown: b.crown === true } };
 }
 
 export function validateReason(body: unknown): ReportReason | null {

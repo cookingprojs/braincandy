@@ -3,13 +3,23 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Trick or Treat: readers earn candy for what they read, in every reading mode. A treat is
- * about two printed pages (WORDS_PER_TREAT words). Treats are only ever added: none are
- * taken away, nothing expires, and there is no penalty for a day without reading. Counted
- * words come from paragraphs the reader moves past in order; a big jump (opening a chapter
- * from the contents, dragging far ahead) is not counted as reading.
+ * Trick or Treat: readers earn candy for what they read, in every reading mode. The first
+ * treats come quickly (the first after a short paragraph) and each one after asks a little
+ * more reading, so there is always a next treat close by. Levels follow the treats, up to the
+ * Candy Crown, which takes several novels and shows as a crown next to the reader's name.
+ * Treats are only ever added: none are taken away, nothing expires, and there is no penalty
+ * for a day without reading. Counted words come from paragraphs passed in order; a big jump
+ * (opening a chapter from the contents, dragging far ahead) is not counted as reading.
  */
-export const WORDS_PER_TREAT = 500;
+
+/** Words for the first treat, and how many more each following treat asks. */
+const FIRST_TREAT_WORDS = 30;
+const GROWTH_WORDS = 15;
+
+/** Total words needed to have earned `n` treats. */
+export function wordsForTreats(n: number): number {
+  return n <= 0 ? 0 : FIRST_TREAT_WORDS * n + (GROWTH_WORDS * n * (n - 1)) / 2;
+}
 /** About how many words a printed page holds, for "pages read". */
 export const WORDS_PER_PAGE = 275;
 /** Moving further than this in one step is a jump, not reading. */
@@ -37,17 +47,32 @@ export interface Milestone {
 
 export const MILESTONES: Milestone[] = [
   { treats: 1, name: "First treat" },
-  { treats: 10, name: "A pocketful" },
-  { treats: 25, name: "Trick-or-treater" },
-  { treats: 50, name: "Full bucket" },
-  { treats: 100, name: "Candy collector" },
-  { treats: 250, name: "Pumpkin royalty" },
-  { treats: 500, name: "Haunted librarian" },
+  { treats: 5, name: "Sweet tooth" },
+  { treats: 15, name: "Trick-or-treater" },
+  { treats: 40, name: "Full bucket" },
+  { treats: 80, name: "Candy collector" },
+  { treats: 140, name: "Pumpkin royalty" },
+  { treats: 220, name: "Haunted librarian" },
+  { treats: 300, name: "Candy Crown" },
 ];
+
+/** The top level. Reaching it puts a crown next to the reader's name. */
+export const CROWN = MILESTONES[MILESTONES.length - 1]!;
+export const crowned = (treats: number) => treats >= CROWN.treats;
 
 export const EMPTY_TREATS: TreatState = { words: 0, books: {} };
 
-export const treatsFor = (words: number) => Math.floor(words / WORDS_PER_TREAT);
+/** Treats earned for a number of words read. */
+export function treatsFor(words: number): number {
+  if (words <= 0) return 0;
+  // Solves wordsForTreats(n) <= words for the largest whole n.
+  const a = GROWTH_WORDS / 2;
+  const b = FIRST_TREAT_WORDS - GROWTH_WORDS / 2;
+  let n = Math.floor((-b + Math.sqrt(b * b + 4 * a * words)) / (2 * a));
+  while (wordsForTreats(n + 1) <= words) n++;
+  while (n > 0 && wordsForTreats(n) > words) n--;
+  return n;
+}
 export const pagesFor = (words: number) => Math.floor(words / WORDS_PER_PAGE);
 
 /** The milestones reached with this many treats, and the next one to reach. */
