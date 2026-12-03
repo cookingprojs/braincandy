@@ -28,7 +28,8 @@ BrainCandy stitches together the parts of apps people love into one place for re
 
 - **Scroll** and **Pages** modes (two-page spread on wide screens), with one shared reading position, bookmarks, a Contents panel, reading themes, text and spacing settings, and full screen.
 - **Follow along**: the current sentence is highlighted and moves on at your words-per-minute pace while the page scrolls or turns by itself.
-- **Scene sound** in every mode: rain on glass, a storm, wind, forest birds, ocean swell, night crickets, a crackling fire, chosen by the scene engine and synthesized in the browser. Sound never starts until you turn it on.
+- **Scene sound and music** in every mode: real recordings of rain on glass, a storm, wind, forest birds, ocean waves, night crickets, a crackling fire, chosen by the scene engine, plus background music chosen by each chapter's mood (Kevin MacLeod, CC BY 4.0). Music, sounds, and narration have separate volumes, and nothing plays until you turn sound on.
+- **Narration** with the device's own voices: Listen reads aloud while the highlight follows the voice.
 
 ### Candy, the theatrical page
 
@@ -108,7 +109,7 @@ The full write-up, with a build timeline of what was built, what went wrong, and
 
 ## Licenses
 
-BrainCandy is released under the [MIT License](LICENSE). Every dependency, font, and source, with its license, is listed in [ASSETS.md](ASSETS.md). Illustrations are original SVG drawn in code, and sound is synthesized in the browser. Books are public domain in the US and are fetched live, never stored in this repository.
+BrainCandy is released under the [MIT License](LICENSE). Every dependency, font, and source, with its license, is listed in [ASSETS.md](ASSETS.md). Illustrations are original SVG drawn in code. Sounds are CC0 recordings and the music is CC BY 4.0, all credited in ASSETS.md and in the app. Books are public domain in the US and are fetched live, never stored in this repository.
 
 ## Known limits
 
