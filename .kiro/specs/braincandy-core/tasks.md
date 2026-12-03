@@ -102,5 +102,5 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 11.5 Home: phone readers can switch between the swipe feed and the Netflix-style home; an "Add your own book" button under the hero and in the feed
 - [x] 11.6 Halloween touches on every icon in the Kiroween look
 - [x] 11.7 Trailers written to the trailer guide (intriguing opening, atmosphere, intrigue, tension, unanswered question, then title and author), "Readers say" from comments, and a Popular mark
-- [ ] 11.8 Scored sound: an original opening sting with the curtains, music per scene with deliberate silences, emotional cues, transitions, a closing score, and music that ducks under narration
+- [x] 11.8 Scored sound: an original opening sting with the curtains, music per scene with deliberate silences, emotional cues, transitions, a closing score, and music that ducks under narration
 - [ ] 11.9 Translation on phones with an on-device model, behind one translation interface

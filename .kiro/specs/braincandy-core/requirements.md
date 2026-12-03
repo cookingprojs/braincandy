@@ -134,6 +134,7 @@ A third reading mode next to scroll and pages. The screen is a stage: the book i
 - R16.1 Ambient and ASMR sounds come from a curated library of recordings licensed for commercial use (CC0, or attribution-only with the attribution in ASSETS.md), replacing the synthesized beds where a recording exists.
 - R16.2 Background music: curated tracks licensed for commercial use, chosen per chapter by the scene engine's mood and setting. Music, atmosphere, and narration have separate volumes. Nothing plays before the reader turns sound on.
 - R16.3 Mixing rules: gentle levels, slow fades, no sudden loud sounds, and no more than one music track and one atmosphere at a time.
+- R16.4 The score: an original opening sting as the Candy curtains part; music that follows the mood of the passage, not one track per chapter; deliberate silences at scene breaks; short emotional cues where the mood turns (tension, intimacy, revelation, reflection), kept rare; a closing score at the end of the book; music and atmosphere step back under narration; a compressor keeps the mix even. All cues are synthesized in the browser and original.
 
 ## R17. Trick or Treat (reading treats)
 - R17.1 Readers earn treats for the pages they read in every mode (calculated from words read), with milestones along the way.

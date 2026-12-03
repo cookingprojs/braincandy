@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages } from "@/components/brand/icons";
-import { useAmbientSound } from "@/components/audio/useAmbientSound";
+import { playCue, useAmbientSound } from "@/components/audio/useAmbientSound";
+import { useScore } from "@/components/audio/useScore";
 import { useSpeechSupported } from "@/lib/audio/speech";
 import { TranslationContext } from "@/components/translate/TranslationContext";
 import { defaultTarget, prepareTranslation } from "@/lib/translate/translator";
 import { useTranslationUsable } from "@/components/translate/useTranslationUsable";
 import type { FoleyId } from "@/lib/audio/textures";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
-import { chapterMood, pickMusic } from "@/lib/audio/library";
 import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
 import { loadProgress } from "@/lib/reading/progress";
 import { useReaderSettings } from "@/lib/reading/settings";
@@ -28,6 +28,9 @@ import { useReadingProgress } from "./useReadingProgress";
 import { useTreatCredit } from "./useTreatCredit";
 import { MilestoneChip } from "./MilestoneChip";
 import styles from "./Reader.module.css";
+
+/** Turning sound on this soon after the curtains part still plays the opening sting. */
+const OPENING_STING_WINDOW_MS = 6000;
 
 interface ReaderProps {
   bookId: string;
@@ -68,17 +71,26 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const performing = settings.layout === "perform";
   // In Perform, the shot on stage adds the sound of what the figures are doing.
   const [foley, setFoley] = useState<FoleyId | null>(null);
-  // Music follows the chapter's overall mood and setting.
-  const chapterFrames = scenes.get(current.chapter);
-  const music = useMemo(
-    () => (chapterFrames ? pickMusic(chapterMood(chapterFrames), current.chapter) : null),
-    [chapterFrames, current.chapter],
-  );
+  // Music follows the mood of the passage, falls silent at scene breaks, and marks turns.
+  const { music } = useScore({ chapters, scenes, current, lastChapter: contents.length - 1, cue: playCue });
   const volumes = useMemo(
     () => ({ sounds: settings.soundVolume, music: settings.musicVolume }),
     [settings.soundVolume, settings.musicVolume],
   );
-  const sound = useAmbientSound({ texture, music, foley: performing ? foley : null, volumes });
+  // A reading voice in any mode: music and atmosphere step back under it.
+  const voiceReading = (follow.active && follow.narrating) || (performing && settings.candyNarration && canListen);
+  const sound = useAmbientSound({ texture, music, foley: performing ? foley : null, volumes, ducked: voiceReading });
+  // The opening sting: as the curtains part, or when sound is turned on while they part.
+  const curtainsOpenedAt = useRef(0);
+  const onCurtainsOpen = useCallback(() => {
+    curtainsOpenedAt.current = Date.now();
+    playCue("opening");
+  }, []);
+  const toggleSound = () => {
+    const turningOn = !sound.on;
+    sound.toggle();
+    if (turningOn && performing && Date.now() - curtainsOpenedAt.current < OPENING_STING_WINDOW_MS) playCue("opening");
+  };
 
   // Switching modes opens the new mode at the current place. Perform moves the place by
   // itself, so follow-along stops there.
@@ -165,7 +177,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           onTranslate={toggleTranslation}
           listening={follow.active && follow.narrating}
           onListen={follow.active && follow.narrating ? follow.stop : follow.listen}
-          onSound={sound.toggle}
+          onSound={toggleSound}
           onContents={() => setPanel("contents")}
           onBookmark={toggleBookmark}
           onFollow={follow.active ? follow.stop : follow.start}
@@ -184,6 +196,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
             openChapter={openAt}
             appendNext={appendNext}
             onFoley={setFoley}
+            onCurtainsOpen={onCurtainsOpen}
           />
         ) : paged ? (
           <PageView

@@ -72,6 +72,8 @@ License texts: https://github.com/google/fonts/tree/main/ofl (folders `fraunces`
 
 ## Sound library (`public/audio`)
 
+The opening sting, the emotional cues, and the closing score are original, synthesized in the browser by `src/components/audio/cues.ts` (MIT, no audio files).
+
 Recordings were downloaded from each item's own page on the date checked, then trimmed, faded, and re-encoded to MP3 (mono 48 to 64 kbps for sounds, stereo 96 kbps and at most 3 minutes for music). They are used under the licenses below. Checked 2026-12-03.
 
 | File                  | Source                                                                                                                                                                                                                                   | Author                                     | License                                           |

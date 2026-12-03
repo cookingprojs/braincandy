@@ -38,6 +38,8 @@ interface PerformViewProps extends ReaderViewProps {
   appendNext(): void;
   /** The sound of what the figures are doing in the current shot. */
   onFoley(foley: FoleyId | null): void;
+  /** Called as the curtains part, for the opening sting. */
+  onCurtainsOpen(): void;
 }
 
 type Phase = "curtains" | "title" | "passages";
@@ -83,6 +85,7 @@ export function PerformView({
   openChapter,
   appendNext,
   onFoley,
+  onCurtainsOpen,
 }: PerformViewProps) {
   const settings = useReaderSettings();
   const reducedMotion = useReducedMotion();
@@ -376,6 +379,11 @@ export function PerformView({
   const directed = settings.performFigures ? shot : null;
   const foley = phase === "passages" && playing && directed ? foleyFor(directed) : null;
   useEffect(() => onFoley(foley), [foley, onFoley]);
+  // The opening sting plays as the curtains part.
+  const curtainsOpen = phase !== "curtains";
+  useEffect(() => {
+    if (curtainsOpen) onCurtainsOpen();
+  }, [curtainsOpen, onCurtainsOpen]);
   const performance = directed?.performance ?? null;
   // The cast changes sides when the action changes, so a new moment reads as a new scene.
   const side = ((performance?.action.length ?? 0) + (passage?.chapter ?? 0)) % 2 === 0 ? "right" : "left";
