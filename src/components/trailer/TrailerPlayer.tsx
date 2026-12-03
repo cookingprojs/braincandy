@@ -176,7 +176,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
     // lineKey marks a new line even when two lines read the same.
   }, [playing, voice, narratorOn, canSpeak, phase.kind, lineText, lineKey, player, styleId]);
   useEffect(() => trailerMounted(), []);
-  // The trailer being watched has its voice-over made ahead, line by line.
+  // The trailer being watched has its next lines made ahead.
   const spokenLines = useMemo(
     () => [
       ...beats.map((b) => b.text),
@@ -186,8 +186,11 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
     [beats, book.title, book.author, readers],
   );
   useEffect(() => {
-    if (active && voice && styleId && beats.length) prepareTrailerLines(spokenLines, styleId);
-  }, [active, voice, styleId, beats.length, spokenLines]);
+    // Only the line on screen and the next one are made ahead, and only while it plays.
+    if (!playing || !voice || !styleId || !beats.length) return;
+    const at = phase.kind === "beat" ? phase.index : spokenLines.length - 2;
+    prepareTrailerLines(spokenLines.slice(Math.max(0, at), at + 2), styleId);
+  }, [playing, voice, styleId, beats.length, spokenLines, phase]);
 
   // The shot on screen: the current line's scene, or the opening scene for the title and readers.
   const bookSeed = hashString(book.id);

@@ -28,6 +28,7 @@ import {
   useNaturalState,
 } from "@/lib/audio/natural";
 import { languagesOffered } from "@/lib/translate/translator";
+import { onMobileData } from "@/lib/net/connection";
 import { useTranslationUsable } from "@/components/translate/useTranslationUsable";
 import { ReaderSheet } from "./ReaderSheet";
 import { useFullscreen } from "./useFullscreen";
@@ -186,14 +187,14 @@ function NaturalVoiceNote({ narrator }: { narrator: string }) {
   if (naturalDownloaded(natural.id) && !(mine && state.kind === "failed")) return null;
   const start = () => {
     unlockSpeech();
-    void prepareNaturalVoice(natural);
+    void prepareNaturalVoice(natural, true);
   };
   return (
     <div className={styles.natural}>
       <p className={styles.note}>
         {mine && state.kind === "failed"
           ? "The voice did not finish downloading. Check your connection and try again."
-          : `This voice reads on your device, in the reader and in trailers: a one-time download of about ${natural.megabytes} MB, then it works offline. Until then, your device's voice reads.`}
+          : `This voice reads on your device, in the reader and in trailers: a one-time download of about ${natural.megabytes} MB, then it works offline.${onMobileData() ? " You are on mobile data; Wi-Fi is better for this." : " Best on Wi-Fi."} Until then, your device's voice reads.`}
       </p>
       <button type="button" className={styles.choice} onClick={start}>
         {mine && state.kind === "failed" ? "Try again" : "Download voice"}

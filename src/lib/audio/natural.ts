@@ -76,6 +76,13 @@ function keptVoices(): string[] {
     return [];
   }
 }
+function forget(id: string) {
+  try {
+    window.localStorage.setItem(KEPT, JSON.stringify(keptVoices().filter((v) => v !== id)));
+  } catch {
+    // Nothing kept.
+  }
+}
 function keep(id: string) {
   try {
     window.localStorage.setItem(KEPT, JSON.stringify([...new Set([...keptVoices(), id])]));
@@ -137,14 +144,14 @@ const cores = () => (typeof navigator !== "undefined" ? navigator.hardwareConcur
 const isolated = () => typeof self !== "undefined" && self.crossOriginIsolated === true;
 /** One worker using several cores where the page is isolated; otherwise two single-core workers. */
 function workerCount(): number {
-  if (isolated()) return 1;
-  return cores() >= 6 ? 2 : 1;
+  return 1;
 }
+/** At most two cores, and only on phones with plenty, so the rest of the phone stays free. */
 function threadCount(): number {
-  return isolated() ? Math.min(4, Math.max(2, Math.floor(cores() / 2))) : 1;
+  return isolated() && cores() >= 6 ? 2 : 1;
 }
 
-function loadMessage(voice: NaturalVoice) {
+function loadMessage(voice: NaturalVoice, deviceOnly: boolean) {
   const base = `https://huggingface.co/rhasspy/piper-voices/resolve/${PIPER_REVISION}/${voice.path}`;
   const dictionaries = ["gold", "silver"].map(
     (d) => `https://cdn.jsdelivr.net/gh/hexgrad/misaki@${MISAKI_REVISION}/misaki/data/${voice.dialect}_${d}.json`,
@@ -160,10 +167,15 @@ function loadMessage(voice: NaturalVoice) {
     dialect: voice.dialect,
     totalBytes: voice.megabytes * 1_000_000,
     threads: threadCount(),
+    deviceOnly,
   };
 }
 
-function startSlot(voice: NaturalVoice, onProgress?: (share: number) => void): Promise<Slot | null> {
+function startSlot(
+  voice: NaturalVoice,
+  deviceOnly: boolean,
+  onProgress?: (share: number) => void,
+): Promise<Slot | null> {
   const slot: Slot = { worker: new Worker("/voice-worker.js", { type: "module" }), ready: false, busy: false };
   return new Promise((resolve) => {
     slot.worker.onmessage = (e: MessageEvent<{ type: string; loaded?: number; total?: number }>) => {
@@ -179,12 +191,16 @@ function startSlot(voice: NaturalVoice, onProgress?: (share: number) => void): P
         resolve(null);
       }
     };
-    slot.worker.postMessage(loadMessage(voice));
+    slot.worker.postMessage(loadMessage(voice, deviceOnly));
   });
 }
 
-/** Loads a voice (downloading it the first time, after the reader agreed). Resolves when ready. */
-export function prepareNaturalVoice(voice: NaturalVoice): Promise<boolean> {
+/**
+ * Loads a voice. `download` is true only from the reader's own tap on Download voice; every
+ * other load uses the copy on the device and never fetches (if the browser cleared it, the
+ * reader is asked again). Resolves when ready.
+ */
+export function prepareNaturalVoice(voice: NaturalVoice, download = false): Promise<boolean> {
   if (naturalReady(voice.id)) return Promise.resolve(true);
   if (loading && loadingVoice === voice.id) return loading;
   slots.forEach((s) => s.worker.terminate());
@@ -193,10 +209,15 @@ export function prepareNaturalVoice(voice: NaturalVoice): Promise<boolean> {
   made.clear();
   loadingVoice = voice.id;
   setState({ kind: "loading", voice: voice.id, share: 0 });
-  loading = startSlot(voice, (share) => setState({ kind: "loading", voice: voice.id, share }))
+  if (!download && !naturalDownloaded(voice.id)) {
+    setState({ kind: "idle" });
+    return Promise.resolve(false);
+  }
+  loading = startSlot(voice, !download, (share) => setState({ kind: "loading", voice: voice.id, share }))
     .then((first) => {
       if (!first || loadingVoice !== voice.id) {
-        setState({ kind: "failed", voice: voice.id });
+        if (!download) forget(voice.id);
+        setState(download ? { kind: "failed", voice: voice.id } : { kind: "idle" });
         return false;
       }
       slots = [first];
@@ -204,7 +225,7 @@ export function prepareNaturalVoice(voice: NaturalVoice): Promise<boolean> {
       setState({ kind: "ready", voice: voice.id });
       // More hands for longer reading, from the copy now on the device.
       for (let i = 1; i < workerCount(); i++)
-        void startSlot(voice).then((slot) => {
+        void startSlot(voice, true).then((slot) => {
           if (!slot) return;
           if (loadingVoice !== voice.id) return slot.worker.terminate();
           slots.push(slot);
@@ -241,7 +262,12 @@ const running = new Map<number, Job>();
 let nextId = 1;
 let order = 0;
 
+/** No voice work while the page is hidden: it waits until the reader comes back. */
+const hidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
+
 function dispatch() {
+  if (hidden()) return;
+  touch();
   for (const slot of slots) {
     if (!slot.ready || slot.busy || queue.length === 0) continue;
     queue.sort((a, b) => a.priority - b.priority || a.order - b.order);
@@ -277,6 +303,25 @@ function onAudio(
   }
   dispatch();
 }
+
+/**
+ * After a quiet minute (nothing heard or being made), the voice lets go of its memory and
+ * cores. It loads again from the device the next time it is needed.
+ */
+const IDLE_MS = 60_000;
+let idleTimer: ReturnType<typeof setTimeout> | null = null;
+function touch() {
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (queue.length || running.size || speaking > 0) return touch();
+    slots.forEach((s) => s.worker.terminate());
+    slots = [];
+    made.clear();
+    if (state.kind === "ready") setState({ kind: "idle" });
+  }, IDLE_MS);
+}
+/** How many readings are playing now. */
+let speaking = 0;
 
 /** Pieces already made or being made, so one prepared ahead is not made twice. */
 const made = new Map<string, { audio: Promise<Audio>; job: Job }>();
@@ -384,7 +429,12 @@ if (typeof document !== "undefined") {
   // The voice falls silent the moment the page is hidden or left. Reading pauses with it
   // (see useFollowAlong and PerformView), so it never carries on in the background.
   document.addEventListener("visibilitychange", () => {
-    if (context && document.visibilityState === "hidden") void context.suspend();
+    if (document.visibilityState === "hidden") {
+      if (context) void context.suspend();
+      // Unstarted work waits; nothing new starts while the page is hidden.
+      return;
+    }
+    dispatch();
   });
   window.addEventListener("pagehide", () => void context?.suspend());
 }
@@ -406,6 +456,14 @@ export function speakNatural(
 ): () => void {
   let cancelled = false;
   let source: AudioBufferSourceNode | null = null;
+  speaking++;
+  let ended = false;
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    speaking--;
+    touch();
+  };
   // Every sentence's pieces, in order, each knowing its sentence.
   const pieces = texts.flatMap((t, sentence) => piecesOf(t).map((text, k) => ({ text, sentence, first: k === 0 })));
   const pending: Array<{ audio: Promise<Audio>; job: Job } | null> = [];
@@ -416,7 +474,10 @@ export function speakNatural(
   };
   const play = async (i: number) => {
     if (cancelled) return;
-    if (i >= pieces.length) return onDone();
+    if (i >= pieces.length) {
+      end();
+      return onDone();
+    }
     request(i, NOW);
     for (let k = i + 1; k <= i + AHEAD; k++) request(k, NEXT);
     dispatch();
@@ -452,6 +513,7 @@ export function speakNatural(
   void play(0);
   return () => {
     cancelled = true;
+    end();
     pending.forEach((p) => p && release(p.job));
     if (source) {
       source.onended = null;

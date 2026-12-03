@@ -16,7 +16,7 @@ let lexicon = null;
 let dialect = "us";
 
 /** Fetches a file once and keeps it; reports bytes as they arrive. */
-async function cachedBytes(url, onBytes) {
+async function cachedBytes(url, onBytes, deviceOnly) {
   const store = await caches.open(CACHE);
   const cached = await store.match(url);
   if (cached) {
@@ -24,6 +24,9 @@ async function cachedBytes(url, onBytes) {
     onBytes(buffer.byteLength);
     return buffer;
   }
+  // Loading for a page in the background never downloads: if the browser cleared the voice,
+  // the reader is asked again before anything is fetched.
+  if (deviceOnly) throw new Error("not-on-device");
   const response = await fetch(url);
   if (!response.ok || !response.body) throw new Error(`${response.status} ${url}`);
   const reader = response.body.getReader();
@@ -64,11 +67,15 @@ self.onmessage = async (event) => {
       g2p ??= await import(message.g2pUrl);
       const decode = (b) => JSON.parse(new TextDecoder().decode(b));
       const [model, voiceConfig, ...dicts] = await Promise.all([
-        cachedBytes(message.modelUrl, report("model")),
-        cachedBytes(message.configUrl, report("config")).then(decode),
-        ...message.dictionaryUrls.map((url) => cachedBytes(url, report(url)).then(decode)),
+        cachedBytes(message.modelUrl, report("model"), message.deviceOnly),
+        cachedBytes(message.configUrl, report("config"), message.deviceOnly).then(decode),
+        ...message.dictionaryUrls.map((url) => cachedBytes(url, report(url), message.deviceOnly).then(decode)),
       ]);
-      session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
+      // Threads rest between steps instead of spinning, so the phone's cores idle when the voice does.
+      session = await ort.InferenceSession.create(model, {
+        executionProviders: ["wasm"],
+        extra: { session: { intra_op: { allow_spinning: "0" }, inter_op: { allow_spinning: "0" } } },
+      });
       config = voiceConfig;
       lexicon = dicts;
       dialect = message.dialect;
