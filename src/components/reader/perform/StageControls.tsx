@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines, Gauge, Headphones, Music, Pause, Play, Sun } from "lucide-react";
+import { AudioLines, Gauge, Headphones, Music, Pause, Play, Sun } from "@/components/brand/icons";
 import type { CandyLeftControl, CandyRightControl } from "@/lib/reading/settings";
 import { pagesFor, treatsFor, useTreats } from "@/lib/reading/treats";
 import { CandyIcon } from "@/components/brand/CandyIcon";

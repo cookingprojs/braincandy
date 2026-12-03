@@ -21,7 +21,7 @@ Book text is fetched live and cached briefly. It is not stored in this repositor
 | fflate           | MIT     |
 | lucide-react     | ISC     |
 
-Icons come from lucide-react (ISC), imported as React components. No icon files are stored in the repository.
+Icons come from lucide-react (ISC), imported as React components. No icon files are stored in the repository. The Kiroween versions add small original accents (eyes, bats, pumpkins, slime drips, stitches) drawn in code in `src/components/brand/icons.tsx`.
 
 ### Transitive production dependencies
 

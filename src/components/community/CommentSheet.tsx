@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag, Heart, X, Crown } from "lucide-react";
+import { Flag, Heart, X, Crown } from "@/components/brand/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CommentView } from "@/lib/community/comments";
 import { COMMENT_MAX, NAME_MAX, REPORT_REASONS, type ReportReason } from "@/lib/community/validate";

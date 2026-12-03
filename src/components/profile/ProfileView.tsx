@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Share2 } from "lucide-react";
+import { Share2 } from "@/components/brand/icons";
 import { useState } from "react";
 import { CandyIcon } from "@/components/brand/CandyIcon";
 import { isOwnBook } from "@/lib/library/own-books";
-import { Crown } from "lucide-react";
+import { Crown } from "@/components/brand/icons";
 import {
   crowned,
   MILESTONES,

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/brand/icons";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { BookEnd } from "./BookEnd";
 import { keyBelongsElsewhere } from "./input";

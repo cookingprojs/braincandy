@@ -1,6 +1,6 @@
 "use client";
 
-import { BookPlus } from "lucide-react";
+import { BookPlus } from "@/components/brand/icons";
 import { useRouter } from "next/navigation";
 import { useImportOwnBook } from "./useImportOwnBook";
 import styles from "./AddOwnBookButton.module.css";

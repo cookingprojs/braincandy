@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudDownload, Trash2 } from "lucide-react";
+import { CloudDownload, Trash2 } from "@/components/brand/icons";
 import { useState, useSyncExternalStore } from "react";
 import { isOwnBook } from "@/lib/library/own-books";
 import { downloadBook, downloadsSupported, formatBytes, removeDownload, useDownloads } from "@/lib/library/downloads";

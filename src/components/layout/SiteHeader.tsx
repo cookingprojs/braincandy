@@ -1,4 +1,4 @@
-import { Library, Search } from "lucide-react";
+import { Library, Search } from "@/components/brand/icons";
 import Link from "next/link";
 import { CandyIcon } from "@/components/brand/CandyIcon";
 import { HomeLayoutToggle } from "@/components/home/HomeLayoutToggle";

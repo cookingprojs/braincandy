@@ -1,6 +1,6 @@
 "use client";
 
-import { GalleryVertical, LayoutGrid } from "lucide-react";
+import { GalleryVertical, LayoutGrid } from "@/components/brand/icons";
 import { useSyncExternalStore } from "react";
 import styles from "./HomeLayoutToggle.module.css";
 

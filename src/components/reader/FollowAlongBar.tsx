@@ -1,6 +1,6 @@
 "use client";
 
-import { Headphones, Minus, Pause, Play, Plus, X } from "lucide-react";
+import { Headphones, Minus, Pause, Play, Plus, X } from "@/components/brand/icons";
 import { PACE, stepPace } from "@/lib/reading/pace";
 import styles from "./FollowAlongBar.module.css";
 

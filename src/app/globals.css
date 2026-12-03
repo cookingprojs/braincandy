@@ -106,3 +106,80 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Icons (src/components/brand/icons.tsx): each look shows its own version. */
+:root:not([data-look="kiroween"]) .bc-icon-spooky,
+:root[data-look="kiroween"] .bc-icon-plain {
+  display: none !important;
+}
+
+:root[data-look="kiroween"] {
+  --spook-slime: #8dff6a;
+  --spook-pumpkin: #ff9a3d;
+  --spook-violet: #b892ff;
+}
+
+.bc-accent .bc-slime {
+  fill: var(--spook-slime);
+  stroke: none;
+}
+
+.bc-accent .bc-pumpkin {
+  fill: var(--spook-pumpkin);
+  stroke: none;
+}
+
+.bc-accent .bc-violet {
+  fill: var(--spook-violet);
+  stroke: none;
+}
+
+.bc-accent .bc-line {
+  fill: none;
+  stroke-width: 1.3;
+}
+
+.bc-accent .bc-slime.bc-line {
+  stroke: var(--spook-slime);
+}
+
+.bc-accent .bc-pumpkin.bc-line {
+  stroke: var(--spook-pumpkin);
+}
+
+.bc-accent .bc-violet.bc-line {
+  stroke: var(--spook-violet);
+}
+
+.bc-accent .bc-thick {
+  stroke-width: 2;
+}
+
+.bc-accent .bc-mouth {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+/* The accent glows a little and gives a small start when its button is pointed at. */
+.bc-icon-spooky .bc-accent {
+  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--spook-slime) 45%, transparent));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button):hover > .bc-icon-spooky .bc-accent,
+  :is(a, button):focus-visible > .bc-icon-spooky .bc-accent {
+    animation: bc-spook 650ms var(--ease-soft, ease-in-out);
+  }
+}
+
+@keyframes bc-spook {
+  30% {
+    transform: translateY(-1.5px) rotate(-6deg);
+  }
+  65% {
+    transform: translateY(0.5px) rotate(4deg);
+  }
+}
