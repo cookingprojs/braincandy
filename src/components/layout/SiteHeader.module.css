@@ -16,6 +16,9 @@
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 700;
@@ -23,8 +26,13 @@
   text-decoration: none;
 }
 
-.wordmark span {
+.name span {
   color: var(--accent);
+}
+
+.wordmark svg {
+  flex: none;
+  filter: drop-shadow(0 0 6px rgba(201, 167, 255, 0.35));
 }
 
 .actions {
@@ -81,7 +89,13 @@
   }
 
   .wordmark {
-    font-size: 1.15rem;
+    gap: 4px;
+    font-size: 1.05rem;
+  }
+
+  .wordmark svg {
+    width: 28px;
+    height: 28px;
   }
 
   .actions {
