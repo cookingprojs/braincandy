@@ -1717,3 +1717,275 @@
     transform: rotate(3deg);
   }
 }
+
+/* ---------- More acting: crying, laughing, pointing, knocking, eating, jumping, hiding, shivering ---------- */
+
+/* Crying: hands to the face, head bowed, shoulders shaking with sobs. */
+.act-cry {
+  animation:
+    arms-face 3s ease-in-out infinite alternate,
+    body-sob 0.5s ease-in-out infinite alternate;
+}
+
+/* Laughing: hands on the belly, leaning back, bobbing with each laugh. */
+.act-laugh {
+  animation:
+    arms-belly 0.5s ease-in-out infinite alternate,
+    body-laugh 0.25s ease-in-out infinite alternate;
+}
+
+/* Pointing: one arm straight out ahead, looking along it. */
+.act-point {
+  animation:
+    arms-point-out 2.4s ease-in-out infinite alternate,
+    body-look 2.4s ease-in-out infinite alternate;
+}
+
+/* Knocking: a fist raps at the door just ahead. */
+.act-knock {
+  animation:
+    arms-knock 0.6s ease-in-out infinite,
+    body-knock 0.6s ease-in-out infinite;
+}
+
+/* Eating at the table: seated, a hand going from the plate to the mouth. */
+.act-eat {
+  animation:
+    legs-sit 4s ease-in-out infinite alternate,
+    arms-eat 1.4s ease-in-out infinite,
+    body-seat 4s ease-in-out infinite alternate;
+}
+
+/* Jumping for joy: a crouch, a leap with legs tucked and arms flung up, a landing. */
+.act-jump {
+  animation:
+    legs-jump 0.9s ease-in-out infinite,
+    arms-cheer 0.45s ease-in-out infinite alternate,
+    body-jump 0.9s ease-in-out infinite;
+}
+
+/* Hiding: crouched low behind a bush, peeking out now and then. */
+.act-hide {
+  animation:
+    legs-crouch 4s ease-in-out infinite alternate,
+    arms-cower 4s ease-in-out infinite alternate,
+    body-crouch 4s ease-in-out infinite;
+}
+
+/* Shivering: arms wrapped round, the whole body trembling with cold. */
+.act-shiver {
+  animation:
+    arms-hug-self 2s ease-in-out infinite alternate,
+    body-shiver 0.09s linear infinite alternate;
+}
+
+@keyframes body-sob {
+  from {
+    --y: 0.2px;
+    --lean: 8deg;
+    --head-a: 26deg;
+  }
+  to {
+    --y: 0.6px;
+    --lean: 10deg;
+    --head-a: 32deg;
+  }
+}
+
+@keyframes arms-belly {
+  from {
+    --ua-f: -14deg;
+    --fa-f: -100deg;
+    --ua-b: -10deg;
+    --fa-b: -104deg;
+  }
+  to {
+    --ua-f: -18deg;
+    --fa-f: -96deg;
+    --ua-b: -14deg;
+    --fa-b: -100deg;
+  }
+}
+
+@keyframes body-laugh {
+  from {
+    --y: 0px;
+    --lean: -8deg;
+    --head-a: -20deg;
+  }
+  to {
+    --y: -0.7px;
+    --lean: -4deg;
+    --head-a: -12deg;
+  }
+}
+
+@keyframes arms-point-out {
+  from {
+    --ua-f: -92deg;
+    --fa-f: -2deg;
+    --ua-b: 8deg;
+    --fa-b: -6deg;
+  }
+  to {
+    --ua-f: -98deg;
+    --fa-f: 2deg;
+    --ua-b: 10deg;
+    --fa-b: -8deg;
+  }
+}
+
+@keyframes body-look {
+  from {
+    --lean: 3deg;
+    --head-a: -4deg;
+  }
+  to {
+    --lean: 5deg;
+    --head-a: -8deg;
+  }
+}
+
+@keyframes arms-knock {
+  0%,
+  100% {
+    --ua-f: -82deg;
+    --fa-f: -100deg;
+    --ua-b: 6deg;
+    --fa-b: -4deg;
+  }
+  40% {
+    --ua-f: -86deg;
+    --fa-f: -60deg;
+  }
+  55% {
+    --ua-f: -82deg;
+    --fa-f: -104deg;
+  }
+}
+
+@keyframes body-knock {
+  0%,
+  100% {
+    --lean: 4deg;
+  }
+  40% {
+    --lean: 6deg;
+  }
+}
+
+@keyframes arms-eat {
+  0%,
+  100% {
+    --ua-f: -50deg;
+    --fa-f: -50deg;
+    --ua-b: -30deg;
+    --fa-b: -60deg;
+  }
+  45%,
+  60% {
+    --ua-f: -40deg;
+    --fa-f: -140deg;
+  }
+}
+
+@keyframes legs-jump {
+  0%,
+  100% {
+    --th-f: -30deg;
+    --sh-f: 50deg;
+    --th-b: -24deg;
+    --sh-b: 44deg;
+  }
+  20%,
+  80% {
+    --th-f: 0deg;
+    --sh-f: 0deg;
+    --th-b: 0deg;
+    --sh-b: 0deg;
+  }
+  50% {
+    --th-f: -70deg;
+    --sh-f: 90deg;
+    --th-b: -56deg;
+    --sh-b: 86deg;
+  }
+}
+
+@keyframes body-jump {
+  0%,
+  100% {
+    --y: 1.4px;
+  }
+  20%,
+  80% {
+    --y: 0px;
+  }
+  50% {
+    --y: -7px;
+  }
+}
+
+@keyframes legs-crouch {
+  from {
+    --th-f: -84deg;
+    --sh-f: 140deg;
+    --th-b: -70deg;
+    --sh-b: 130deg;
+  }
+  to {
+    --th-f: -80deg;
+    --sh-f: 136deg;
+    --th-b: -66deg;
+    --sh-b: 126deg;
+  }
+}
+
+/* Mostly low; for a moment the head comes up to peek. */
+@keyframes body-crouch {
+  0%,
+  60%,
+  100% {
+    --y: 6.4px;
+    --lean: 16deg;
+    --head-a: 10deg;
+  }
+  75%,
+  85% {
+    --y: 5px;
+    --lean: 6deg;
+    --head-a: -6deg;
+  }
+}
+
+@keyframes arms-hug-self {
+  from {
+    --ua-f: -30deg;
+    --fa-f: -150deg;
+    --ua-b: -26deg;
+    --fa-b: -152deg;
+  }
+  to {
+    --ua-f: -34deg;
+    --fa-f: -146deg;
+    --ua-b: -30deg;
+    --fa-b: -148deg;
+  }
+}
+
+@keyframes body-shiver {
+  from {
+    --x: -0.25px;
+    --lean: 3deg;
+    --head-a: 10deg;
+  }
+  to {
+    --x: 0.25px;
+    --lean: 3deg;
+    --head-a: 10deg;
+  }
+}
+
+.travel-jump {
+  animation: none;
+}

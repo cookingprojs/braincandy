@@ -1,5 +1,5 @@
 import type { Shot } from "@/lib/perform/direction";
-import type { PerformanceAction } from "@/lib/scene/mapping";
+import { isIndoors, type PerformanceAction } from "@/lib/scene/mapping";
 import { Figure } from "../theatre/Figure";
 import { ItemTable, SetPiece } from "../theatre/Props";
 import { PetBesideCast } from "../theatre/Pets";
@@ -153,7 +153,7 @@ export function DirectedScene({ shot, width, height, playing, ink, accent }: Dir
             end={0}
             action="stand"
             bounds={[-Infinity, Infinity]}
-            outdoors={shot.atmosphere !== "hearth" && shot.atmosphere !== "none"}
+            outdoors={!isIndoors(shot.atmosphere)}
           />
         </g>
       ) : null}
@@ -185,7 +185,7 @@ export function DirectedScene({ shot, width, height, playing, ink, accent }: Dir
                       end={Math.max(...positions)}
                       action={action}
                       bounds={[-Infinity, Infinity]}
-                      outdoors={shot.atmosphere !== "hearth" && shot.atmosphere !== "none"}
+                      outdoors={!isIndoors(shot.atmosphere)}
                     />
                   ) : null}
                 </g>

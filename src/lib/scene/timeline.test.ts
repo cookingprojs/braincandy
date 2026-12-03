@@ -91,6 +91,9 @@ describe("lexicon precision", () => {
     ["He spoke gravely about gravity.", "graveyard"],
     ["She pined for him and did not waver.", "forest"],
     ["The nightingale sang of glad tidings.", "night"],
+    ["The marketing plan was approved.", "market"],
+    ["The streetcar passed the churchyard gate.", "street"],
+    ["He pointedly ignored the knockout.", "point"],
   ])("does not read %j as %s", (text, signal) => {
     expect(scoreText(text).some((h) => h.signal === signal)).toBe(false);
   });

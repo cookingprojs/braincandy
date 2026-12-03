@@ -18,6 +18,27 @@ describe("stagePassage", () => {
     });
   });
 
+  it("acts out more of what people do", () => {
+    const act = (text: string) => stagePassage(text, null).performance.action;
+    expect(act("She sat alone and sobbed into her hands.")).toBe("cry");
+    expect(act("Someone knocked three times at the door.")).toBe("knock");
+    expect(act("He hid behind the hedge and crouched low.")).toBe("hide");
+    expect(act("The boy jumped and leapt about the room.")).toBe("jump");
+    expect(act("He pointed at the tower.")).toBe("point");
+    expect(act("She stood in the snow and shivered.")).toBe("shiver");
+  });
+
+  it("finds new places", () => {
+    expect(
+      stagePassage("They entered the church and walked down the aisle past the pews to the altar.", null).atmosphere,
+    ).toBe("church");
+    expect(stagePassage("The market was crowded; merchants called from every stall.", null).atmosphere).toBe("market");
+    expect(stagePassage("The king sat upon his throne in the castle as the banquet began.", null).atmosphere).toBe(
+      "castle",
+    );
+    expect(stagePassage("She hurried along the narrow street and down the lane.", null).atmosphere).toBe("street");
+  });
+
   it("shows two speakers for quoted dialogue", () => {
     const staging = stagePassage('"Where are you going?" she asked. "Home," he said.', null);
     expect(staging.performance).toMatchObject({ action: "talk", figures: 2 });

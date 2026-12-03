@@ -104,6 +104,10 @@ export const VARIANT_COUNT: Record<AtmosphereId, number> = {
   mountains: 2,
   hearth: 2,
   graveyard: 2,
+  church: 1,
+  street: 1,
+  castle: 1,
+  market: 1,
 };
 
 /** The extra place `variant` (1 or more) for an atmosphere. */
@@ -195,6 +199,11 @@ export function VariantLayers({
           <path className={styles.near} fill="#081a28" d="M0 74c10-3 15 3 25 0s15-3 25 0 15 3 25 0 15-3 25 0v26H0z" />
         </>
       );
+    case "church":
+    case "street":
+    case "castle":
+    case "market":
+      return null;
     case "graveyard":
       return (
         <>

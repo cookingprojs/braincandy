@@ -473,6 +473,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the first painting printed the title on the art and misspelled the author, and kids' paintings added made-up words; the prompt now describes a wordless scene and leaves the title to the app's own type. The first painted covers also hid behind a 15-minute cached "not found", and a cover still waiting showed a broken-image icon on desktop; the missing answer is now re-checked each visit, and a painting shows only once it has loaded.
 - Verified: a local run made 44 paintings (about 22 KB each) and 11 voice lines; trailers played the recorded lines; screenshots of painted covers on the Vampires and Gothic shelves with the title in the app's type.
 
+**2026-12-03, round 10: the brainstorm, built.**
+
+- Built: haptics (thunder after lightning, knocking, heartbeats), 13 spot sounds for what the text names and rain that builds with it, five holidays from more cultures with a theme menu, four new stage places, and eight new actions.
+- Challenge: Android ignores vibration that is not tied to a visible event, so thunder is tied to the stage's own lightning strikes. A theme can only have its own books if each book belongs to one theme, so the Christmas and Hanukkah pools were filled before launch. The trailer tests caught "breakfast" being read as a dramatic eating scene.
+- Verified: in headless Chromium, the storm story vibrated with thunder twice and the knock once; the knock and door-slam sounds played once each at their paragraphs; the theme menu switched to Christmas and Hanukkah with their own books first; a test book showed the new places and actions on the Candy stage.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

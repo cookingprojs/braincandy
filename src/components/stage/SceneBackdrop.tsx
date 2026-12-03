@@ -3,6 +3,7 @@
 import type { AtmosphereId } from "@/lib/scene/mapping";
 import { VARIANT_COUNT, VariantLayers } from "./BackdropVariants";
 import { KidsDecor } from "./KidsDecor";
+import { CastleHall, Church, Market, Street } from "./PlaceLayers";
 import { HolidayEdges } from "@/components/holidays/HolidayEdges";
 import { useLook } from "@/lib/themes/use-look";
 import { HolidayDecor } from "./HolidayDecor";
@@ -50,6 +51,10 @@ const SKIES: Record<AtmosphereId, [string, string]> = {
   mountains: ["#0f1526", "#3f5070"],
   hearth: ["#1a0d08", "#4a2414"],
   graveyard: ["#0a0812", "#2c2440"],
+  church: ["#120f1c", "#2a2238"],
+  street: ["#0a0d1a", "#2a3150"],
+  castle: ["#100e16", "#24202e"],
+  market: ["#1a2a48", "#6a5a6a"],
 };
 
 function Moon({ accent }: { accent: string }) {
@@ -184,6 +189,14 @@ function Layers({ atmosphere, accent }: { atmosphere: AtmosphereId; accent: stri
           <rect className={styles.near} x="0" y="85" width="100" height="15" fill="#0d0b16" />
         </>
       );
+    case "church":
+      return <Church accent={accent} />;
+    case "street":
+      return <Street accent={accent} />;
+    case "castle":
+      return <CastleHall accent={accent} />;
+    case "market":
+      return <Market accent={accent} />;
     case "rain":
     case "storm":
       return (
@@ -244,7 +257,7 @@ function Weather({ atmosphere }: { atmosphere: AtmosphereId }) {
 }
 
 /** Scenes the other holidays dress: snowy, by the fire, a night sky. */
-const FESTIVE = new Set<AtmosphereId>(["snow", "hearth", "night", "mountains"]);
+const FESTIVE = new Set<AtmosphereId>(["snow", "hearth", "night", "mountains", "street", "castle", "market"]);
 
 /** Kids' books play under a bright sky, top to horizon. */
 const KIDS_SKY: [string, string] = ["#6ec6ff", "#ffe9a8"];

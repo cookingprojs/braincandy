@@ -19,7 +19,7 @@ const DEFAULT_MAX_FIGURES = 6;
 const CAST_WIDTH = 70;
 
 /** Actions performed sitting down. */
-const SEATED = new Set(["sit", "read", "write", "warm", "sail"]);
+const SEATED = new Set(["sit", "read", "write", "warm", "sail", "eat"]);
 
 export function isSeated(action: PerformanceSpec["action"]): boolean {
   return SEATED.has(action);

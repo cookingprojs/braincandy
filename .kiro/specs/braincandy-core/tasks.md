@@ -167,5 +167,5 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 18.1 Haptics: thunder rumbles after lightning in heavy storms; knocking, a pounding heart, and slams are felt; Vibration switch in Reading settings
 - [x] 18.2 Sound effects for what the passage names (doors, knocking, bells, clocks, horses, dogs, glass); rain that builds with the text
 - [x] 18.3 Christmas and more holidays from other cultures, chosen from the holiday switch
-- [ ] 18.4 New places and more acting on the stage
+- [x] 18.4 New places and more acting on the stage
 
