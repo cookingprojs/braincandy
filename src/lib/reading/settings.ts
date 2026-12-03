@@ -40,6 +40,8 @@ export interface ReaderSettings {
   soundVolume: number;
   /** Scene sound and music in the reader: on by default, and the reader's choice is remembered. */
   sceneSound: boolean;
+  /** The "ta-dummm" as the Candy curtains part. On by default, separate from scene sound. */
+  openingSting: boolean;
   /** Background music volume, 0 to 1. */
   musicVolume: number;
   /** Candy: stage brightness, and what the left and right vertical swipes adjust. */
@@ -49,6 +51,8 @@ export interface ReaderSettings {
   /** Narration: the chosen device voice ("" picks the best one), its volume, and whether Candy narrates. */
   narrationVoice: string;
   narrationVolume: number;
+  /** How fast the voice reads, 1 being the voice's natural speed. Separate from the reading pace. */
+  narrationRate: number;
   candyNarration: boolean;
   /** Translation target language code ("" means the reader's own language). */
   translateTo: string;
@@ -65,7 +69,8 @@ export const LIMITS = {
   soundVolume: { min: 0, max: 1, step: 0.1 },
   musicVolume: { min: 0, max: 1, step: 0.1 },
   candyBrightness: { min: 0.4, max: 1.2, step: 0.05 },
-  narrationVolume: { min: 0.1, max: 1, step: 0.1 },
+  narrationVolume: { min: 0, max: 1, step: 0.1 },
+  narrationRate: { min: 0.5, max: 2, step: 0.1 },
 } as const;
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
@@ -83,12 +88,14 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   performScenery: true,
   soundVolume: 0.6,
   sceneSound: true,
+  openingSting: true,
   musicVolume: 0.6,
   candyBrightness: 1,
   candyLeft: "brightness",
   candyRight: "music",
   narrationVoice: "",
   narrationVolume: 1,
+  narrationRate: 1,
   candyNarration: false,
   translateTo: "",
 };
@@ -138,12 +145,14 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     performScenery: flag(v.performScenery, DEFAULT_SETTINGS.performScenery),
     soundVolume: clampTo(v.soundVolume, LIMITS.soundVolume, DEFAULT_SETTINGS.soundVolume),
     sceneSound: flag(v.sceneSound, DEFAULT_SETTINGS.sceneSound),
+    openingSting: flag(v.openingSting, DEFAULT_SETTINGS.openingSting),
     musicVolume: clampTo(v.musicVolume, LIMITS.musicVolume, DEFAULT_SETTINGS.musicVolume),
     candyBrightness: clampTo(v.candyBrightness, LIMITS.candyBrightness, DEFAULT_SETTINGS.candyBrightness),
     candyLeft: oneOf(v.candyLeft, CANDY_LEFT, DEFAULT_SETTINGS.candyLeft),
     candyRight: oneOf(v.candyRight, CANDY_RIGHT, DEFAULT_SETTINGS.candyRight),
     narrationVoice: typeof v.narrationVoice === "string" ? v.narrationVoice.slice(0, 200) : "",
     narrationVolume: clampTo(v.narrationVolume, LIMITS.narrationVolume, DEFAULT_SETTINGS.narrationVolume),
+    narrationRate: clampTo(v.narrationRate, LIMITS.narrationRate, DEFAULT_SETTINGS.narrationRate),
     candyNarration: flag(v.candyNarration, DEFAULT_SETTINGS.candyNarration),
     translateTo: typeof v.translateTo === "string" && /^[a-z]{2}$/.test(v.translateTo) ? v.translateTo : "",
   };
