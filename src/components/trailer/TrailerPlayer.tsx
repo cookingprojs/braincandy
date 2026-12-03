@@ -39,6 +39,8 @@ interface TrailerPlayerProps {
 
 const INTRO_SECONDS = 2.4;
 const TITLE_SECONDS = 3.6;
+/** The voice comes in this long after its line appears. */
+const VOICE_BREATH_MS = 400;
 const READERS_SAY_SECONDS = 5;
 const TICK_MS = 100;
 const FALLBACK_SECONDS = 8;
@@ -59,6 +61,8 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   const [elapsed, setElapsed] = useState(0);
   const [pausedByReader, setPausedByReader] = useState(false);
   const ended = useRef(false);
+  /** True while the voice-over is reading the current line. */
+  const voiceBusy = useRef(false);
   // This player's own id: the same book can play in the hero and in a shelf.
   const player = useId();
   const soundOn = useTrailerSoundOn();
@@ -92,9 +96,21 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   // The clock only runs while the trailer is visible and not paused.
   useEffect(() => {
     if (!playing) return;
-    const timer = setInterval(() => setElapsed((t) => Math.min(total, t + TICK_MS / 1000)), TICK_MS);
+    const timer = setInterval(
+      () =>
+        setElapsed((t) => {
+          const next = Math.min(total, t + TICK_MS / 1000);
+          // While the voice is still reading a line, the line stays: the trailer waits for it.
+          if (voiceBusy.current) {
+            const part = schedule.parts.findLast((p) => t >= p.start);
+            if (part && next >= part.start + part.seconds) return t;
+          }
+          return next;
+        }),
+      TICK_MS,
+    );
     return () => clearInterval(timer);
-  }, [playing, total]);
+  }, [playing, total, schedule]);
 
   useEffect(() => {
     if (!trailer || elapsed < total || ended.current) return;
@@ -139,9 +155,17 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
           : "";
   const lineKey = phase.kind === "beat" ? `beat-${phase.index}` : phase.kind;
   useEffect(() => {
-    if (playing && voice && lineText) speakTrailerLine(player, lineText);
+    if (!playing || !voice || !lineText || !styleId) return;
+    // The line appears, then the voice comes in after a breath; the line waits for it.
+    voiceBusy.current = true;
+    const timer = setTimeout(() => {
+      voiceBusy.current = speakTrailerLine(player, lineText, styleId, () => {
+        voiceBusy.current = false;
+      });
+    }, VOICE_BREATH_MS);
+    return () => clearTimeout(timer);
     // lineKey marks a new line even when two lines read the same.
-  }, [playing, voice, lineText, lineKey, player]);
+  }, [playing, voice, lineText, lineKey, player, styleId]);
   useEffect(() => trailerMounted(), []);
 
   // The shot on screen: the current line's scene, or the opening scene for the title and readers.
