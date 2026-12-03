@@ -4,9 +4,9 @@ inclusion: always
 
 # Session Handoff (read at the start of every new session)
 
-**Submission status (2026-12-03):** the deadline is December 4, 2026 at 2:00 pm Pacific Time (22:00 UTC). README, MIT `LICENSE`, `ASSETS.md` audit, and the public-repo safety scan are done. Waiting on the owner to approve making the repository public, to record the demo video (script in `KIRO_FEATURES_USAGE.md`), and to submit on Devpost. Check the real date with `date -u` at the start of a session. Since then, the owner backlog was built and merged: narration (device voices), the recorded sound and music library, Trick or Treat (`/profile`), your own books (`/mine/<id>`, IndexedDB), installable app and offline downloads (`public/sw.js`), and on-device translation. Remaining: filters and taste profile (10.9), notes and highlights (10.10), AI covers (needs the Cloudflare token), then the license flip and submission.
+**Submission status (2026-12-03):** the deadline is December 4, 2026 at 2:00 pm Pacific Time (22:00 UTC). README, MIT `LICENSE`, `ASSETS.md` audit, and the public-repo safety scan are done. Waiting on the owner to approve making the repository public, to record the demo video (script in `KIRO_FEATURES_USAGE.md`), and to submit on Devpost. Check the real date with `date -u` at the start of a session. Since then, the owner backlog was built and merged: narration (device voices), the recorded sound and music library, Trick or Treat (`/profile`), your own books (`/mine/<id>`, IndexedDB), installable app and offline downloads (`public/sw.js`), and on-device translation. Round 3 (tasks 11.1 to 11.9) is merged: the phone menu and reading speeds from 20 to 1,500 words a minute; Candy icon controls, the ghost tutorial, and double tap for full screen; treat levels and the Candy Crown; the phone home switch and "Add your own book"; Halloween accents on every icon (`src/components/brand/icons.tsx`, enforced by a lint rule); trailers cut to the trailer guide (`src/lib/trailers/beats.ts`, format 3) with Popular and Readers say; the score (`src/lib/audio/score.ts`, `src/components/audio/cues.ts`); and phone translation (`src/lib/translate/device.ts`, `public/translate-worker.js`). Remaining: filters and taste profile (10.9), notes and highlights (10.10), AI covers and AI trailer lines (need the Cloudflare token), then the license flip and submission.
 
-Last updated: 2026-11-27 (Perform, staging, atmosphere, sound). Update this file at the end of every session.
+Last updated: 2026-12-03 (round 3). Update this file at the end of every session.
 
 ## Where things are
 
@@ -49,6 +49,7 @@ Then: AI covers and trailer scene pictures (needs the owner's Cloudflare Workers
 - The image viewer can show a cached copy of a screenshot with the same path; save new screenshots under new names in `.scratch/view/`.
 - `.scratch/` is git-ignored and holds test scripts and the local cron secret.
 - Check every claim in the browser before reporting it. Screens must be verified at phone (390x844) and desktop (1440x900) sizes.
+- Sounds cannot be heard in the sandbox: render them with an OfflineAudioContext in headless Chromium and measure peaks, loudness over time, and a spectrogram (see the scored-sound Build Timeline entry).
 - The owner wants: no repeated questions, decisions made as lead dev and logged, plain language, professional interface text that never describes internal processes, nothing a reader has to wait for, and everything free.
 
 ## Commands
