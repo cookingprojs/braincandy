@@ -83,7 +83,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 
 ## 10. Owner backlog (2026-11-27)
 - [x] 10.1 Candy: rename from Perform, candy icon, gestures, full screen after the curtains, larger text, no scrolling passages [R4c]
-- [ ] 10.2 Trailer hooks and no visible play button [R20]
+- [x] 10.2 Trailer hooks and no visible play button [R20]
 - [ ] 10.3 Curated sound library and background music by chapter, separate volumes [R16]
 - [ ] 10.4 Narration with device voices and highlight [R4d]
 - [ ] 10.5 Your own books: text and EPUB, stored on the device [R13]

@@ -297,6 +297,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: dragging in small steps did nothing at first. Settings round to steps, so each tiny move rounded back to the old value; the drag now adds up an unrounded value while the finger moves. The first desktop screenshot also showed the rising moon glowing behind the text, so the atmosphere now puts the moon on the side without text.
 - Verified in a headless browser at phone, desktop, and phone with large text sizes: no buttons on the stage while playing, the toolbar hidden while playing and shown when paused, curtains gone, text at 1.3 times the size, zero overflow across 8 passages per size, swipes moving to the next passage, pause holding, and left and right drags changing brightness and volume.
 
+**2026-11-27, trailer hooks.**
+
+- Built: every trailer opens with a hook about what the book is about, then the title and author. There is no play button; a tap pauses and the trailer dims.
+- Challenge: checking real catalog descriptions in the database showed they were rarely usable. They were contents lists ("The happy prince.--The nightingale and the rose"), rights notes, summaries repeated twice, sentences about the book rather than the story, or fields cut off mid-sentence ("Dr. Jekyll and Mr."). Each case became a test. When the catalog has nothing usable, the hook is written from the genre and the opening's setting and moods, with dark genres leading with dark moods.
+- Verified in a headless browser on the phone feed: "It begins in the frozen north." and "A dark tale of …" were shown, then the title card, and pausing showed no icon.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
