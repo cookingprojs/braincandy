@@ -12,7 +12,7 @@ import {
   type ReaderWidth,
 } from "@/lib/reading/settings";
 import { CandyIcon } from "@/components/brand/CandyIcon";
-import { PACE } from "@/lib/reading/pace";
+import { PACE, stepPace } from "@/lib/reading/pace";
 import { pickVoice, useSpeechSupported, useVoices } from "@/lib/audio/speech";
 import { defaultTarget, LANGUAGES } from "@/lib/translate/translator";
 import { useTranslationUsable } from "@/components/translate/useTranslationUsable";
@@ -189,13 +189,28 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
             limits={LIMITS.candyBrightness}
             onChange={(candyBrightness) => updateSettings({ candyBrightness })}
           />
-          <Stepper
-            label="Reading speed"
-            value={settings.pace}
-            display={`${settings.pace} words/min`}
-            limits={{ min: PACE.min, max: PACE.max, step: PACE.step }}
-            onChange={(pace) => updateSettings({ pace })}
-          />
+          <div className={styles.field}>
+            <span className={styles.label}>Reading speed</span>
+            <div className={styles.stepper}>
+              <button
+                type="button"
+                onClick={() => updateSettings({ pace: stepPace(settings.pace, -1) })}
+                disabled={settings.pace <= PACE.min}
+                aria-label="Slower"
+              >
+                <Minus aria-hidden="true" size={16} />
+              </button>
+              <output aria-live="polite">{settings.pace} words/min</output>
+              <button
+                type="button"
+                onClick={() => updateSettings({ pace: stepPace(settings.pace, 1) })}
+                disabled={settings.pace >= PACE.max}
+                aria-label="Faster"
+              >
+                <Plus aria-hidden="true" size={16} />
+              </button>
+            </div>
+          </div>
           <Stepper
             label="Pause between passages"
             value={settings.passagePause}

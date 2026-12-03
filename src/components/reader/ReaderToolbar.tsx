@@ -40,7 +40,10 @@ interface ReaderToolbarProps {
   onSettings: () => void;
 }
 
-/** The reader's top bar: back, book and chapter title, and the reading tools. */
+/**
+ * The reader's top bar: back, book and chapter title, and the reading tools. On phones the
+ * less used tools (bookmark, listen, follow along, translate) move into the Menu panel.
+ */
 export function ReaderToolbar({
   title,
   chapterTitle,
@@ -75,14 +78,14 @@ export function ReaderToolbar({
         type="button"
         className={styles.toolButton}
         onClick={onContents}
-        aria-label="Contents and bookmarks"
-        title="Contents and bookmarks"
+        aria-label="Menu"
+        title="Menu: contents, bookmarks, and reading tools"
       >
         <TableOfContents aria-hidden="true" size={20} />
       </button>
       <button
         type="button"
-        className={styles.toolButton}
+        className={`${styles.toolButton} ${styles.secondary}`}
         onClick={onBookmark}
         disabled={!ready}
         aria-pressed={marked}
@@ -94,7 +97,7 @@ export function ReaderToolbar({
       {canFollow && canListen ? (
         <button
           type="button"
-          className={styles.toolButton}
+          className={`${styles.toolButton} ${styles.secondary}`}
           onClick={onListen}
           disabled={!ready}
           aria-pressed={listening}
@@ -107,7 +110,7 @@ export function ReaderToolbar({
       {canFollow ? (
         <button
           type="button"
-          className={styles.toolButton}
+          className={`${styles.toolButton} ${styles.secondary}`}
           onClick={onFollow}
           disabled={!ready}
           aria-pressed={following}
@@ -120,7 +123,7 @@ export function ReaderToolbar({
       {canTranslate ? (
         <button
           type="button"
-          className={styles.toolButton}
+          className={`${styles.toolButton} ${styles.secondary}`}
           onClick={onTranslate}
           disabled={!ready}
           aria-pressed={translating}

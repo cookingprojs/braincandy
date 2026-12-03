@@ -18,7 +18,7 @@ describe("narration voices", () => {
 
   it("maps the reading pace to a clear speaking rate", () => {
     expect(rateForPace(180)).toBe(1);
-    expect(rateForPace(100)).toBe(0.6);
-    expect(rateForPace(450)).toBe(2);
+    expect(rateForPace(20)).toBe(0.4);
+    expect(rateForPace(1500)).toBe(3);
   });
 });

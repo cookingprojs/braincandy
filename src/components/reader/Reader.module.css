@@ -154,3 +154,10 @@
   right: 0;
   left: 0;
 }
+
+/* Phones keep the bar short: these tools are in the Menu panel instead. */
+@media (max-width: 640px) {
+  .secondary {
+    display: none;
+  }
+}

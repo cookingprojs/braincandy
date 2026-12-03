@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PACE } from "./pace";
+import { clampPace, PACE } from "./pace";
 
 /**
  * Reading settings, kept in the browser. Every value is checked against its allowed range,
@@ -57,7 +57,6 @@ export const LIMITS = {
   fontSize: { min: 15, max: 28, step: 1 },
   lineHeight: { min: 1.4, max: 2.2, step: 0.1 },
   paragraphSpacing: { min: 0.4, max: 2, step: 0.2 },
-  pace: { min: PACE.min, max: PACE.max, step: PACE.step },
   passagePause: { min: 0, max: 6, step: 0.5 },
   soundVolume: { min: 0.1, max: 1, step: 0.1 },
   musicVolume: { min: 0, max: 1, step: 0.1 },
@@ -121,7 +120,7 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     width: oneOf(v.width, WIDTHS, DEFAULT_SETTINGS.width),
     theme: oneOf(v.theme, THEMES, DEFAULT_SETTINGS.theme),
     layout: oneOf(v.layout, LAYOUTS, DEFAULT_SETTINGS.layout),
-    pace: clampTo(v.pace, LIMITS.pace, DEFAULT_SETTINGS.pace),
+    pace: typeof v.pace === "number" ? clampPace(v.pace) : DEFAULT_SETTINGS.pace,
     passagePause: clampTo(v.passagePause, LIMITS.passagePause, DEFAULT_SETTINGS.passagePause),
     performFigures: flag(v.performFigures, DEFAULT_SETTINGS.performFigures),
     performScenery: flag(v.performScenery, DEFAULT_SETTINGS.performScenery),

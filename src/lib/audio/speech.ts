@@ -23,9 +23,12 @@ export function speechSupported(): boolean {
 /** Words per minute at the normal speaking rate (rate 1) of most device voices. */
 const WPM_AT_RATE_1 = 180;
 
-/** The speaking rate for a reading pace, kept within what voices can do clearly. */
+/**
+ * The speaking rate for a reading pace, kept within what voices can say clearly (about 75 to
+ * 540 words a minute). Beyond that the highlight still follows the voice, which sets the pace.
+ */
 export function rateForPace(wpm: number): number {
-  return Math.min(2, Math.max(0.6, Math.round((wpm / WPM_AT_RATE_1) * 100) / 100));
+  return Math.min(3, Math.max(0.4, Math.round((wpm / WPM_AT_RATE_1) * 100) / 100));
 }
 
 /** Voices that usually sound most natural, preferred in this order when available. */
