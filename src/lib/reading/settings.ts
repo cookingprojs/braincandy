@@ -42,6 +42,8 @@ export interface ReaderSettings {
   sceneSound: boolean;
   /** The "ta-dummm" as the Candy curtains part. On by default, separate from scene sound. */
   openingSting: boolean;
+  /** The reader opens in full screen (from the first tap, as browsers require). */
+  fullScreen: boolean;
   /** Background music volume, 0 to 1. */
   musicVolume: number;
   /** True once the reader set a sound or music volume; earlier saves get the new defaults. */
@@ -93,6 +95,7 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   openingSting: true,
   musicVolume: 0.1,
   volumesChosen: false,
+  fullScreen: true,
   candyBrightness: 1,
   candyLeft: "brightness",
   candyRight: "music",
@@ -158,6 +161,7 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
         ? clampTo(v.musicVolume, LIMITS.musicVolume, DEFAULT_SETTINGS.musicVolume)
         : DEFAULT_SETTINGS.musicVolume,
     volumesChosen: v.volumesChosen === true,
+    fullScreen: flag(v.fullScreen, DEFAULT_SETTINGS.fullScreen),
     candyBrightness: clampTo(v.candyBrightness, LIMITS.candyBrightness, DEFAULT_SETTINGS.candyBrightness),
     candyLeft: oneOf(v.candyLeft, CANDY_LEFT, DEFAULT_SETTINGS.candyLeft),
     candyRight: oneOf(v.candyRight, CANDY_RIGHT, DEFAULT_SETTINGS.candyRight),

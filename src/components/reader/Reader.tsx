@@ -16,7 +16,8 @@ import type { FoleyId } from "@/lib/audio/textures";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
 import { loadProgress } from "@/lib/reading/progress";
-import { AUDIOBOOK_NARRATOR, NO_NARRATOR, useReaderSettings } from "@/lib/reading/settings";
+import { AUDIOBOOK_NARRATOR, LIMITS, NO_NARRATOR, updateSettings, useReaderSettings } from "@/lib/reading/settings";
+import { useFullscreen } from "./useFullscreen";
 import { BookAudioSection, MediaDock, useBookAudio, type DockKind } from "./BookAudio";
 import { naturalDownloaded, naturalVoiceFor, prepareNaturalVoice } from "@/lib/audio/natural";
 import { ContentsPanel } from "./ContentsPanel";
@@ -48,6 +49,11 @@ interface ReaderProps {
  * (scroll or pages). Both modes share one reading position, which is saved in the browser
  * and restored on the next visit, so switching modes or coming back keeps the place.
  */
+/** Two taps this close together are a double tap. */
+const DOUBLE_TAP_MS = 320;
+/** Each double tap makes the text this many pixels larger. */
+const TEXT_STEP = 3;
+
 export function Reader({ bookId, title, author }: ReaderProps) {
   const { chapters, contents, state, storyStart, openAt, openAtStart, appendNext, finished } = useBookChapters(bookId);
   const settings = useReaderSettings();
@@ -199,6 +205,40 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   }, [stingOn]);
   const toggleSound = () => sound.toggle();
 
+  // Full screen by default: browsers allow it only from a tap, so the first tap in the
+  // reader enters it (once per visit; leaving it is respected until the next book).
+  const fullscreen = useFullscreen();
+  const triedFullScreen = useRef(false);
+  const enterFullScreen = () => {
+    if (triedFullScreen.current || !settings.fullScreen || !fullscreen.supported || fullscreen.active) return;
+    triedFullScreen.current = true;
+    fullscreen.toggle();
+  };
+
+  // In scroll and page modes, a double tap makes the text larger, step by step, and after
+  // the largest size it starts again from the smallest.
+  const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
+  const [sizeNotice, setSizeNotice] = useState<{ size: number; key: number } | null>(null);
+  const onTextTap = (e: React.MouseEvent) => {
+    if (performing || (e.target as HTMLElement).closest("a, button, select, input, dialog")) return;
+    const last = lastTap.current;
+    const now = e.timeStamp;
+    if (last && now - last.at < DOUBLE_TAP_MS && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) {
+      lastTap.current = null;
+      const { min, max } = LIMITS.fontSize;
+      const size = settings.fontSize + TEXT_STEP > max ? min : settings.fontSize + TEXT_STEP;
+      updateSettings({ fontSize: size });
+      setSizeNotice((n) => ({ size, key: (n?.key ?? 0) + 1 }));
+      return;
+    }
+    lastTap.current = { at: now, x: e.clientX, y: e.clientY };
+  };
+  useEffect(() => {
+    if (!sizeNotice) return;
+    const timer = setTimeout(() => setSizeNotice(null), 1400);
+    return () => clearTimeout(timer);
+  }, [sizeNotice]);
+
   // Switching modes opens the new mode at the current place. Perform moves the place by
   // itself, so follow-along stops there.
   if (shownLayout !== settings.layout) {
@@ -269,7 +309,11 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         data-reader-theme={performing && settings.theme !== "contrast" ? "dark" : settings.theme}
         data-following={follow.active || undefined}
         style={readingStyle}
-        onClick={onPageTap}
+        onClick={(e) => {
+          onPageTap(e);
+          onTextTap(e);
+        }}
+        onPointerDown={enterFullScreen}
       >
         <ReaderToolbar
           title={title}
@@ -293,6 +337,8 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           onBookmark={toggleBookmark}
           onFollow={follow.active ? follow.stop : follow.start}
           onSettings={() => setPanel("settings")}
+          layout={settings.layout}
+          onLayout={(layout) => updateSettings({ layout })}
         />
 
         {chapters.length === 0 ? (
@@ -335,6 +381,11 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           />
         ) : null}
         <MilestoneChip milestone={milestone} />
+        {sizeNotice ? (
+          <div key={sizeNotice.key} className={styles.sizeNotice} role="status">
+            Text size {sizeNotice.size}
+          </div>
+        ) : null}
         {panel === "settings" ? (
           <ReaderSettingsPanel
             onClose={() => closePanel("settings")}
