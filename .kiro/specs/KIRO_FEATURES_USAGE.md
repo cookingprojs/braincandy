@@ -374,6 +374,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: in headless Chromium, the browser's own translator check never answered, so the button never appeared there (the same thing could happen on a real device). The check now gives up after 3 seconds and falls back to the device model. A probe first confirmed the model runs in a module worker: it loaded in 2.6 seconds and translated two long sentences in 1.1 seconds.
 - Verified: unit tests that phones offer only languages with a model, that no model is downloaded before the reader agrees, and that paragraphs are split into whole-sentence pieces. In a 390x844 browser: 0 requests to the model hosts before consent, the download finished, Spanish translations appeared under the paragraphs ("Os alegraréis al oír que ningún desastre…"), and after a reload translations came back without a prompt.
 
+**2026-12-03, the ghost teaches Candy on the stage.**
+
+- Built: the first-time Candy guide is now a little performance instead of a box. The ghost flies to the middle and taps, sweeps sideways between two arrows, glides up and down the left edge (turned to point at it) for brightness and speed, does the same on the right for sound, and jumps twice for double tap. A caption floats under it; a tap moves on, it also moves on by itself, and Skip is always there.
+- Challenge: the ghost stayed in the top-left corner. The stick-figure theatre registers `--x` and `--y` as length properties for the whole page, so the tutorial's percentage positions were invalid and fell back to 0. The tutorial now uses its own property names.
+- Verified in a 390x844 browser: screenshots of all five steps showed the ghost at each place, the glowing edge on the matching side, and the arrows for the swipe; the guide closed after the last tap and was remembered.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
