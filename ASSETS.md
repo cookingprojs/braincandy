@@ -114,7 +114,7 @@ No image, audio, video, or font files are stored in the repository (no `public/`
 
 - **Illustrations:** original SVG drawn in code. This covers the stick-figure theatre and its jointed figures, props and set pieces, curtains, the candy icon, scene backdrops, the stage director's staged shots, and the Halloween creatures.
 - **Atmosphere:** rain, mist, stars, moon and similar effects are drawn on a canvas by code in `src/components/stage/atmosphere/`. No image files are used.
-- **Logo and app icon:** original artwork drawn in code: the ghost mascot hugging a Halloween candy (`src/components/brand/GhostLogo.tsx`). `npm run icons` renders `public/icons/icon.svg` and the PNG sizes from it.
+- **Logo and app icon:** original artwork drawn in code: the ghost mascot hugging a Halloween candy (`src/components/brand/GhostLogo.tsx`). `npm run icons` renders `public/icons/ghost-icon.svg` and the PNG sizes from it.
 - **Sound:** recordings from the sound library above, mixed in the browser with the Web Audio API (`src/lib/audio/library.ts`, `src/components/audio/`).
 - **Screenshots:** `.kiro/artifacts/` and `.scratch/` hold local test screenshots and are git-ignored. They are not part of the repository.
 - **Book text:** not stored. `src/lib/catalog/starter-shelf.json` holds only catalog records (title, author, short description, subjects, source link, and rights note) for each book.

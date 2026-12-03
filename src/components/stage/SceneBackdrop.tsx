@@ -182,7 +182,7 @@ function Layers({ atmosphere, accent }: { atmosphere: AtmosphereId; accent: stri
             opacity="0.9"
             d="M0 18c10-8 22-6 28 0 8-8 24-6 30 2 10-6 26-4 42 4V0H0z"
           />
-          <g className={styles.mid} fill="#141a26">
+          <g className={styles.mid} fill="#222a3b" stroke="#36405a" strokeWidth="0.35">
             <path d="M0 58h14V40h10v18h8V30h16v28h6V44h12v14h10V36h14v22h10v42H0z" />
           </g>
           <g className={styles.mid} fill={accent} opacity="0.8">
