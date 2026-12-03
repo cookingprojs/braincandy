@@ -1,5 +1,6 @@
 import { Library, Search } from "lucide-react";
 import Link from "next/link";
+import { CandyIcon } from "@/components/brand/CandyIcon";
 import { currentTheme } from "@/lib/themes/current";
 import { availableThemes } from "@/lib/themes/themes";
 import { ThemeToggle } from "./ThemeToggle";
@@ -25,6 +26,12 @@ export async function SiteHeader() {
           <Library aria-hidden="true" size={20} strokeWidth={1.8} />
           <span className={styles.tooltip} role="tooltip">
             Library
+          </span>
+        </Link>
+        <Link href="/profile" className={styles.iconButton} aria-label="Your treats">
+          <CandyIcon size={22} />
+          <span className={styles.tooltip} role="tooltip">
+            Your treats
           </span>
         </Link>
         {options.length > 1 ? (

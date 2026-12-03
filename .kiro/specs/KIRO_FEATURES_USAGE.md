@@ -314,6 +314,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Built: recorded atmospheres and foley replace the synthesized sounds, and background music is chosen per chapter by mood (ghost stories, mystery, sorrow, wonder, snow, night). Music, sounds, and narration have separate volumes, and the Candy right-side drag can choose any of them. CC BY credits are shown in Reading settings.
 - Verified: a test checks that every listed file exists at a gentle level, that music follows the chapter mood, and that chapters with the same mood take turns between tracks. In the browser, turning sound on in a stormy passage loaded `storm.mp3` and a music track and measured a soft signal (RMS 0.02). No audio context existed before the tap.
 
+**2026-12-03, Trick or Treat.**
+
+- Built: readers earn a treat for every 500 words they read, in any mode. Milestones appear as a quiet note, Candy shows treats and pages when paused, and a profile page lists treats, milestones, and books, with sharing.
+- Challenge: the milestone note never appeared in the browser test, for two reasons. The test looked for a CSS class name that the production build renames, so it now finds the note by its live region. The note's fade timer was also cancelled on every scroll, so the timer now lives outside the effect.
+- Verified: unit and property tests (treats only ever grow, rereading and big jumps are not counted). In the browser, scrolling Frankenstein credited 2,523 words, the "First treat" note appeared, and the profile showed 5 treats and 9 pages.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

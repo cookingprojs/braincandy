@@ -21,6 +21,8 @@ import { useAutoHide } from "./useAutoHide";
 import { useBookChapters } from "./useBookChapters";
 import { useFollowAlong } from "./useFollowAlong";
 import { useReadingProgress } from "./useReadingProgress";
+import { useTreatCredit } from "./useTreatCredit";
+import { MilestoneChip } from "./MilestoneChip";
 import styles from "./Reader.module.css";
 
 interface ReaderProps {
@@ -46,6 +48,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const view = useRef<ReaderViewHandle | null>(null);
   const follow = useFollowAlong(chapters, view, finished);
   const canListen = useSpeechSupported();
+  const milestone = useTreatCredit({ id: bookId, title, author }, chapters, current, contents.length);
   // The scene at the reader's place chooses the sound texture, in every reading mode.
   const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
   const texture = sceneAt(scenes, current)?.outputs.texture ?? "none";
@@ -188,6 +191,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           onNarrate={canListen ? follow.setNarrating : undefined}
         />
       ) : null}
+      <MilestoneChip milestone={milestone} />
       {panel === "settings" ? <ReaderSettingsPanel onClose={() => setPanel(null)} /> : null}
       {panel === "contents" ? (
         <ContentsPanel
