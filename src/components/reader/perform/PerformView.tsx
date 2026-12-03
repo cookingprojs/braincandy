@@ -4,7 +4,7 @@ import type { BookCharacter } from "@/lib/scene/character";
 import { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { TranslationContext } from "@/components/translate/TranslationContext";
 import { bookPassages, passageIndexAt, passageSentences, passageStart, passageText } from "@/lib/perform/passages";
-import { rateForPace, speakSentence, useSpeechSupported } from "@/lib/audio/speech";
+import { rateForPace, speakSentence, unlockSpeech, useSpeechSupported } from "@/lib/audio/speech";
 import { directShot, foleyFor } from "@/lib/perform/direction";
 import type { FoleyId } from "@/lib/audio/textures";
 import { curtainFrameWidth, passageCapacity, planStage } from "@/lib/perform/plan";
@@ -220,6 +220,7 @@ export function PerformView({
   // Each passage stays for its reading time at the reader's pace, plus the pause.
   // With narration on, the voice reads each passage and the next one comes when it is spoken.
   const canSpeak = useSpeechSupported();
+  const [voiceBlocked, setVoiceBlocked] = useState(false);
   const narrating = settings.candyNarration && canSpeak;
   const advanceRef = useRef(forward);
   useEffect(() => {
@@ -237,6 +238,11 @@ export function PerformView({
         sentences[i]!,
         { rate: rateForPace(settings.pace), volume: settings.narrationVolume, voiceName: settings.narrationVoice },
         () => speakFrom(i + 1),
+        // The device wants a tap before it speaks: pause and say so.
+        () => {
+          setPlaying(false);
+          setVoiceBlocked(true);
+        },
       );
     };
     speakFrom(0);
@@ -267,6 +273,11 @@ export function PerformView({
   );
 
   const togglePlaying = useCallback(() => {
+    // The tap that plays is when phones allow narration to start.
+    if (!playing) {
+      unlockSpeech();
+      setVoiceBlocked(false);
+    }
     setFlash((f) => ({ kind: playing ? "pause" : "play", id: (f?.id ?? 0) + 1 }));
     setPlaying(!playing);
   }, [playing]);
@@ -512,6 +523,11 @@ export function PerformView({
       ) : null}
 
       {showingTutorial ? <CandyTutorial onDone={() => setTutorial("done")} /> : null}
+      {voiceBlocked ? (
+        <p className={styles.notice} role="status">
+          Tap to start the voice.
+        </p>
+      ) : null}
       <StageControls
         showChoices={!playing && phase === "passages" && adjusting === null && !controlsAway && !showingTutorial}
         left={settings.candyLeft}
