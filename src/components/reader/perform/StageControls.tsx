@@ -2,6 +2,8 @@
 
 import { Pause, Play } from "lucide-react";
 import type { CandyLeftControl, CandyRightControl } from "@/lib/reading/settings";
+import { pagesFor, treatsFor, useTreats } from "@/lib/reading/treats";
+import { CandyIcon } from "@/components/brand/CandyIcon";
 import styles from "./StageControls.module.css";
 
 /** What a vertical drag on each side of the stage can adjust, with reader-facing names. */
@@ -32,6 +34,19 @@ interface StageControlsProps {
   adjusting: Adjusting | null;
   /** Briefly shows a pause or play mark after a tap; a new id shows it again. */
   flash: { kind: "pause" | "play"; id: number } | null;
+}
+
+/** While paused, how much the reader has read: treats and pages, since Candy shows no page numbers. */
+function TreatCount() {
+  const { words } = useTreats();
+  return (
+    <p className={styles.treats}>
+      <CandyIcon size={22} />
+      <span>
+        {treatsFor(words)} treats · {pagesFor(words)} pages read
+      </span>
+    </p>
+  );
 }
 
 /**
@@ -98,6 +113,7 @@ export function StageControls({
               </button>
             ))}
           </div>
+          <TreatCount />
           <p className={styles.hint}>Swipe sideways for the next passage. Drag up or down on either side to adjust.</p>
         </>
       ) : null}

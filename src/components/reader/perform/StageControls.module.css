@@ -94,6 +94,26 @@
   font-weight: 700;
 }
 
+.treats {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: rgba(8, 10, 18, 0.7);
+  color: #f4efe4;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .hint {
   position: absolute;
   right: var(--space-6);

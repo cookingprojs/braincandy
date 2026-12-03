@@ -1,0 +1,146 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 6rem var(--space-6) var(--space-12);
+  color: var(--ink);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.count {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 3rem;
+}
+
+.count span {
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+}
+
+.sub {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.next {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 22rem);
+  margin-top: var(--space-2);
+  font-size: 0.9rem;
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.share {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin-top: var(--space-4);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.note {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.milestones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.milestones li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m, 12px);
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.milestones li.reached {
+  opacity: 1;
+  filter: none;
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.need {
+  margin-left: auto;
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+}
+
+.books {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.books li {
+  display: grid;
+  gap: 2px;
+}
+
+.books a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.books span,
+.empty,
+.fine {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.fine {
+  margin: 0;
+  text-align: center;
+}
