@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnose } from "@/lib/diagnostics";
 import { bookCharacter } from "@/lib/scene/character";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages } from "@/components/brand/icons";
@@ -122,6 +123,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
       });
   }, []);
   const toggleTranslation = () => {
+    diagnose("translate-tap", { translating, target: translateTo, usable: canTranslate });
     if (translating) setTranslating(false);
     else void turnTranslationOn(translateTo);
   };

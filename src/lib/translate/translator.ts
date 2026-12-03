@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnose } from "@/lib/diagnostics";
 import { deviceModelDownloaded, deviceTranslate, deviceTranslationSupported, loadDeviceModel } from "./device";
 import { DEVICE_MODELS } from "./device-models";
 
@@ -93,6 +94,12 @@ export type TranslationPlan =
 
 /** How a language would be translated here, and whether the reader must agree to a download first. */
 export async function translationPlan(target: string): Promise<TranslationPlan> {
+  const plan = await planFor(target);
+  diagnose("translate-plan", { target, ...plan });
+  return plan;
+}
+
+async function planFor(target: string): Promise<TranslationPlan> {
   if (await builtInHas(target)) return { kind: "built-in" };
   const model = DEVICE_MODELS.get(target);
   if (model && deviceTranslationSupported())
@@ -158,6 +165,7 @@ function translatorFor(target: string, onProgress?: (share: number) => void): Pr
  */
 /** A paragraph that is not translated within this long shows as unavailable instead of waiting forever. */
 const PARAGRAPH_TIMEOUT_MS = 60_000;
+let reported = 0;
 
 export function translate(text: string, target: string, priority: () => number = () => 0): Promise<string | null> {
   const key = `${target}\u0000${text}`;
@@ -173,6 +181,7 @@ export function translate(text: string, target: string, priority: () => number =
       .catch(() => null);
     const slow = new Promise<null>((resolve) => setTimeout(() => resolve(null), PARAGRAPH_TIMEOUT_MS));
     job = Promise.race([job, slow]);
+    void job.then((r) => reported++ < 5 && diagnose("translate-result", { target, ok: r !== null }));
     results.set(key, job);
     void job.then((r) => r === null && results.delete(key));
   }
@@ -186,7 +195,9 @@ export function translate(text: string, target: string, priority: () => number =
 export async function prepareTranslation(target: string, onProgress?: (share: number) => void): Promise<boolean> {
   const plan = await translationPlan(target);
   if (plan.kind === "built-in") {
-    if (await translatorFor(target, onProgress).then(Boolean)) return true;
+    const ready = await translatorFor(target, onProgress).then(Boolean);
+    diagnose("translate-builtin", { target, ready });
+    if (ready) return true;
     // Some phones list a built-in translator that then fails to start. From now on this
     // language uses the model on the device instead (after the reader agrees to it).
     builtIn.set(target, Promise.resolve(false));

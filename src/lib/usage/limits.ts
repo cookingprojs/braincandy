@@ -21,6 +21,8 @@ export const DAILY_BUDGETS = {
   likes: 20_000,
   /** Reports on comments. */
   reports: 1_000,
+  /** Diagnostic events sent from the diagnostics link (1 row each). */
+  diagnostics: 500,
 } as const;
 
 export type BudgetKey = keyof typeof DAILY_BUDGETS;
@@ -35,6 +37,7 @@ export const RATE_LIMITS = {
   like: 60,
   report: 10,
   social: 120,
+  diagnostics: 60,
 } as const;
 
 export type RateLimitKey = keyof typeof RATE_LIMITS;

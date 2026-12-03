@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnose } from "@/lib/diagnostics";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -86,6 +87,7 @@ export function unlockSpeech(): void {
     silent.volume = 0;
     window.speechSynthesis.speak(silent);
     unlocked = true;
+    diagnose("voice-unlock", { voices: window.speechSynthesis.getVoices().length });
   } catch {
     // Narration then reports that the voice could not start.
   }
@@ -122,8 +124,13 @@ export function speakSentence(
   utterance.rate = options.rate;
   utterance.volume = options.volume;
   let cancelled = false;
-  utterance.onend = () => !cancelled && onDone();
+  utterance.onstart = () => diagnose("voice-start", { voice: voice?.name ?? "default" });
+  utterance.onend = () => {
+    diagnose("voice-end");
+    if (!cancelled) onDone();
+  };
   utterance.onerror = (e) => {
+    diagnose("voice-error", { error: e.error });
     if (cancelled || e.error === "canceled" || e.error === "interrupted") return;
     // The device needs a tap before it speaks: stop and say so, rather than racing ahead silently.
     if (e.error === "not-allowed") {
@@ -136,6 +143,13 @@ export function speakSentence(
   };
   // Android drops a sentence spoken in the same moment as a cancel, so speak a beat later.
   const busy = synth.speaking || synth.pending;
+  diagnose("voice-speak", {
+    voices: synth.getVoices().length,
+    voice: voice?.name ?? "none",
+    lang: voice?.lang ?? "",
+    busy,
+    paused: synth.paused,
+  });
   if (busy) synth.cancel();
   const timer = setTimeout(() => !cancelled && synth.speak(utterance), busy ? 80 : 0);
   return () => {

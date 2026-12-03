@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnose } from "@/lib/diagnostics";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Chapter } from "@/lib/content/types";
 import { rateForPace, speakSentence, unlockSpeech } from "@/lib/audio/speech";
@@ -52,6 +53,7 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
 
   /** Starts following with the voice reading aloud. */
   const listen = useCallback(() => {
+    diagnose("listen-tap", { speech: typeof speechSynthesis !== "undefined" });
     setNarrating(true);
     setActive(true);
     play();

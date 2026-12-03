@@ -1,5 +1,6 @@
 "use client";
 
+import { diagnose } from "@/lib/diagnostics";
 import { DEVICE_MODELS, TRANSFORMERS_URL, translationPieces } from "./device-models";
 
 /**
@@ -99,11 +100,13 @@ export function loadDeviceModel(target: string, onProgress?: (share: number) => 
         | { type: "result"; id: number; text: string | null };
       if (message.type === "progress") s.progress.forEach((report) => report(message.loaded / message.total));
       else if (message.type === "ready") {
+        diagnose("translate-model-ready", { target });
         markDownloaded(target);
         s.progress.forEach((report) => report(1));
         resolve(true);
         dispatch(s);
       } else if (message.type === "failed") {
+        diagnose("translate-model-failed", { target, reason: (message as { reason?: string }).reason ?? "" });
         resolve(false);
         if (session === s) session = null;
         worker.terminate();
@@ -115,7 +118,8 @@ export function loadDeviceModel(target: string, onProgress?: (share: number) => 
         dispatch(s);
       }
     };
-    worker.onerror = () => {
+    worker.onerror = (e) => {
+      diagnose("translate-worker-error", { target, message: e.message });
       resolve(false);
       if (session === s) session = null;
     };
