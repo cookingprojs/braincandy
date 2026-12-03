@@ -62,6 +62,13 @@ describe("passages", () => {
     for (const p of passages.slice(2)) expect(p.words).toBeLessThanOrEqual(MAX_PASSAGE_WORDS);
   });
 
+  it("keeps passages within a smaller limit when the screen holds fewer words", () => {
+    const long = Array.from({ length: 10 }, () => "One two three four five six seven eight nine ten.").join(" ");
+    const passages = chapterPassages(chapter(1, [["paragraph", long]]), 20);
+    expect(passages.length).toBeGreaterThan(4);
+    for (const p of passages) expect(p.words).toBeLessThanOrEqual(20);
+  });
+
   it("finds the passage for a place, across chapters", () => {
     const passages = bookPassages([
       chapter(2, [["paragraph", "Later words here that are long enough to stand alone as a whole paragraph of text."]]),

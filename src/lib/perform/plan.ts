@@ -115,3 +115,15 @@ export function planStage(input: PlanInput): StagePlan {
 export function overlaps(a: Box, b: Box): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
+
+/**
+ * About how many words fit in a text box at a text size, with room to spare, so a passage
+ * never needs scrolling. Based on average English word length; the stage also shrinks text
+ * slightly if a rare long sentence still overflows.
+ */
+export function passageCapacity(box: Box, fontPx: number, lineHeight: number): number {
+  const padding = 48;
+  const charsPerLine = Math.max(1, (box.width - padding) / (fontPx * 0.5));
+  const lines = Math.max(1, (box.height - padding) / (fontPx * lineHeight));
+  return Math.max(12, Math.min(90, Math.floor(((charsPerLine * lines) / 6) * 0.8)));
+}

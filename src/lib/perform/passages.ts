@@ -22,23 +22,35 @@ export interface Passage {
   words: number;
 }
 
-/** A long paragraph is shown in pieces of about this many words, always at sentence ends. */
+/**
+ * A long paragraph is shown in pieces of about this many words, always at sentence ends.
+ * Candy passes a smaller limit when the screen holds fewer words, so a passage never needs
+ * scrolling.
+ */
 export const MAX_PASSAGE_WORDS = 60;
-/** Short paragraphs are shown together while they stay under this many words. */
-const GROUP_WORDS = 45;
-/** A paragraph shorter than this can join its neighbours. */
-const SHORT_PARAGRAPH_WORDS = 25;
+
+interface Limits {
+  max: number;
+  /** Short paragraphs are shown together while they stay under this many words. */
+  group: number;
+  /** A paragraph shorter than this can join its neighbours. */
+  short: number;
+}
+
+function limitsFor(maxWords: number): Limits {
+  return { max: maxWords, group: Math.round(maxWords * 0.75), short: Math.min(25, Math.round(maxWords * 0.45)) };
+}
 
 const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 /** Splits one paragraph into parts of whole sentences, each about MAX_PASSAGE_WORDS or less. */
-function paragraphParts(block: number, text: string): Array<{ part: PassagePart; words: number }> {
+function paragraphParts(block: number, text: string, limit: number): Array<{ part: PassagePart; words: number }> {
   const out: Array<{ part: PassagePart; words: number }> = [];
   let start = 0;
   let words = 0;
   sentencesOf(text).forEach((sentence, i) => {
     const n = countWords(sentence);
-    if (words > 0 && words + n > MAX_PASSAGE_WORDS) {
+    if (words > 0 && words + n > limit) {
       out.push({ part: { block, first: start, last: i - 1 }, words });
       start = i;
       words = 0;
@@ -51,7 +63,8 @@ function paragraphParts(block: number, text: string): Array<{ part: PassagePart;
 }
 
 /** The passages of a chapter in reading order. Scene breaks end a passage. */
-export function chapterPassages(chapter: Chapter): Passage[] {
+export function chapterPassages(chapter: Chapter, maxWords = MAX_PASSAGE_WORDS): Passage[] {
+  const limits = limitsFor(maxWords);
   const passages: Passage[] = [];
   // A run of short whole paragraphs that may still grow.
   let open: Passage | null = null;
@@ -76,11 +89,11 @@ export function chapterPassages(chapter: Chapter): Passage[] {
       });
       continue;
     }
-    const pieces = paragraphParts(block.index, block.text);
+    const pieces = paragraphParts(block.index, block.text, limits.max);
     const whole = pieces.length === 1 ? pieces[0]! : null;
-    if (whole && whole.words < SHORT_PARAGRAPH_WORDS) {
+    if (whole && whole.words < limits.short) {
       const current: Passage | null = open;
-      if (current && current.words + whole.words <= GROUP_WORDS) {
+      if (current && current.words + whole.words <= limits.group) {
         current.parts.push(whole.part);
         current.words += whole.words;
       } else {
@@ -98,8 +111,8 @@ export function chapterPassages(chapter: Chapter): Passage[] {
 }
 
 /** The passages of all loaded chapters, in reading order. */
-export function bookPassages(chapters: Chapter[]): Passage[] {
-  return [...chapters].sort((a, b) => a.index - b.index).flatMap(chapterPassages);
+export function bookPassages(chapters: Chapter[], maxWords = MAX_PASSAGE_WORDS): Passage[] {
+  return [...chapters].sort((a, b) => a.index - b.index).flatMap((c) => chapterPassages(c, maxWords));
 }
 
 /** The words a passage shows, joined, for scene analysis. */

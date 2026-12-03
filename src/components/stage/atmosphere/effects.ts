@@ -8,6 +8,8 @@ import type { EffectId } from "@/lib/stage/atmosphere-recipes";
  */
 export interface Frame {
   ctx: CanvasRenderingContext2D;
+  /** Which side of the sky is free of text, for the moon. */
+  clearSide: "left" | "right";
   width: number;
   height: number;
   /** Seconds since the last frame, and since the engine started. */
@@ -58,10 +60,11 @@ function stars(): Effect {
 
 function moon(): Effect {
   return {
-    draw({ ctx, width, height }, level) {
-      // Rises from behind the horizon along a gentle arc as the scene emerges.
+    draw({ ctx, width, height, clearSide }, level) {
+      // Rises from behind the horizon along a gentle arc as the scene emerges, on the side
+      // of the sky that has no text, so it never glows behind the words.
       const t = ease(clamp01(level));
-      const x = width * (0.62 + 0.16 * t);
+      const x = width * (clearSide === "right" ? 0.62 + 0.16 * t : 0.38 - 0.16 * t);
       const y = height * (0.78 - 0.6 * t);
       const r = Math.max(14, Math.min(width, height) * 0.045);
       const glow = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 5);

@@ -4,10 +4,10 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState,
 import { bookPassages, passageIndexAt, passageStart, passageText } from "@/lib/perform/passages";
 import { directShot, foleyFor } from "@/lib/perform/direction";
 import type { FoleyId } from "@/lib/audio/textures";
-import { curtainFrameWidth, planStage } from "@/lib/perform/plan";
-import { readingTimeMs } from "@/lib/reading/pace";
+import { curtainFrameWidth, passageCapacity, planStage } from "@/lib/perform/plan";
+import { PACE, readingTimeMs } from "@/lib/reading/pace";
 import type { SentencePosition } from "@/lib/reading/position";
-import { updateSettings, useReaderSettings } from "@/lib/reading/settings";
+import { LIMITS, updateSettings, useReaderSettings, type CandyRightControl } from "@/lib/reading/settings";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import type { AtmosphereId } from "@/lib/scene/mapping";
 import { useReducedMotion } from "@/lib/ui/motion";
@@ -20,13 +20,14 @@ import type { ReaderViewHandle, ReaderViewProps } from "../readerView";
 import { useTicker } from "../useTicker";
 import { Curtains } from "./Curtains";
 import { PassageText } from "./PassageText";
-import { PerformBar } from "./PerformBar";
+import { LEFT_LABELS, RIGHT_LABELS, StageControls, type Adjusting } from "./StageControls";
+import { useStageGestures, type StageSide } from "./useStageGestures";
 import styles from "./PerformView.module.css";
 
 interface PerformViewProps extends ReaderViewProps {
   ref: Ref<ReaderViewHandle>;
-  /** Whether the reader's controls are hidden (tap the stage to show them). */
-  controlsHidden: boolean;
+  /** Shows the reader's toolbar while paused and hides it while the show plays. */
+  onChrome(show: boolean): void;
   /** The first chapter of the story, after any title page and contents. */
   storyStart: number;
   openChapter(index: number): Promise<boolean>;
@@ -44,15 +45,21 @@ const TITLE_MS = 3500;
 const MIN_PASSAGE_MS = 2500;
 /** Load the next chapter when this few passages are left, so the show never waits. */
 const LOOKAHEAD_PASSAGES = 4;
-/** Room kept for the reader's toolbar and the performance controls. */
-const RESERVE_TOP = 76;
-const RESERVE_BOTTOM = 92;
+/** Room kept for the toolbar (shown while paused) and a little air at the bottom. */
+const RESERVE_TOP = 64;
+const RESERVE_BOTTOM = 28;
+/** Candy text is larger than in the other modes, since only one passage is on screen. */
+const CANDY_TEXT_SCALE = 1.3;
+/** Sound channels that exist so far. Music and narration join when they are built. */
+const RIGHT_CHANNELS: CandyRightControl[] = ["sounds"];
+/** A long sentence that still overflows is shrunk, never below this share of the size. */
+const MIN_FIT = 0.75;
 /** Stage ink and the signature accent: light lines on the dark stage, one warm colour. */
 const INK = "#f4efe4";
 const ACCENT = "#ff8a4c";
 
 /**
- * Perform mode: the screen is a stage. Curtains open on a title card, then the book appears
+ * Candy (the theatrical page, internally "perform"): the screen is a stage. Curtains open on a title card, then the book appears
  * one passage at a time at the reader's pace while the scene engine sets the backdrop and
  * the figures act out the scene. Only the choice of what is on screen changes; the words
  * are the book's own. The place is shared with scroll and page mode.
@@ -65,7 +72,7 @@ export function PerformView({
   title,
   author,
   onPosition,
-  controlsHidden,
+  onChrome,
   storyStart,
   openChapter,
   appendNext,
@@ -81,8 +88,26 @@ export function PerformView({
   const [applied, setApplied] = useState<number | null>(target?.key ?? null);
   /** A chapter loading for "previous passage", whose last passage to show once it arrives. */
   const [landLast, setLandLast] = useState<number | null>(null);
+  /** After opening, the curtains draw fully away and the stage is full screen. */
+  const [curtainsAway, setCurtainsAway] = useState(false);
+  const [flash, setFlash] = useState<{ kind: "pause" | "play"; id: number } | null>(null);
+  const [adjusting, setAdjusting] = useState<Adjusting | null>(null);
+  const [fit, setFit] = useState(1);
+  const passageEl = useRef<HTMLDivElement | null>(null);
+  /** The unrounded value while a side is being dragged, so small moves add up. */
+  const dragValue = useRef<number | null>(null);
 
-  const passages = useMemo(() => bookPassages(chapters), [chapters]);
+  // Passages are sized to what fits on this screen at this text size, so none needs scrolling.
+  const fontPx = settings.fontSize * CANDY_TEXT_SCALE;
+  const capacity = useMemo(() => {
+    if (size.width === 0) return undefined;
+    const base = { width: size.width, height: size.height, reserveTop: RESERVE_TOP, reserveBottom: RESERVE_BOTTOM };
+    const boxes = [false, true].map(
+      (tall) => planStage({ ...base, hasFigures: settings.performFigures, side: "left", words: 40, tall }).text,
+    );
+    return Math.min(...boxes.map((b) => passageCapacity(b, fontPx, settings.lineHeight)));
+  }, [size.width, size.height, settings.performFigures, settings.lineHeight, fontPx]);
+  const passages = useMemo(() => bookPassages(chapters, capacity), [chapters, capacity]);
   const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
 
   // A new place to open at (contents, bookmark, or a switch from another mode).
@@ -103,6 +128,11 @@ export function PerformView({
   const chapter = passage ? (chapters.find((c) => c.index === passage.chapter) ?? null) : null;
   const atEnd = finished && index === passages.length - 1;
   const passageKey = passage ? `${passage.chapter}:${passage.parts[0]!.block}:${passage.parts[0]!.first}` : "none";
+  const [fittedKey, setFittedKey] = useState(passageKey);
+  if (fittedKey !== passageKey) {
+    setFittedKey(passageKey);
+    setFit(1);
+  }
 
   // Report the place so it is saved and shared with the other modes.
   useEffect(() => {
@@ -156,7 +186,9 @@ export function PerformView({
     else void openChapter(storyStart).then((ok) => ok && setPlace({ chapter: storyStart, block: 0, sentence: 0 }));
   }, [passage, storyStart, chapters, openChapter]);
 
-  // The opening: curtains part, the title card holds, then the first passage.
+  // The opening: curtains part, the title card holds, then the first passage. Shortly after
+  // they part, the curtains leave the screen.
+  useTicker(phase !== "curtains" && !curtainsAway, 2400, "away", () => setCurtainsAway(true));
   useTicker(phase === "curtains", reducedMotion ? CURTAIN_REDUCED_MS : CURTAIN_MS, "curtains", () => setPhase("title"));
   useTicker(phase === "title" && playing, TITLE_MS + settings.passagePause * 1000, "title", () => setPhase("passages"));
   // Each passage stays for its reading time at the reader's pace, plus the pause.
@@ -164,6 +196,63 @@ export function PerformView({
     ? readingTimeMs(passage.words, settings.pace, MIN_PASSAGE_MS) + settings.passagePause * 1000
     : 0;
   useTicker(phase === "passages" && playing && passage !== null && !atEnd, holdMs, passageKey, forward);
+
+  const togglePlaying = useCallback(() => {
+    setFlash((f) => ({ kind: playing ? "pause" : "play", id: (f?.id ?? 0) + 1 }));
+    setPlaying(!playing);
+  }, [playing]);
+
+  // While paused, the toolbar shows; while playing, the stage is all there is.
+  useEffect(() => onChrome(!playing), [playing, onChrome]);
+
+  const rightControl: CandyRightControl = RIGHT_CHANNELS.includes(settings.candyRight)
+    ? settings.candyRight
+    : RIGHT_CHANNELS[0]!;
+
+  /** A drag on one side changes its setting; a full screen height covers the whole range. */
+  const adjust = (side: StageSide, delta: number) => {
+    const control = side === "left" ? settings.candyLeft : rightControl;
+    const ranges = {
+      brightness: { ...LIMITS.candyBrightness, value: settings.candyBrightness },
+      speed: { min: PACE.min, max: PACE.max, value: settings.pace },
+      sounds: { ...LIMITS.soundVolume, value: settings.soundVolume },
+      music: { ...LIMITS.soundVolume, value: settings.soundVolume },
+      narration: { ...LIMITS.soundVolume, value: settings.soundVolume },
+    } as const;
+    const r = ranges[control];
+    const raw = Math.min(r.max, Math.max(r.min, (dragValue.current ?? r.value) + delta * (r.max - r.min)));
+    dragValue.current = raw;
+    if (control === "brightness") updateSettings({ candyBrightness: raw });
+    else if (control === "speed") updateSettings({ pace: raw });
+    else updateSettings({ soundVolume: raw });
+    const level = (raw - r.min) / (r.max - r.min);
+    setAdjusting({
+      label: side === "left" ? LEFT_LABELS[settings.candyLeft] : RIGHT_LABELS[rightControl],
+      level,
+      display:
+        control === "speed" ? `${Math.round(raw / PACE.step) * PACE.step} words/min` : `${Math.round(raw * 100)}%`,
+    });
+  };
+
+  const gestures = useStageGestures({
+    onTap: () => (phase === "curtains" ? setPhase("title") : togglePlaying()),
+    onSwipe: (direction) => (direction > 0 ? forward() : back()),
+    onAdjust: adjust,
+    onAdjustEnd: () => {
+      dragValue.current = null;
+      setAdjusting(null);
+    },
+  });
+
+  // A rare long sentence that still overflows is shrunk a little until it fits.
+  useEffect(() => {
+    const el = passageEl.current;
+    if (!el) return;
+    const frame = requestAnimationFrame(() => {
+      if (el.scrollHeight > el.clientHeight + 1) setFit((f) => Math.max(MIN_FIT, f * 0.92));
+    });
+    return () => cancelAnimationFrame(frame);
+  });
 
   useImperativeHandle(
     ref,
@@ -179,7 +268,7 @@ export function PerformView({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (keyBelongsElsewhere(e)) return;
-      if (e.key === " ") setPlaying((p) => !p);
+      if (e.key === " ") togglePlaying();
       else if (e.key === "ArrowRight") forward();
       else if (e.key === "ArrowLeft") back();
       else return;
@@ -187,7 +276,7 @@ export function PerformView({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [forward, back]);
+  }, [forward, back, togglePlaying]);
 
   // The scene sets the place; the passage itself decides what the figures do and feel.
   const lastPart = passage?.parts.at(-1);
@@ -212,7 +301,7 @@ export function PerformView({
     height: size.height,
     reserveTop: RESERVE_TOP,
     reserveBottom: RESERVE_BOTTOM,
-    reserveSide: curtainFrameWidth(size.width),
+    reserveSide: curtainsAway ? 0 : curtainFrameWidth(size.width),
     hasFigures: showing && performance !== null && passage?.kind === "text",
     side,
     words: passage?.words ?? 0,
@@ -226,7 +315,19 @@ export function PerformView({
   });
 
   return (
-    <main ref={stage} className={styles.stage} aria-label="Stage">
+    <main
+      ref={stage}
+      className={styles.stage}
+      aria-label="Stage"
+      style={
+        {
+          "--reading-size": `${fontPx * fit}px`,
+          "--stage-brightness": settings.candyBrightness,
+        } as React.CSSProperties
+      }
+      {...gestures.bind}
+      onClick={(e) => e.stopPropagation()}
+    >
       {settings.performScenery ? (
         <>
           <div key={atmosphere} className={styles.scenery}>
@@ -240,7 +341,11 @@ export function PerformView({
           </div>
           {/* Outside the keyed scenery, so one scene's weather fades out as the next emerges. */}
           <div className={styles.living}>
-            <Atmosphere atmosphere={atmosphere} playing={playing && phase !== "curtains"} />
+            <Atmosphere
+              atmosphere={atmosphere}
+              playing={playing && phase !== "curtains"}
+              clearSide={plan.text.x + plan.text.width / 2 > size.width / 2 ? "left" : "right"}
+            />
           </div>
         </>
       ) : null}
@@ -274,6 +379,7 @@ export function PerformView({
         <div className={styles.textArea} style={box(plan.text)} aria-live="polite">
           <div
             key={passageKey}
+            ref={passageEl}
             className={`${styles.passage} ${passage.kind === "heading" ? styles.headingPassage : ""}`}
           >
             <PassageText passage={passage} chapter={chapter} />
@@ -282,12 +388,15 @@ export function PerformView({
         </div>
       ) : null}
 
-      <Curtains open={phase !== "curtains"} onSkip={() => setPhase("title")} />
+      <Curtains open={phase !== "curtains"} away={curtainsAway} onSkip={() => setPhase("title")} />
 
       {phase !== "passages" || (passage?.chapter ?? storyStart) < storyStart ? (
         <button
           type="button"
           className={styles.skip}
+          // Its own tap, not a stage gesture.
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
             skipIntro();
@@ -297,17 +406,15 @@ export function PerformView({
         </button>
       ) : null}
 
-      <PerformBar
-        hidden={controlsHidden}
-        playing={playing}
-        pace={settings.pace}
-        canGoBack={phase === "passages" && (index > 0 || (passage?.chapter ?? 0) > 0)}
-        canGoForward={!atEnd}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onBack={back}
-        onForward={forward}
-        onPace={(pace) => updateSettings({ pace })}
+      <StageControls
+        showChoices={!playing && phase === "passages" && adjusting === null}
+        left={settings.candyLeft}
+        right={rightControl}
+        rightOptions={RIGHT_CHANNELS}
+        onLeft={(candyLeft) => updateSettings({ candyLeft })}
+        onRight={(candyRight) => updateSettings({ candyRight })}
+        adjusting={adjusting}
+        flash={flash}
       />
     </main>
   );

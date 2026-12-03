@@ -290,6 +290,13 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Built: sound effects that follow the shot on stage, layered softly over the scene's ambience: hooves, a train's chug and whistle, sleigh bells, a ship's creak, footsteps, wings, and a heartbeat when a figure is afraid. All are made in the browser.
 - Verified: a unit test maps shots to sounds. In the browser, a walking shot in Frankenstein's first letter started 6 sound sources in 3 seconds, matching footsteps every half second over the wind texture, and nothing played before the reader turned sound on.
 
+**2026-11-27, Candy.**
+
+- Spec first: the owner's brainstorm became requirements R4c, R4d, and R13 to R20, plus tasks 10.1 to 10.10, before any code. Author publishing moved after the hackathon.
+- Built: Perform was renamed Candy, with an original candy icon, and has no playback buttons. A tap pauses or plays, a swipe changes passage, and slow drags on the left and right adjust brightness, speed, or volume, with a level shown while dragging. The curtains draw fully away after the opening, text is larger, and every passage fits the screen.
+- Challenge: dragging in small steps did nothing at first. Settings round to steps, so each tiny move rounded back to the old value; the drag now adds up an unrounded value while the finger moves. The first desktop screenshot also showed the rising moon glowing behind the text, so the atmosphere now puts the moon on the side without text.
+- Verified in a headless browser at phone, desktop, and phone with large text sizes: no buttons on the stage while playing, the toolbar hidden while playing and shown when paused, curtains gone, text at 1.3 times the size, zero overflow across 8 passages per size, swipes moving to the next passage, pause holding, and left and right drags changing brightness and volume.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

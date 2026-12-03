@@ -10,7 +10,10 @@ import { PACE } from "./pace";
 export type ReaderTheme = "dark" | "light" | "paper" | "contrast";
 export type ReaderFont = "serif" | "sans";
 export type ReaderWidth = "narrow" | "medium" | "wide";
-/** Scroll reads as one long column; page turns pages like a printed book; perform shows the book on a stage. */
+/**
+ * Scroll reads as one long column; page turns pages like a printed book; "perform" is Candy,
+ * the theatrical page that shows the book on a stage (the id predates the name).
+ */
 export type ReaderLayout = "scroll" | "page" | "perform";
 
 export interface ReaderSettings {
@@ -33,7 +36,14 @@ export interface ReaderSettings {
   performScenery: boolean;
   /** Scene sound volume, 0 to 1. Whether sound is on is never saved. */
   soundVolume: number;
+  /** Candy: stage brightness, and what the left and right vertical swipes adjust. */
+  candyBrightness: number;
+  candyLeft: CandyLeftControl;
+  candyRight: CandyRightControl;
 }
+
+export type CandyLeftControl = "brightness" | "speed";
+export type CandyRightControl = "music" | "sounds" | "narration";
 
 export const LIMITS = {
   fontSize: { min: 15, max: 28, step: 1 },
@@ -42,6 +52,7 @@ export const LIMITS = {
   pace: { min: PACE.min, max: PACE.max, step: PACE.step },
   passagePause: { min: 0, max: 6, step: 0.5 },
   soundVolume: { min: 0.1, max: 1, step: 0.1 },
+  candyBrightness: { min: 0.4, max: 1.2, step: 0.05 },
 } as const;
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
@@ -57,12 +68,17 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   performFigures: true,
   performScenery: true,
   soundVolume: 0.6,
+  candyBrightness: 1,
+  candyLeft: "brightness",
+  candyRight: "music",
 };
 
 const THEMES: ReaderTheme[] = ["dark", "light", "paper", "contrast"];
 const FONTS: ReaderFont[] = ["serif", "sans"];
 const WIDTHS: ReaderWidth[] = ["narrow", "medium", "wide"];
 const LAYOUTS: ReaderLayout[] = ["scroll", "page", "perform"];
+const CANDY_LEFT: CandyLeftControl[] = ["brightness", "speed"];
+const CANDY_RIGHT: CandyRightControl[] = ["music", "sounds", "narration"];
 const KEY = "braincandy:reader-settings";
 
 function clampTo(value: unknown, limits: { min: number; max: number; step: number }, fallback: number): number {
@@ -95,6 +111,9 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     performFigures: flag(v.performFigures, DEFAULT_SETTINGS.performFigures),
     performScenery: flag(v.performScenery, DEFAULT_SETTINGS.performScenery),
     soundVolume: clampTo(v.soundVolume, LIMITS.soundVolume, DEFAULT_SETTINGS.soundVolume),
+    candyBrightness: clampTo(v.candyBrightness, LIMITS.candyBrightness, DEFAULT_SETTINGS.candyBrightness),
+    candyLeft: oneOf(v.candyLeft, CANDY_LEFT, DEFAULT_SETTINGS.candyLeft),
+    candyRight: oneOf(v.candyRight, CANDY_RIGHT, DEFAULT_SETTINGS.candyRight),
   };
 }
 

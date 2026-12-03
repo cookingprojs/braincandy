@@ -22,12 +22,17 @@ function Panel({ side }: { side: "left" | "right" }) {
 /**
  * Red theatre curtains that open the performance. Each curtain is a row of velvet folds:
  * as it draws back the folds bunch together, the hem lifts toward a gold tie-back, and the
- * fabric settles with a slight sway. A tap opens them at once. With reduced motion they
+ * fabric settles with a slight sway. A tap opens them at once. Soon after, they draw fully
+ * away and the valance rises, leaving the whole screen to the stage. With reduced motion they
  * fade instead of moving.
  */
-export function Curtains({ open, onSkip }: { open: boolean; onSkip: () => void }) {
+export function Curtains({ open, away, onSkip }: { open: boolean; away: boolean; onSkip: () => void }) {
   return (
-    <div className={`${styles.curtains} ${open ? styles.open : ""}`} onClick={onSkip} aria-hidden="true">
+    <div
+      className={`${styles.curtains} ${open ? styles.open : ""} ${away ? styles.away : ""}`}
+      onClick={onSkip}
+      aria-hidden="true"
+    >
       <div className={styles.spotlight} />
       <Panel side="left" />
       <Panel side="right" />

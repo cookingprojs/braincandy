@@ -11,14 +11,16 @@ import {
   type ReaderTheme,
   type ReaderWidth,
 } from "@/lib/reading/settings";
+import { CandyIcon } from "@/components/brand/CandyIcon";
+import { PACE } from "@/lib/reading/pace";
 import { ReaderSheet } from "./ReaderSheet";
 import { useFullscreen } from "./useFullscreen";
 import styles from "./ReaderSettingsPanel.module.css";
 
-const LAYOUTS: Array<{ id: ReaderLayout; label: string }> = [
+const LAYOUTS: Array<{ id: ReaderLayout; label: string; icon?: React.ReactNode }> = [
   { id: "scroll", label: "Scroll" },
   { id: "page", label: "Pages" },
-  { id: "perform", label: "Perform" },
+  { id: "perform", label: "Candy", icon: <CandyIcon size={18} /> },
 ];
 const THEMES: Array<{ id: ReaderTheme; label: string }> = [
   { id: "dark", label: "Dark" },
@@ -100,7 +102,7 @@ function Choice<T extends string>({
   onChange,
 }: {
   label: string;
-  options: Array<{ id: T; label: string }>;
+  options: Array<{ id: T; label: string; icon?: React.ReactNode }>;
   value: T;
   onChange: (value: T) => void;
 }) {
@@ -116,6 +118,7 @@ function Choice<T extends string>({
             aria-pressed={value === o.id}
             onClick={() => onChange(o.id)}
           >
+            {o.icon}
             {o.label}
           </button>
         ))}
@@ -168,6 +171,24 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
       />
       {settings.layout === "perform" ? (
         <>
+          <p className={styles.note}>
+            <CandyIcon size={18} /> Tap the stage to pause. Swipe sideways for the next passage. Drag up or down on the
+            left or right side to adjust.
+          </p>
+          <Stepper
+            label="Brightness"
+            value={settings.candyBrightness}
+            display={`${Math.round(settings.candyBrightness * 100)}%`}
+            limits={LIMITS.candyBrightness}
+            onChange={(candyBrightness) => updateSettings({ candyBrightness })}
+          />
+          <Stepper
+            label="Reading speed"
+            value={settings.pace}
+            display={`${settings.pace} words/min`}
+            limits={{ min: PACE.min, max: PACE.max, step: PACE.step }}
+            onChange={(pace) => updateSettings({ pace })}
+          />
           <Stepper
             label="Pause between passages"
             value={settings.passagePause}

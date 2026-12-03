@@ -17,7 +17,16 @@ const MAX_DPR = 2;
  * shown, pauses with the performance, stops when the tab is hidden, and with reduced motion
  * shows one still frame of the finished scene.
  */
-export function Atmosphere({ atmosphere, playing }: { atmosphere: AtmosphereId; playing: boolean }) {
+export function Atmosphere({
+  atmosphere,
+  playing,
+  clearSide = "right",
+}: {
+  atmosphere: AtmosphereId;
+  playing: boolean;
+  /** The side of the stage without text. */
+  clearSide?: "left" | "right";
+}) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const reducedMotion = useReducedMotion();
   // Effects and their current strengths live across renders; the target follows the scene.
@@ -25,6 +34,7 @@ export function Atmosphere({ atmosphere, playing }: { atmosphere: AtmosphereId; 
     effects: new Map<EffectId, Effect>(),
     levels: new Map<EffectId, number>(),
     target: RECIPES[atmosphere],
+    clearSide,
     time: 0,
     /** Draws one frame without the loop, for a paused or reduced-motion stage. */
     still: null as (() => void) | null,
@@ -33,8 +43,9 @@ export function Atmosphere({ atmosphere, playing }: { atmosphere: AtmosphereId; 
   // A new scene: its elements emerge while the old ones fade, on the running loop.
   useEffect(() => {
     state.current.target = RECIPES[atmosphere];
+    state.current.clearSide = clearSide;
     state.current.still?.();
-  }, [atmosphere]);
+  }, [atmosphere, clearSide]);
 
   useEffect(() => {
     const el = canvas.current;
@@ -68,7 +79,7 @@ export function Atmosphere({ atmosphere, playing }: { atmosphere: AtmosphereId; 
           s.effects.set(id, effect);
         }
         ctx.save();
-        effect.draw({ ctx, width, height, dt, time: s.time }, level);
+        effect.draw({ ctx, width, height, dt, time: s.time, clearSide: s.clearSide }, level);
         ctx.restore();
       }
     };

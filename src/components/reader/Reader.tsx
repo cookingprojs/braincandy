@@ -35,7 +35,7 @@ interface ReaderProps {
 export function Reader({ bookId, title, author }: ReaderProps) {
   const { chapters, contents, state, storyStart, openAt, openAtStart, appendNext, finished } = useBookChapters(bookId);
   const settings = useReaderSettings();
-  const { hidden, onPageTap } = useAutoHide();
+  const { hidden, onPageTap, setVisible } = useAutoHide();
   const [panel, setPanel] = useState<"settings" | "contents" | null>(null);
   const { bookmarks, add: addBookmark, remove: removeBookmark } = useBookmarks(bookId);
   const { current, onPosition } = useReadingProgress(bookId, { title, author });
@@ -143,7 +143,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
       ) : performing ? (
         <PerformView
           {...viewProps}
-          controlsHidden={hidden}
+          onChrome={setVisible}
           storyStart={storyStart}
           openChapter={openAt}
           appendNext={appendNext}
