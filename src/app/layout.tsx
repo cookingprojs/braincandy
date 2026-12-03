@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Literata } from "next/font/google";
+import { INTRO_SCRIPT, IntroSplash } from "@/components/brand/IntroSplash";
 import { KiroweenDecor } from "@/components/layout/KiroweenDecor";
 import { ServiceWorker } from "@/components/layout/ServiceWorker";
 import { currentTheme } from "@/lib/themes/current";
@@ -27,6 +28,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" data-look={theme.look} className={`${fraunces.variable} ${literata.variable} ${inter.variable}`}>
       <body>
+        {/* The opening animation plays once per visit; this marks later page loads as seen before they paint. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <IntroSplash />
         {theme.look === "kiroween" ? <KiroweenDecor /> : null}
         {children}
         <ServiceWorker />
