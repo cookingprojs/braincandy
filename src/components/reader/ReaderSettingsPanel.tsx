@@ -178,7 +178,7 @@ function NaturalVoiceNote({ narrator }: { narrator: string }) {
   if (mine && state.kind === "loading")
     return (
       <p className={styles.note} role="status">
-        Downloading {natural.name}… {Math.round(state.share * 100)}%
+        Downloading the voice… {Math.round(state.share * 100)}%
       </p>
     );
   if (naturalDownloaded(natural.id) && !(mine && state.kind === "failed")) return null;
@@ -191,7 +191,7 @@ function NaturalVoiceNote({ narrator }: { narrator: string }) {
       <p className={styles.note}>
         {mine && state.kind === "failed"
           ? "The voice did not finish downloading. Check your connection and try again."
-          : `${natural.name} reads on your device: a one-time download of about ${natural.megabytes} MB, then it works offline. Until then, your device's voice reads.`}
+          : `This voice reads on your device, in the reader and in trailers: a one-time download of about ${natural.megabytes} MB, then it works offline. Until then, your device's voice reads.`}
       </p>
       <button type="button" className={styles.choice} onClick={start}>
         {mine && state.kind === "failed" ? "Try again" : "Download voice"}

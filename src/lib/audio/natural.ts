@@ -19,8 +19,7 @@ const ORT_WASM = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/di
 
 export interface NaturalVoice {
   id: string;
-  /** The voice's name, and what the reader sees in the narrator list. */
-  name: string;
+  /** What the reader sees in the narrator list. */
   label: string;
   path: string;
   dialect: "us" | "gb";
@@ -31,24 +30,21 @@ export interface NaturalVoice {
 export const NATURAL_VOICES: NaturalVoice[] = [
   {
     id: "kristin",
-    name: "Kristin",
-    label: "Kristin, American",
+    label: "Woman, American",
     path: "en/en_US/kristin/medium/en_US-kristin-medium",
     dialect: "us",
     megabytes: 65,
   },
   {
     id: "norman",
-    name: "Norman",
-    label: "Norman, American",
+    label: "Man, American",
     path: "en/en_US/norman/medium/en_US-norman-medium",
     dialect: "us",
     megabytes: 65,
   },
   {
     id: "cori",
-    name: "Cori",
-    label: "Cori, British",
+    label: "Woman, British",
     path: "en/en_GB/cori/medium/en_GB-cori-medium",
     dialect: "gb",
     megabytes: 65,
@@ -112,6 +108,13 @@ export function useNaturalState(): NaturalState {
     () => state,
   );
 }
+/** The natural voice for trailers: the reader's narrator if it is natural and on this device, else any on this device. */
+export function trailerNaturalVoice(narrator: string): NaturalVoice | null {
+  const chosen = naturalVoiceFor(narrator);
+  if (chosen && naturalDownloaded(chosen.id)) return chosen;
+  return NATURAL_VOICES.find((v) => naturalDownloaded(v.id)) ?? null;
+}
+
 export function naturalReady(id: string): boolean {
   return state.kind === "ready" && state.voice === id;
 }
@@ -178,7 +181,7 @@ function onAudio(e: MessageEvent<{ type: string; id: number; audio: Float32Array
 type Audio = { samples: Float32Array; rate: number } | null;
 /** Sentences already being made, so one prepared ahead is not made twice. A few are kept. */
 const made = new Map<string, Promise<Audio>>();
-const KEEP_MADE = 12;
+const KEEP_MADE = 40;
 function synthesize(text: string, speed: number): Promise<Audio> {
   if (!worker) return Promise.resolve(null);
   const key = `${speed}|${text}`;
@@ -213,15 +216,16 @@ export function unlockNatural(): void {
 }
 if (typeof document !== "undefined") {
   // The voice pauses with the page and resumes after.
+  // The voice falls silent the moment the page is hidden or left. Reading pauses with it
+  // (see useFollowAlong and PerformView), so it never carries on in the background.
   document.addEventListener("visibilitychange", () => {
-    if (!context) return;
-    if (document.visibilityState === "hidden") void context.suspend();
-    else void context.resume();
+    if (context && document.visibilityState === "hidden") void context.suspend();
   });
+  window.addEventListener("pagehide", () => void context?.suspend());
 }
 
 /** Sentences prepared ahead of the one being spoken, so there is no gap between them. */
-const AHEAD = 2;
+const AHEAD = 4;
 
 /**
  * Speaks sentences one after another with a natural voice that is ready. `onSentence(i)`

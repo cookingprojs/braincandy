@@ -3,7 +3,13 @@
 import { useSyncExternalStore } from "react";
 import { AmbientEngine } from "@/components/audio/AmbientEngine";
 import { MUSIC, type Track } from "@/lib/audio/library";
-import { naturalReady, naturalVoiceFor } from "@/lib/audio/natural";
+import {
+  NATURAL_PREFIX,
+  naturalReady,
+  prepareNaturalVoice,
+  trailerNaturalVoice,
+  useNaturalState,
+} from "@/lib/audio/natural";
 import { speakSentence, speechSupported, unlockSpeech } from "@/lib/audio/speech";
 import { currentSettings } from "@/lib/reading/settings";
 import { pickTexture, type AtmosphereId } from "@/lib/scene/mapping";
@@ -181,12 +187,16 @@ export function speakTrailerLine(player: string, text: string, style: TrailerSty
     engine?.setDucked(false);
     onEnd();
   };
-  // The reader's natural voice reads trailers too, once it is on this device.
-  const narrator = currentSettings().narrationVoice;
-  const natural = naturalVoiceFor(narrator);
+  // A natural voice on this device reads trailers; otherwise the device voice (used only for the title).
+  const natural = trailerNaturalVoice(currentSettings().narrationVoice);
   const cancel = speakSentence(
     text,
-    { rate: voice.rate, pitch: voice.pitch, volume: 1, voiceName: natural && naturalReady(natural.id) ? narrator : "" },
+    {
+      rate: voice.rate,
+      pitch: voice.pitch,
+      volume: 1,
+      voiceName: natural && naturalReady(natural.id) ? `${NATURAL_PREFIX}${natural.id}` : "",
+    },
     finish,
     finish,
   );
@@ -222,6 +232,9 @@ export const VOICE_PACE = 1.1;
 let mounted = 0;
 export function trailerMounted(): () => void {
   mounted++;
+  // A natural voice downloaded in the reader loads for trailers too.
+  const natural = trailerNaturalVoice(currentSettings().narrationVoice);
+  if (natural) void prepareNaturalVoice(natural);
   return () => {
     mounted--;
     if (mounted === 0) {
@@ -231,3 +244,18 @@ export function trailerMounted(): () => void {
     }
   };
 }
+
+/**
+ * Whether trailers have a natural voice ready. With one, the narrator reads every line;
+ * without, the device voice (which sounds robotic) only says the title and author.
+ */
+export function useTrailerNaturalVoice(): boolean {
+  const state = useNaturalState();
+  return state.kind === "ready";
+}
+
+// The voice-over stops when the page is hidden; phones do not pause a voice reliably.
+if (typeof document !== "undefined")
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") stopVoice?.();
+  });

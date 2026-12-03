@@ -273,6 +273,17 @@ export function PerformView({
     settings.narrationVolume,
     settings.narrationVoice,
   ]);
+  // The show pauses when the page is hidden, so the voice never reads on in the background.
+  useEffect(() => {
+    if (!playing) return;
+    const onHide = () => document.visibilityState === "hidden" && setPlaying(false);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onHide);
+    };
+  }, [playing]);
   // After this passage's sentences are asked for, the next passage's opening is prepared.
   useEffect(() => {
     if (narrating && phase === "passages" && playing)
