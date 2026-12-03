@@ -8,6 +8,7 @@ import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
 import { StickFigures } from "@/components/stage/StickFigures";
 import { setAutoplay, useAutoplay } from "@/lib/discover/autoplay";
 import type { ThemeLook } from "@/lib/themes/themes";
+import { hashString } from "@/lib/scene/seed";
 import { beatSeconds } from "@/lib/trailers/beats";
 import { TRAILER_STYLES } from "@/lib/trailers/style";
 import { playTrailerSound, setTrailerSound, stopTrailerSound, trailerSting, useTrailerSoundOn } from "./trailerSound";
@@ -116,6 +117,17 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
     if (onTitle && playing) trailerSting(book.id);
   }, [onTitle, playing, book.id]);
 
+  // The shot on screen: the current line's scene, or the opening scene for the title and readers.
+  const bookSeed = hashString(book.id);
+  const beatIndex = phase.kind === "beat" ? phase.index : -1;
+  const lineScene = beatIndex >= 0 ? trailer?.scenes?.[beatIndex] : undefined;
+  const shot = {
+    atmosphere: lineScene?.atmosphere ?? trailer?.atmosphere ?? "night",
+    performance: lineScene ? lineScene.performance : (trailer?.performance ?? null),
+    place: bookSeed + Math.max(0, Math.floor(beatIndex / 2)),
+    key: beatIndex,
+  };
+
   const theme = look === "kiroween" ? "kiroween" : "standard";
   const ink = look === "kiroween" ? "#f3ecfb" : "#eee8dc";
   const title = coverTitle(book.title);
@@ -144,16 +156,20 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
       {/* Popular books say so for the whole trailer; the figure comes with the title card. */}
       {popular ? <PopularMark size="large" /> : null}
 
-      <SceneBackdrop
-        atmosphere={trailer.atmosphere}
-        accent={style.accent}
-        camera={style.cameraMotion}
-        playing={playing}
-      />
+      {/* Each line has its own scene: the picture changes every two lines, the acting every line. */}
+      <div key={`${shot.atmosphere}-${shot.place}`} className={styles.cut}>
+        <SceneBackdrop
+          atmosphere={shot.atmosphere}
+          accent={style.accent}
+          camera={style.cameraMotion}
+          playing={playing}
+          variant={shot.place}
+        />
+      </div>
 
-      {trailer.performance ? (
-        <div className={styles.theatre}>
-          <StickFigures performance={trailer.performance} playing={playing} ink={ink} accentColor={style.accent} />
+      {shot.performance ? (
+        <div key={`cast-${shot.key}`} className={`${styles.theatre} ${styles.cut}`}>
+          <StickFigures performance={shot.performance} playing={playing} ink={ink} accentColor={style.accent} />
         </div>
       ) : null}
 

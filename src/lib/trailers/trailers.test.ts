@@ -29,7 +29,10 @@ describe("pickTrailerBeats", () => {
     const positions = beats.map((b) => ORDER.indexOf(b.role));
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
     expect(beats[0]?.role).toBe("hook");
-    expect(beats.at(-1)).toEqual({ role: "question", text: "Who was the man who never left the house after dark?" });
+    expect(beats.at(-1)).toMatchObject({
+      role: "question",
+      text: "Who was the man who never left the house after dark?",
+    });
   });
 
   it("quotes the book exactly and uses each sentence once", () => {
@@ -114,6 +117,9 @@ describe("buildTrailer", () => {
     const trailer = buildTrailer({ id: "b1", title: "The House", subjects: ["Ghost stories"] }, chapters);
     expect(trailer.style).toBe("dread");
     expect(trailer.beats.length).toBeGreaterThanOrEqual(4);
+    // Every line has its own scene, so the trailer cuts between places and actions.
+    expect(trailer.scenes).toHaveLength(trailer.beats.length);
+    expect(new Set(trailer.scenes.map((s) => s.performance?.action)).size).toBeGreaterThan(1);
     expect(["rain", "night", "graveyard", "fog"]).toContain(trailer.atmosphere);
   });
 });

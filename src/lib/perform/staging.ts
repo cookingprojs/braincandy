@@ -1,3 +1,4 @@
+import { pickBy } from "@/lib/scene/seed";
 import {
   emotionOf,
   pickAtmosphere,
@@ -28,19 +29,48 @@ const strongest = (hits: SignalHit[], category: SignalHit["category"]) =>
 
 const EMPTY_STATE: SceneState = { environment: null, weather: null, time: null, mood: null, action: null, cast: 1 };
 
+/**
+ * Quiet things a lone figure does where the passage names no action, by setting: someone
+ * waits under a lamp in the rain, walks through the woods, sits by the fire. `seed` (the
+ * passage) picks one, so a run of plain passages is not one figure standing still.
+ */
+const IDLE: Record<AtmosphereId, Array<PerformanceSpec["action"]>> = {
+  none: ["stand", "walk", "wait", "gaze", "read"],
+  night: ["stargaze", "walk", "wait", "gaze"],
+  rain: ["umbrella", "wait", "walk"],
+  storm: ["umbrella", "wait", "run"],
+  snow: ["walk", "gaze", "wait"],
+  fog: ["walk", "wait", "gaze"],
+  forest: ["walk", "gaze", "sit"],
+  ocean: ["gaze", "walk", "sail"],
+  mountains: ["climb", "gaze", "walk"],
+  hearth: ["warm", "read", "sit", "write"],
+  graveyard: ["mourn", "stargaze", "kneel", "walk"],
+};
+
 /** Default staging when the passage and scene name no action: the cast shows the mood. */
-function moodPerformance(state: SceneState, atmosphere: AtmosphereId): PerformanceSpec {
+function moodPerformance(state: SceneState, atmosphere: AtmosphereId, seed: number): PerformanceSpec {
   const emotion = emotionOf(state.mood);
   if (state.cast >= 2)
     return { action: "talk", figures: Math.min(state.cast, 4), format: "loop", accent: null, emotion };
   if (emotion === "wonder") return { action: "gaze", figures: 1, format: "loop", accent: null, emotion };
   if (emotion === "sorrow") return { action: "mourn", figures: 1, format: "still", accent: null, emotion };
   if (atmosphere === "night" || atmosphere === "graveyard")
-    return { action: "stargaze", figures: 1, format: "loop", accent: "moon", emotion };
-  return { action: "stand", figures: 1, format: "loop", accent: null, emotion };
+    if (seed % 3 === 0) return { action: "stargaze", figures: 1, format: "loop", accent: "moon", emotion };
+  const action = pickBy(IDLE[atmosphere], seed);
+  const accent =
+    action === "umbrella"
+      ? "umbrella"
+      : action === "warm"
+        ? "flame"
+        : action === "read" || action === "write"
+          ? "candle"
+          : null;
+  return { action, figures: 1, format: action === "sit" || action === "read" ? "still" : "loop", accent, emotion };
 }
 
-export function stagePassage(text: string, frame: SceneFrame | null): Staging {
+/** `seed` (the passage index, say) varies the quiet staging between passages; same seed, same staging. */
+export function stagePassage(text: string, frame: SceneFrame | null, seed = 0): Staging {
   const hits = scoreText(text);
   const action = strongest(hits, "action");
   const mood = strongest(hits, "mood");
@@ -81,6 +111,6 @@ export function stagePassage(text: string, frame: SceneFrame | null): Staging {
 
   const emotion = emotionOf(state.mood);
   const chosen = state.action ? pickPerformance(state, atmosphere) : null;
-  const performance = chosen ? { ...chosen, emotion } : moodPerformance(state, atmosphere);
+  const performance = chosen ? { ...chosen, emotion } : moodPerformance(state, atmosphere, seed);
   return { performance, atmosphere, reasons };
 }

@@ -21,6 +21,8 @@ export type BeatRole = "hook" | "world" | "who" | "complication" | "tension" | "
 export interface TrailerBeat {
   role: BeatRole;
   text: string;
+  /** Index of the block (within the blocks given) the sentence comes from, for its scene. */
+  block?: number;
 }
 
 /** Sentences are drawn from this many words at the start of the story. */
@@ -47,6 +49,7 @@ const STAKES =
 interface Sentence {
   text: string;
   position: number;
+  block: number;
   strange: number;
   contrast: number;
   stakes: number;
@@ -97,7 +100,7 @@ function atmosphereScore(text: string): number {
 function openingSentences(blocks: Block[]): Sentence[] {
   const sentences: Sentence[] = [];
   let words = 0;
-  for (const block of blocks) {
+  for (const [blockIndex, block] of blocks.entries()) {
     if (block.kind !== "paragraph") continue;
     const clean = block.text
       .replace(/_/g, "")
@@ -113,6 +116,7 @@ function openingSentences(blocks: Block[]): Sentence[] {
       sentences.push({
         text,
         position: sentences.length,
+        block: blockIndex,
         strange: Math.min(4, distinctMatches(text, STRANGE)),
         contrast: Math.min(2, distinctMatches(text, CONTRAST)),
         stakes: Math.min(2, distinctMatches(text, STAKES)),
@@ -187,7 +191,7 @@ export function pickTrailerBeats(blocks: Block[]): TrailerBeat[] {
   const used = new Set<number>();
   const beats: TrailerBeat[] = [];
   const add = (role: BeatRole, s: Sentence | null) => {
-    if (s) beats.push({ role, text: s.text });
+    if (s) beats.push({ role, text: s.text, block: s.block });
   };
 
   // 1. The hook: strange and specific, standing on its own, never a question.
@@ -287,7 +291,9 @@ export function pickTrailerBeats(blocks: Block[]): TrailerBeat[] {
       fill.push(s);
     }
     const question = beats.at(-1)?.role === "question" ? beats.pop()! : null;
-    fill.sort((a, b) => a.position - b.position).forEach((s) => beats.push({ role: "world", text: s.text }));
+    fill
+      .sort((a, b) => a.position - b.position)
+      .forEach((s) => beats.push({ role: "world", text: s.text, block: s.block }));
     if (question) beats.push(question);
   }
   return beats.slice(0, MAX_BEATS);
