@@ -437,6 +437,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the first heading picks came from a hash, and three Library headings landed on the same crossbones, which read as a close button. The app's own headings now each have a chosen design, and the bones were redrawn with knobbed ends. The splash letters were white on the white ghost, so they became orange with a dark outline.
 - Verified: frames of the splash at 0.3 to 3.2 s and no splash on a second load in the visit; screenshots of the Library and the reader's Menu with every heading decorated differently; unit tests with a stand-in device voice for the blocked voice and the cancel-then-speak delay.
 
+**2026-12-03, a clean opening sting and a narrator at a normal pace.**
+
+- Built: a single "ta-dummm" opening sting with its own player and switch, a separate narration speed, gapless narration in every mode, narration volume down to zero, a Translate switch in Reading settings, and borderless trailer controls with a narrator mute. In trailers the narrator now speaks first and the line follows.
+- Challenge: the owner heard the layered orchestral sting as too much for seven seconds, and narration had slowed because it followed the reading speed. The sting was rebuilt from one impact, measured in ffmpeg for length and peak, and the voice got its own speed setting.
+- Verified: in headless Chromium with scene sound off, opening Candy played `opening.mp3` once; with the sting switched off, nothing played. A 390x844 screenshot shows the paused featured trailer with autoplay, narrator and sound icons in the bottom-right corner, clear of the line text.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

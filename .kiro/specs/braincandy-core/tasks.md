@@ -135,3 +135,15 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 14.4 Halloween decorations on headings in the Kiroween look, each different, and more variety in the icons' details
 - [ ] 14.5 Later, once everything else is done: brainstorm a richer stage (scenery, acting, props), more accurate sound, haptics (thunder in heavy rain), and holidays from more cultures (Christmas and others)
 
+## Round 7 (owner review, 2026-12-03)
+
+- [x] 15.1 Opening sting: one clean cinematic "ta-dummm" that fades out, played by its own player on curtain open, not tied to the other sounds; only an "Opening sting" switch near the bottom of Reading settings turns it off (on by default)
+- [x] 15.2 Narration at a normal pace with its own "Narration speed" setting (no longer tied to reading speed), sentences queued with no gaps in every mode, and narration volume down to zero
+- [x] 15.3 Translate switch in Reading settings (the menu's Translate stays)
+- [x] 15.4 Trailer controls: small borderless buttons together in the bottom-right corner (autoplay only while paused, a narrator mute, sound); the narrator speaks first and the line follows
+- [ ] 15.5 About this book: decorated headings and a "Download for offline" button
+- [ ] 15.6 Search inside the book from the reader
+- [ ] 15.7 Pets on stage when the passage has them; a gentleman in a top hat walks in and bows at the end of the book
+- [ ] 15.8 Haunted Reading settings panel, with decorations that hang from or sit on its headings
+- [ ] 15.9 An optional natural voice that runs on the device, downloaded only with the reader's consent; Amharic where the device can translate it
+
