@@ -19,6 +19,8 @@ import {
   LayoutGrid as LayoutGridPlain,
   Library as LibraryPlain,
   MessageCircle as MessageCirclePlain,
+  Mic as MicPlain,
+  MicOff as MicOffPlain,
   Minus as MinusPlain,
   Music as MusicPlain,
   Pause as PausePlain,
@@ -225,3 +227,5 @@ export const Sun = spooky(
   "Sun",
 );
 export const Repeat = spooky(RepeatPlain, <Bat x={12} y={12} s={0.95} />, "Repeat");
+export const Mic = spooky(MicPlain, <Drip x={14.2} y={14.6} length={1.2} />, "Mic");
+export const MicOff = spooky(MicOffPlain, <Drip x={14.2} y={14.6} length={1.2} />, "MicOff");
