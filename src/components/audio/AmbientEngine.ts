@@ -293,10 +293,37 @@ export class AmbientEngine {
     this.stingBus = null;
   }
 
+  /** How hard it is raining in the text (see rainStrength): the ambience follows it. */
+  private weather = 1;
+  setWeatherLevel(level: number): void {
+    this.weather = Math.min(1.4, Math.max(0.5, level));
+    this.applyVolumes();
+  }
+
+  /**
+   * A single recorded sound the paragraph names (a knock, a bell), over the scene. It sits a
+   * little above the ambience so it is heard even at a low sound volume, is silent at zero,
+   * and steps back under a reading voice like the rest.
+   */
+  spot(file: string): void {
+    const ctx = this.ctx;
+    if (!this.on || this.hidden || !ctx || !this.duckBus || ctx.state !== "running") return;
+    void this.load(file).then((buffer) => {
+      if (!buffer || !this.on || this.hidden || !this.duckBus) return;
+      const gain = ctx.createGain();
+      gain.gain.value = Math.min(1, this.volumes.sounds * 4) * 0.9;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(gain).connect(this.duckBus);
+      source.onended = () => gain.disconnect();
+      source.start();
+    });
+  }
+
   private applyVolumes(): void {
     if (!this.ctx || !this.layers) return;
     const t = this.ctx.currentTime;
-    this.layers.ambience.gain.setTargetAtTime(this.volumes.sounds, t, 0.3);
+    this.layers.ambience.gain.setTargetAtTime(Math.min(1, this.volumes.sounds * this.weather), t, 1.5);
     this.layers.foley.gain.setTargetAtTime(this.volumes.sounds, t, 0.3);
     this.layers.music.gain.setTargetAtTime(this.volumes.music, t, 0.3);
     this.cueBus?.level.gain.setTargetAtTime(this.volumes.music * CUE_LEVEL, t, 0.3);
