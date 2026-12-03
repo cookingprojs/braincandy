@@ -43,15 +43,16 @@
   color-scheme: light;
 }
 
+/* Paper: warm, like a phone's night light, with brown ink. */
 .reader[data-reader-theme="paper"] {
-  --bg: #f3ead7;
-  --bg-raised: #faf3e3;
-  --ink: #2f2617;
-  --ink-soft: #5a4d37;
-  --ink-faint: #75664c;
-  --line: #e0d3b8;
-  --accent: #9a4317;
-  --accent-ink: #fffaf0;
+  --bg: #eed9ad;
+  --bg-raised: #f5e4bf;
+  --ink: #2c1f0e;
+  --ink-soft: #553f22;
+  --ink-faint: #6b5232;
+  --line: #d9bf8c;
+  --accent: #8f3a0f;
+  --accent-ink: #fff4dc;
   color-scheme: light;
 }
 

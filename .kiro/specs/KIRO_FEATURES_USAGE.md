@@ -161,6 +161,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 | Cover artwork                  | Compared free image models by license and free quota                                                                                                             | FLUX.1 schnell (Apache-2.0) chosen, requirement R12          |
 | Payments                       | Checked which payment providers are available across countries                                                                                                   | Demo checkout for the hackathon, provider interface for later |
 
+### Built entirely on a phone with Kiro Web
+
+In the owner's words: I enjoyed Kiro to the point that I don't have a single complaint; it's just perfect. Unfortunately, I was only able to work with Kiro Web on my phone. This whole project was built on my phone alone, because I couldn't afford a laptop or desktop that can run the Kiro app or CLI. The only computer I have is my dad's old laptop, which can't even run Chrome. That is the only reason I haven't tried the other Kiro clients; I'm sure I'd love them too, as I loved Kiro Web.
+
+Every spec, review, and pull request in this repository went through Kiro Web in a phone browser: Kiro ran the builds, tests, and headless-browser checks in its sandbox, and the owner reviewed screenshots and the live site on the same phone.
+
 ### Most Impressive Code Generation
 
 | Task                       | Kiro's Work                                                                                                                                                   | Why It's Impressive                                                                                                                                                                  |
@@ -397,7 +403,9 @@ Powers install globally, not per repository, so there is nothing to commit for t
 
 ### Devpost summary (draft)
 
-**Tagline:** Brain candy, not brain rot. A candy for short attention spans: read books with BrainCandy, a reading app that uses the feed habits people already have to pull them into books.
+**Tagline:** Brain candy, not brain rot. A go-to candy for low attention spans to read books: BrainCandy.
+
+**Inspiration:** while looking for a Kiroween idea we found Books for Treats ([booksfortreats.org](https://booksfortreats.org/)), a non-profit that gives children books instead of candy at Halloween. Their motto: "Feed kids' minds, not their cavities. Give them brain candy." You can learn how to give your own brain candy and download their free kit at http://www.BooksForTreats.org. BrainCandy is our version: a candy that gives no cavities, for readers of every age.
 
 **What it does:** BrainCandy stitches TikTok, Netflix, Threads, Goodreads, Kindle, Audible, Spotify, and an old-fashioned theatre into one reading app. Public-domain books get trailers cut from their own opening lines like a film trailer (an intriguing first line, the world, the trouble, an open question), with a Popular mark and what readers say, shown in a TikTok-style swipe feed on phones and a Netflix-style home on desktop, with Threads-style comments. Readers choose scroll or page reading with follow-along highlighting and scene sound, or Candy, a theatrical page. In Candy the book is performed on a stage: curtains, a scene engine that reads each passage, and a stage director that has jointed stick figures act it out. They fall from cliffs, cross the stage by carriage or sledge, tower as giants, and show feelings with cartoon marks. The atmosphere emerges as you read.
 

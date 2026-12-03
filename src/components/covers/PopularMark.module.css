@@ -1,0 +1,35 @@
+.mark {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.15em 0.55em;
+  border-radius: 999px;
+  background: #ff9a3d;
+  color: #1a0d02;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.mark svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.small {
+  font-size: 0.6rem;
+}
+
+.large {
+  top: var(--space-3);
+  left: var(--space-3);
+  font-size: 0.7rem;
+}

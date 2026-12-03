@@ -104,3 +104,16 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 11.7 Trailers written to the trailer guide (intriguing opening, atmosphere, intrigue, tension, unanswered question, then title and author), "Readers say" from comments, and a Popular mark
 - [x] 11.8 Scored sound: an original opening sting with the curtains, music per scene with deliberate silences, emotional cues, transitions, a closing score, and music that ducks under narration
 - [x] 11.9 Translation on phones with an on-device model, behind one translation interface
+
+## Round 4 (owner review, 2026-12-03)
+
+- [x] 12.1 Quick fixes: Start reading centred on the book page; Candy icon controls back at thumb height; sounds can go to zero; every screen opens on the shelf home; paper is the default reading theme and warmer (night light); full trailers for thin openings, with the Popular mark throughout the trailer and on covers; write-up line, Books for Treats inspiration, and building on a phone with Kiro Web
+- [ ] 12.2 Ghost tutorial on the stage: the ghost flies to each place and acts out the gesture (up and down on the left for brightness and speed, the right for volume, sideways for passages, a tap in the middle, a jump for double tap), not a box
+- [ ] 12.3 Logo: the friendly ghost mascot holding a Halloween candy, for the header and the app icon
+- [ ] 12.4 Trailer sound: music and the scene's atmosphere in trailers, off until the reader turns it on, remembered for the visit
+- [ ] 12.5 Shelf rows show covers; the book a reader scrolls to or taps plays its trailer in place, one at a time
+- [ ] 12.6 Kids section for both looks
+- [ ] 12.7 More scenery and more varied acting on the stage and in trailers
+- [ ] 12.8 Your own books: attach your own audiobook file, and link a playlist (Spotify, Apple Music, YouTube, or any link)
+- [ ] 12.9 AI covers and AI trailer lines with Cloudflare Workers AI, within the free daily allowance (needs the owner's account ID and token)
+

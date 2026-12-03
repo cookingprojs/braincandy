@@ -1,5 +1,7 @@
 import { db } from "@/lib/db/client";
 
+export { popularLabel } from "@/lib/catalog/popularity";
+
 /**
  * What readers think of a book, shown after a trailer's title card: the most-liked
  * spoiler-free comment ("Readers say") and a Popular mark backed by the library's own
@@ -8,20 +10,6 @@ import { db } from "@/lib/db/client";
 export interface TrailerBuzz {
   readersSay: { text: string; name: string } | null;
   popular: string | null;
-}
-
-/** Project Gutenberg counts downloads in the last 30 days; Internet Archive counts all of them. */
-const POPULAR_AT: Record<string, { downloads: number; label: (n: string) => string }> = {
-  gutenberg: { downloads: 20_000, label: (n) => `${n} downloads on Project Gutenberg in the last 30 days` },
-  archive: { downloads: 50_000, label: (n) => `${n} downloads on the Internet Archive` },
-};
-
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 0 });
-
-export function popularLabel(source: string, popularity: number): string | null {
-  const rule = POPULAR_AT[source];
-  if (!rule || popularity < rule.downloads) return null;
-  return rule.label(compact.format(popularity));
 }
 
 /** Short enough to read in a few seconds, long enough to say something. */

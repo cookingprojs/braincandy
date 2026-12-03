@@ -215,7 +215,8 @@ export function Reader({ bookId, title, author }: ReaderProps) {
     <TranslationContext.Provider value={translation}>
       <div
         className={`${styles.reader} ${styles[settings.width]} ${paged || performing ? styles.fixed : ""}`}
-        data-reader-theme={settings.theme}
+        // Candy is a dark stage whatever the reading theme, so its toolbar stays dark too.
+        data-reader-theme={performing && settings.theme !== "contrast" ? "dark" : settings.theme}
         data-following={follow.active || undefined}
         style={readingStyle}
         onClick={onPageTap}
