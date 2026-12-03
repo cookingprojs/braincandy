@@ -9,7 +9,7 @@ import { useImportOwnBook } from "./useImportOwnBook";
 import styles from "./LibraryView.module.css";
 
 /**
- * Books the reader already owns, added from a file (plain text or EPUB) when a book is not
+ * Books the reader already owns, added from a file (PDF, EPUB, Word, text) when a book is not
  * in the public-domain catalog. They are read with every BrainCandy mode, including Candy,
  * and stay on this device only.
  */
@@ -24,8 +24,8 @@ export function OwnBooksShelf({ theme }: { theme: "kiroween" | "standard" }) {
         <HeadingDecor text="Your own books" />
       </h2>
       <p className={styles.empty}>
-        Have a book that is not in our library? Add your own copy (plain text or EPUB) and read it with every mode,
-        including Candy. It stays on this device and is never uploaded.
+        Have a book that is not in our library? Add your own copy (PDF, EPUB, Word, or text) and read it with every
+        mode, including Candy. It stays on this device and is never uploaded.
       </p>
       <div className={styles.addRow}>
         <button type="button" className={styles.addButton} onClick={pick}>

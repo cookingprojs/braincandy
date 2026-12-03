@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { importFile, ImportError } from "@/lib/library/import";
+import { IMPORT_KINDS, importFile, ImportError } from "@/lib/library/import";
 import { addOwnBook, type OwnBook } from "@/lib/library/own-books";
 
 export type ImportStatus = { kind: "busy" | "error" | "done"; text: string } | null;
@@ -24,7 +24,7 @@ export function useImportOwnBook(onAdded?: (book: OwnBook) => void) {
     } catch (e) {
       setStatus({
         kind: "error",
-        text: e instanceof ImportError ? e.message : "This file could not be added. Try a plain text or EPUB file.",
+        text: e instanceof ImportError ? e.message : `This file could not be added. Try a ${IMPORT_KINDS} file.`,
       });
     } finally {
       if (input.current) input.current.value = "";
@@ -34,7 +34,7 @@ export function useImportOwnBook(onAdded?: (book: OwnBook) => void) {
   const inputProps = {
     ref: input,
     type: "file" as const,
-    accept: ".txt,.epub,text/plain,application/epub+zip",
+    // No filter: phones grey out files they cannot match to a type. Unreadable files get a clear message.
     className: "visually-hidden",
     "aria-label": "Choose a book file",
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void onFile(e.target.files?.[0]),

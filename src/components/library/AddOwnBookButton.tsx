@@ -6,7 +6,7 @@ import { useImportOwnBook } from "./useImportOwnBook";
 import styles from "./AddOwnBookButton.module.css";
 
 /**
- * "Add your own book": opens a file the reader owns (plain text or EPUB) straight into the
+ * "Add your own book": opens a file the reader owns (PDF, EPUB, Word, text) straight into the
  * reader. The book stays on their device. `variant` sets the size: a labelled button under
  * the featured trailer, or an icon in the header.
  */
