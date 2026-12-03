@@ -278,7 +278,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
         aria-pressed={soundOn}
         aria-label={soundOn ? "Turn trailer sound off" : "Turn trailer sound on"}
       >
-        {soundOn ? <Volume2 aria-hidden="true" size={18} /> : <VolumeX aria-hidden="true" size={18} />}
+        {soundOn ? <Volume2 aria-hidden="true" size={15} /> : <VolumeX aria-hidden="true" size={15} />}
       </button>
 
       {/* Only while paused or finished: the autoplay switch. */}
@@ -288,9 +288,10 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
           className={`${styles.autoplay} ${autoplay ? styles.on : ""}`}
           onClick={() => setAutoplay(!autoplay)}
           aria-pressed={autoplay}
+          aria-label="Autoplay"
+          title={autoplay ? "Autoplay is on" : "Autoplay is off"}
         >
-          <Repeat aria-hidden="true" size={14} />
-          <span>{autoplay ? "Autoplay on" : "Autoplay off"}</span>
+          <Repeat aria-hidden="true" size={15} />
         </button>
       ) : null}
     </section>

@@ -15,7 +15,7 @@ import type { FoleyId } from "@/lib/audio/textures";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
 import { loadProgress } from "@/lib/reading/progress";
-import { useReaderSettings } from "@/lib/reading/settings";
+import { AUDIOBOOK_NARRATOR, NO_NARRATOR, useReaderSettings } from "@/lib/reading/settings";
 import { BookAudioSection, MediaDock, useBookAudio, type DockKind } from "./BookAudio";
 import { ContentsPanel } from "./ContentsPanel";
 import { isOwnBook } from "@/lib/library/own-books";
@@ -59,7 +59,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const [shownLayout, setShownLayout] = useState(settings.layout);
   const view = useRef<ReaderViewHandle | null>(null);
   const follow = useFollowAlong(chapters, view, finished);
-  const canListen = useSpeechSupported();
+  const canSpeak = useSpeechSupported();
   const canTranslate = useTranslationUsable();
   const [translating, setTranslating] = useState(false);
   const offered = canTranslate ? languagesOffered() : [];
@@ -151,12 +151,23 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   // The reader's own audiobook or playlist; while it is open, BrainCandy's music steps aside.
   const bookAudio = useBookAudio(bookId, isOwnBook(bookId));
   const [dock, setDock] = useState<DockKind | null>(null);
+  // The narrator: a device voice (the default), the reader's own audiobook, or none at all.
+  const narrator = settings.narrationVoice;
+  const audiobookNarrator = narrator === AUDIOBOOK_NARRATOR && Boolean(bookAudio.audio);
+  const deviceNarrator = narrator !== NO_NARRATOR && narrator !== AUDIOBOOK_NARRATOR;
+  const canListen = audiobookNarrator || (canSpeak && deviceNarrator);
+  const listen = () => {
+    if (audiobookNarrator) return setDock(dock === "audiobook" ? null : "audiobook");
+    if (follow.active && follow.narrating) follow.stop();
+    else follow.listen();
+  };
   const volumes = useMemo(
     () => ({ sounds: settings.soundVolume, music: dock ? 0 : settings.musicVolume }),
     [settings.soundVolume, settings.musicVolume, dock],
   );
   // A reading voice in any mode: music and atmosphere step back under it.
-  const voiceReading = (follow.active && follow.narrating) || (performing && settings.candyNarration && canListen);
+  const voiceReading =
+    (follow.active && follow.narrating) || (performing && settings.candyNarration && canSpeak && deviceNarrator);
   const sound = useAmbientSound({ texture, music, foley: performing ? foley : null, volumes, ducked: voiceReading });
   // A voice reading aloud pauses with the page (another app, a locked screen) and resumes after.
   useEffect(() => {
@@ -262,11 +273,12 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           canFollow={!performing}
           soundOn={sound.on}
           canListen={canListen}
+          // With the reader's audiobook as narrator, Listen plays it in the player under the page.
           canTranslate={canTranslate}
           translating={translating}
           onTranslate={toggleTranslation}
           listening={follow.active && follow.narrating}
-          onListen={follow.active && follow.narrating ? follow.stop : follow.listen}
+          onListen={listen}
           onSound={toggleSound}
           onContents={() => setPanel("contents")}
           onBookmark={toggleBookmark}
@@ -314,7 +326,9 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           />
         ) : null}
         <MilestoneChip milestone={milestone} />
-        {panel === "settings" ? <ReaderSettingsPanel onClose={() => setPanel(null)} /> : null}
+        {panel === "settings" ? (
+          <ReaderSettingsPanel onClose={() => setPanel(null)} hasAudiobook={Boolean(bookAudio.audio)} />
+        ) : null}
         {download?.open ? (
           <TranslationDownloadSheet
             language={offered.find((l) => l.code === download.target)?.name ?? download.target}
@@ -342,8 +356,8 @@ export function Reader({ bookId, title, author }: ReaderProps) {
                     {
                       label: "Listen",
                       icon: <Headphones aria-hidden="true" size={20} />,
-                      pressed: follow.active && follow.narrating,
-                      onClick: follow.active && follow.narrating ? follow.stop : follow.listen,
+                      pressed: (follow.active && follow.narrating) || dock === "audiobook",
+                      onClick: listen,
                     },
                   ]
                 : []),

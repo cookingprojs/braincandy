@@ -62,7 +62,8 @@
  */
 .choices {
   position: absolute;
-  top: 58%;
+  /* A button's height above where they were: where the thumbs rest when holding a phone. */
+  top: calc(58% - 48px);
   z-index: 9;
   display: flex;
   flex-direction: column;

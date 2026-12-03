@@ -10,7 +10,14 @@ import type { FoleyId } from "@/lib/audio/textures";
 import { curtainFrameWidth, passageCapacity, planStage } from "@/lib/perform/plan";
 import { clampPace, PACE_STOPS, readingTimeMs } from "@/lib/reading/pace";
 import type { SentencePosition } from "@/lib/reading/position";
-import { LIMITS, updateSettings, useReaderSettings, type CandyRightControl } from "@/lib/reading/settings";
+import {
+  AUDIOBOOK_NARRATOR,
+  LIMITS,
+  NO_NARRATOR,
+  updateSettings,
+  useReaderSettings,
+  type CandyRightControl,
+} from "@/lib/reading/settings";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import type { AtmosphereId } from "@/lib/scene/mapping";
 import { useReducedMotion } from "@/lib/ui/motion";
@@ -221,7 +228,12 @@ export function PerformView({
   // With narration on, the voice reads each passage and the next one comes when it is spoken.
   const canSpeak = useSpeechSupported();
   const [voiceBlocked, setVoiceBlocked] = useState(false);
-  const narrating = settings.candyNarration && canSpeak;
+  // Candy reads aloud with a device voice, unless the reader chose no narrator or their audiobook.
+  const narrating =
+    settings.candyNarration &&
+    canSpeak &&
+    settings.narrationVoice !== NO_NARRATOR &&
+    settings.narrationVoice !== AUDIOBOOK_NARRATOR;
   const advanceRef = useRef(forward);
   useEffect(() => {
     advanceRef.current = forward;
@@ -448,6 +460,7 @@ export function PerformView({
           <div key={`${atmosphere}-${scenePlace}`} className={styles.scenery}>
             <SceneBackdrop
               variant={scenePlace}
+              holiday={character.dark && (atmosphere === "night" || atmosphere === "graveyard" || atmosphere === "fog")}
               atmosphere={atmosphere}
               accent={ACCENT}
               camera="drift"

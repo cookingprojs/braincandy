@@ -1,3 +1,4 @@
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import type { Chapter } from "@/lib/content/types";
 import { InlineText } from "./InlineText";
 import { SentenceText } from "./SentenceText";
@@ -20,6 +21,7 @@ export function ChapterBlocks({ chapter, highlight }: { chapter: Chapter; highli
           return (
             <h2 key={id} id={id} className={styles.heading} {...data}>
               <InlineText text={block.text} />
+              <HeadingDecor text={block.text} />
             </h2>
           );
         if (block.kind === "break") return <hr key={id} id={id} className={styles.sceneBreak} {...data} />;
