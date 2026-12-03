@@ -122,31 +122,50 @@ export function stopTrailerSound(player: string): void {
 }
 
 /**
- * The voice-over: the owning trailer's line, read by the device voice, with the music
- * stepping back under it. A new line, or another trailer, stops the one before.
+ * The voice-over: the owning trailer's line, read by the device voice at the trailer's pace,
+ * with the music stepping back under it. A new line, or another trailer, stops the one
+ * before. `onEnd` tells the player when the voice has finished, so the next line waits for it.
  */
 let stopVoice: (() => void) | null = null;
-export function speakTrailerLine(player: string, text: string): void {
-  if (!current() || owner !== player || !speechSupported()) return;
+export function speakTrailerLine(player: string, text: string, style: TrailerStyleId, onEnd: () => void): boolean {
+  if (!current() || owner !== player || !speechSupported()) return false;
   stopVoice?.();
   engine?.setDucked(true);
+  const voice = VOICE_FOR_STYLE[style];
+  const finish = () => {
+    engine?.setDucked(false);
+    onEnd();
+  };
   const cancel = speakSentence(
     text,
-    { rate: VOICE_RATE, volume: 1, voiceName: "" },
-    () => engine?.setDucked(false),
-    () => engine?.setDucked(false),
+    { rate: voice.rate, pitch: voice.pitch, volume: 1, voiceName: "" },
+    finish,
+    finish,
   );
   stopVoice = () => {
     cancel();
     engine?.setDucked(false);
     stopVoice = null;
+    onEnd();
   };
+  return true;
 }
 
-/** The voice-over is a little quicker than narration, as in film trailers. */
-const VOICE_RATE = 1.05;
-/** With the voice-over on, each line stays this much longer so the voice can finish it. */
-export const VOICE_PACE = 1.35;
+/**
+ * How the voice reads each kind of trailer: unhurried and a little low for dread and
+ * mystery, warm for romance and wonder, brisker for adventure. Film trailers breathe.
+ */
+const VOICE_FOR_STYLE: Record<TrailerStyleId, { rate: number; pitch: number }> = {
+  dread: { rate: 0.9, pitch: 0.84 },
+  mystery: { rate: 0.92, pitch: 0.9 },
+  romance: { rate: 0.9, pitch: 1 },
+  wonder: { rate: 0.92, pitch: 1 },
+  adventure: { rate: 1, pitch: 0.95 },
+  classic: { rate: 0.92, pitch: 0.95 },
+};
+
+/** With the voice-over on, lines are given a little more room, and each waits for the voice. */
+export const VOICE_PACE = 1.1;
 
 /**
  * Trailers on the page. When the last one leaves (the reader opened a book, say), the engine

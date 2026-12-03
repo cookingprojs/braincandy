@@ -97,6 +97,8 @@ export interface SpeakOptions {
   rate: number;
   volume: number;
   voiceName: string;
+  /** Voice pitch, 1 is the voice's own. A little lower sounds more like a trailer voice. */
+  pitch?: number;
 }
 
 /**
@@ -122,6 +124,7 @@ export function speakSentence(
     utterance.lang = voice.lang;
   }
   utterance.rate = options.rate;
+  if (options.pitch) utterance.pitch = options.pitch;
   utterance.volume = options.volume;
   let cancelled = false;
   utterance.onstart = () => diagnose("voice-start", { voice: voice?.name ?? "default" });
