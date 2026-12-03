@@ -154,8 +154,46 @@ export function Accent({ accent, x, action }: { accent: AccentId; x: number; act
   }
 }
 
-/** One thing on the table, drawn small with one colour detail, its base on the tabletop at y. */
-function Item({ item, x, y }: { item: ItemId; x: number; y: number }) {
+/** How each thing moves, so it looks alive: a bob, a sway, a glint, a flop. */
+const ITEM_MOTION: Partial<Record<ItemId, string>> = {
+  apple: "itemBob",
+  bread: "itemBreathe",
+  cake: "itemBreathe",
+  basket: "itemBob",
+  flowers: "itemSway",
+  coins: "itemGlint",
+  key: "itemGlint",
+  ring: "itemGlint",
+  sword: "itemGlint",
+  knife: "itemGlint",
+  fish: "itemFlop",
+  bottle: "itemGlint",
+  pumpkin: "itemGlow",
+  candy: "itemBob",
+  hat: "itemTip",
+  map: "itemBreathe",
+  skull: "itemTip",
+  letter: "itemFlutter",
+  hammer: "itemTip",
+  axe: "itemTip",
+};
+
+const ITEM_SCALE = 1.4;
+
+/** One thing, its base at y, drawn with its own colours and its own little motion. */
+function Item({ item, x, y, outdoors }: { item: ItemId; x: number; y: number; outdoors: boolean }) {
+  const motion = ITEM_MOTION[item];
+  // Drawn a little larger than life on the stage, so they read at a glance.
+  return (
+    <g transform={`translate(${x} ${y}) scale(${ITEM_SCALE}) translate(${-x} ${-y})`}>
+      <g className={motion ? styles[motion] : undefined}>
+        <ItemDrawing item={item} x={x} y={y} outdoors={outdoors} />
+      </g>
+    </g>
+  );
+}
+
+function ItemDrawing({ item, x, y, outdoors }: { item: ItemId; x: number; y: number; outdoors: boolean }) {
   const line = styles.itemLine;
   switch (item) {
     case "apple":
@@ -179,8 +217,10 @@ function Item({ item, x, y }: { item: ItemId; x: number; y: number }) {
     case "cup":
       return (
         <g>
-          <path className={line} d={`M${x - 1.6} ${y - 2.8}h3.2l-.4 2.8h-2.4z`} />
-          <path className={line} d={`M${x + 1.5} ${y - 2.2}q1.2.2.8 1.3`} />
+          <path d={`M${x - 1.7} ${y - 2.9}h3.4l-.4 2.9h-2.6z`} fill="#f7f1e3" />
+          <path d={`M${x - 1.5} ${y - 2.6}h3`} stroke="#7a4a24" strokeWidth="0.6" />
+          <path d={`M${x - 1.6} ${y - 1.4}h3.1`} stroke="#c23a3a" strokeWidth="0.5" />
+          <path d={`M${x + 1.6} ${y - 2.3}q1.3.2.9 1.4`} fill="none" stroke="#f7f1e3" strokeWidth="0.5" />
           <path className={styles.steam} d={`M${x - 0.4} ${y - 3.6}q.6-.8 0-1.6M${x + 0.6} ${y - 3.6}q.6-.8 0-1.6`} />
         </g>
       );
@@ -197,6 +237,20 @@ function Item({ item, x, y }: { item: ItemId; x: number; y: number }) {
         </g>
       );
     case "flowers":
+      if (outdoors)
+        return (
+          <g>
+            {[-2.4, 0, 2.4].map((dx, i) => (
+              <g key={dx}>
+                <path d={`M${x + dx} ${y}v-${4 + (i % 2) * 1.2}`} stroke="#4f8f3a" strokeWidth="0.45" />
+                <path d={`M${x + dx} ${y - 1.4}q1 -.6 1.3 .2`} fill="#5fae4a" />
+                <circle cx={x + dx} cy={y - 4.4 - (i % 2) * 1.2} r="0.95" fill={["#ff7fa8", "#ffd36b", "#c08bff"][i]} />
+                <circle cx={x + dx} cy={y - 4.4 - (i % 2) * 1.2} r="0.35" fill="#fff4dc" />
+              </g>
+            ))}
+            <path d={`M${x - 3.6} ${y}q3.6-1.4 7.2 0`} fill="#3f7a32" />
+          </g>
+        );
       return (
         <g>
           <path className={line} d={`M${x} ${y}v-3M${x - 1} ${y}l-.6-2.4M${x + 1} ${y}l.6-2.4`} />
@@ -234,8 +288,11 @@ function Item({ item, x, y }: { item: ItemId; x: number; y: number }) {
     case "lantern":
       return (
         <g>
-          <path className={line} d={`M${x - 1.2} ${y}v-3h2.4v3zM${x - 0.5} ${y - 3}q.5-1 1 0`} />
-          <circle className={styles.flicker} cx={x} cy={y - 1.5} r="0.8" fill="#ffd36b" />
+          <path d={`M${x - 1.3} ${y}v-3.2h2.6v3.2z`} fill="#3a2a1a" />
+          <path d={`M${x - 0.9} ${y - 0.4}v-2.4h1.8v2.4z`} fill="#ffd36b" opacity="0.85" />
+          <path d={`M${x - 0.6} ${y - 3.2}q.6-1.1 1.2 0`} fill="none" stroke="#b88a3a" strokeWidth="0.45" />
+          <circle className={styles.flicker} cx={x} cy={y - 1.6} r="0.6" fill="#fff4dc" />
+          <circle className={styles.itemGlow} cx={x} cy={y - 1.6} r="2.6" fill="#ffd36b" opacity="0.18" />
         </g>
       );
     case "sword":
@@ -349,11 +406,14 @@ export function ItemTable({
   end,
   action,
   bounds = [6, 94],
+  outdoors = false,
 }: {
   items: ItemId[];
   start: number;
   end: number;
   action: PerformanceAction;
+  /** Outside there is no table: things sit on the ground, and flowers grow from it. */
+  outdoors?: boolean;
   /** The stage's left and right limits for the table. The director's cast is centred on 0 and has none. */
   bounds?: [number, number];
 }) {
@@ -361,15 +421,16 @@ export function ItemTable({
   const right = TABLE_ON_RIGHT.has(action);
   const x = right ? Math.min(bounds[1], end + 11) : Math.max(bounds[0], start - 12);
   const travelling = action === "walk" || action === "run" || action === "sail" || action === "fly";
-  const top = travelling ? 40 : 33.5;
-  const spots = items.length === 1 ? [x] : [x - 2.8, x + 2.8];
+  const onGround = travelling || outdoors;
+  const top = onGround ? 40 : 33.5;
+  const spots = items.length === 1 ? [x] : [x - 3.6, x + 3.6];
   return (
     <g className={styles.items}>
-      {travelling ? null : (
-        <path className={styles.set} d={`M${x - 6} ${top}h12M${x - 5} ${top}v6.5M${x + 5} ${top}v6.5`} />
+      {onGround ? null : (
+        <path className={styles.set} d={`M${x - 7.5} ${top}h15M${x - 6.5} ${top}v6.5M${x + 6.5} ${top}v6.5`} />
       )}
       {items.map((item, i) => (
-        <Item key={item} item={item} x={spots[i]!} y={top - 0.4} />
+        <Item key={item} item={item} x={spots[i]!} y={top - 0.4} outdoors={onGround} />
       ))}
     </g>
   );

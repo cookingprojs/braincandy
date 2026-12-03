@@ -1544,7 +1544,7 @@
   opacity: 0.5;
 }
 
-.playing .steam {
+.steam {
   animation: steam 2.4s ease-in-out infinite;
 }
 
@@ -1562,8 +1562,142 @@
   }
 }
 
+/* Things are alive: each has a small motion of its own. */
+.itemBob,
+.itemBreathe,
+.itemSway,
+.itemGlint,
+.itemFlop,
+.itemGlow,
+.itemTip,
+.itemFlutter {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.itemBob {
+  animation: itemBob 2.2s ease-in-out infinite;
+}
+
+.itemBreathe {
+  animation: itemBreathe 3s ease-in-out infinite;
+}
+
+.itemSway {
+  animation: itemSway 2.8s ease-in-out infinite;
+}
+
+.itemGlint {
+  animation: itemGlint 2.6s ease-in-out infinite;
+}
+
+.itemFlop {
+  transform-origin: 30% 60%;
+  animation: itemFlop 1.6s ease-in-out infinite;
+}
+
+.itemGlow {
+  animation: itemGlow 2.4s ease-in-out infinite alternate;
+}
+
+.itemTip {
+  animation: itemTip 3.4s ease-in-out infinite;
+}
+
+.itemFlutter {
+  animation: itemFlutter 2s ease-in-out infinite;
+}
+
+@keyframes itemBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.6px);
+  }
+}
+
+@keyframes itemBreathe {
+  50% {
+    transform: scale(1.06, 0.96);
+  }
+}
+
+@keyframes itemSway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes itemGlint {
+  0%,
+  70%,
+  100% {
+    filter: none;
+  }
+  80% {
+    filter: brightness(1.8) drop-shadow(0 0 0.6px #fff);
+  }
+}
+
+@keyframes itemFlop {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-14deg) translateY(-0.8px);
+  }
+  35% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes itemGlow {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.35) drop-shadow(0 0 1px #ffb84d);
+  }
+}
+
+@keyframes itemTip {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0);
+  }
+  88% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes itemFlutter {
+  0%,
+  100% {
+    transform: rotate(0) translateY(0);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-0.5px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .playing .steam {
+  .steam,
+  .itemBob,
+  .itemBreathe,
+  .itemSway,
+  .itemGlint,
+  .itemFlop,
+  .itemGlow,
+  .itemTip,
+  .itemFlutter {
     animation: none;
   }
 }
