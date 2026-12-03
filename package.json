@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "BrainCandy: an immersive reading platform that turns discovery into reading.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "next dev",
