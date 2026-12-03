@@ -26,4 +26,17 @@ export const MIGRATIONS: Migration[] = [
     // Readers who reached the Candy Crown show a crown next to their name.
     statements: [`ALTER TABLE comments ADD COLUMN crown INTEGER NOT NULL DEFAULT 0`],
   },
+  {
+    id: "2026-12-03-diagnostics",
+    // Device diagnostics a reader chooses to send (voice and translation events, no personal data).
+    statements: [
+      `CREATE TABLE IF NOT EXISTS diagnostics (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        at INTEGER NOT NULL,
+        session TEXT NOT NULL,
+        event TEXT NOT NULL,
+        detail TEXT NOT NULL
+      )`,
+    ],
+  },
 ];
