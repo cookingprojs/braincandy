@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { AudioLines, Gauge, Headphones, Music, Pause, Play, Sun } from "lucide-react";
 import type { CandyLeftControl, CandyRightControl } from "@/lib/reading/settings";
 import { pagesFor, treatsFor, useTreats } from "@/lib/reading/treats";
 import { CandyIcon } from "@/components/brand/CandyIcon";
@@ -14,6 +14,14 @@ export const RIGHT_LABELS: Record<CandyRightControl, string> = {
   narration: "Narration",
 };
 
+const ICONS: Record<CandyLeftControl | CandyRightControl, React.ReactNode> = {
+  brightness: <Sun aria-hidden="true" size={20} />,
+  speed: <Gauge aria-hidden="true" size={20} />,
+  music: <Music aria-hidden="true" size={20} />,
+  sounds: <AudioLines aria-hidden="true" size={20} />,
+  narration: <Headphones aria-hidden="true" size={20} />,
+};
+
 export interface Adjusting {
   label: string;
   /** 0 to 1, for the level bar. */
@@ -23,7 +31,7 @@ export interface Adjusting {
 }
 
 interface StageControlsProps {
-  /** Shown while paused: which setting each side adjusts. */
+  /** While paused: which setting each side adjusts. Hidden again after a few idle seconds. */
   showChoices: boolean;
   left: CandyLeftControl;
   right: CandyRightControl;
@@ -49,10 +57,55 @@ function TreatCount() {
   );
 }
 
+/** A column of icon buttons on one edge; the selected one is what that side's drag adjusts. */
+function Side<T extends CandyLeftControl | CandyRightControl>({
+  side,
+  options,
+  value,
+  labels,
+  onChange,
+  shown,
+}: {
+  side: "left" | "right";
+  options: T[];
+  value: T;
+  labels: Record<T, string>;
+  onChange(choice: T): void;
+  shown: boolean;
+}) {
+  return (
+    <div
+      className={`${styles.choices} ${side === "left" ? styles.leftSide : styles.rightSide} ${shown ? "" : styles.away}`}
+      role="radiogroup"
+      aria-label={side === "left" ? "Dragging on the left adjusts" : "Dragging on the right adjusts"}
+      aria-hidden={!shown}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {options.map((id) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={value === id}
+          aria-label={labels[id]}
+          title={labels[id]}
+          tabIndex={shown ? 0 : -1}
+          onClick={() => onChange(id)}
+        >
+          {ICONS[id]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * The Candy stage's light touch interface: no playback buttons, only feedback. A mark shows
- * after a tap, a level shows while a side is being dragged, and while paused each side shows
- * which setting its drag adjusts, with the other options to choose from.
+ * after a tap and a level while a side is being dragged. While paused, each edge shows small
+ * icons for what its drag adjusts; they slide away after a few idle seconds so the passage
+ * can be read in peace.
  */
 export function StageControls({
   showChoices,
@@ -85,38 +138,23 @@ export function StageControls({
         </div>
       ) : null}
 
-      {showChoices ? (
-        <>
-          <div
-            className={`${styles.choices} ${styles.leftSide}`}
-            role="radiogroup"
-            aria-label="Left side swipe adjusts"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {(Object.keys(LEFT_LABELS) as CandyLeftControl[]).map((id) => (
-              <button key={id} type="button" role="radio" aria-checked={left === id} onClick={() => onLeft(id)}>
-                {LEFT_LABELS[id]}
-              </button>
-            ))}
-          </div>
-          <div
-            className={`${styles.choices} ${styles.rightSide}`}
-            role="radiogroup"
-            aria-label="Right side swipe adjusts"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {rightOptions.map((id) => (
-              <button key={id} type="button" role="radio" aria-checked={right === id} onClick={() => onRight(id)}>
-                {RIGHT_LABELS[id]}
-              </button>
-            ))}
-          </div>
-          <TreatCount />
-          <p className={styles.hint}>Swipe sideways for the next passage. Drag up or down on either side to adjust.</p>
-        </>
-      ) : null}
+      <Side
+        side="left"
+        options={Object.keys(LEFT_LABELS) as CandyLeftControl[]}
+        value={left}
+        labels={LEFT_LABELS}
+        onChange={onLeft}
+        shown={showChoices}
+      />
+      <Side
+        side="right"
+        options={rightOptions}
+        value={right}
+        labels={RIGHT_LABELS}
+        onChange={onRight}
+        shown={showChoices}
+      />
+      {showChoices ? <TreatCount /> : null}
     </>
   );
 }

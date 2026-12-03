@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 /**
  * Touch and mouse gestures for the Candy stage, so it needs no visible buttons:
- * - a tap pauses or resumes;
+ * - a tap pauses or resumes, and a double tap switches full screen;
  * - a quick swipe left or right moves to the next or previous passage;
  * - a slow drag up or down adjusts a setting, one on each half of the screen.
  * The caller decides what each side adjusts; drags report a change of -1 to 1 per screen height.
@@ -13,6 +13,10 @@ export type StageSide = "left" | "right";
 
 interface Handlers {
   onTap(): void;
+  /** Two quick taps. A single tap then waits briefly, to tell the two apart. */
+  onDoubleTap?(): void;
+  /** Any touch or pointer movement, so idle controls can come back. */
+  onActivity?(): void;
   onSwipe(direction: 1 | -1): void;
   /** A vertical drag. `delta` is the change since the last move, as a share of the stage height (up is positive). */
   onAdjust(side: StageSide, delta: number): void;
@@ -23,11 +27,14 @@ interface Handlers {
 const TAP_SLOP = 10;
 const SWIPE_MIN = 50;
 const TAP_MAX_MS = 450;
+/** A second tap within this time makes a double tap. */
+const DOUBLE_TAP_MS = 280;
 
 export function useStageGestures(handlers: Handlers) {
   const start = useRef<{ x: number; y: number; t: number; side: StageSide; lastY: number } | null>(null);
   const [mode, setMode] = useState<"none" | "adjust" | "swipe">("none");
   const modeRef = useRef<"none" | "adjust" | "swipe">("none");
+  const pendingTap = useRef<ReturnType<typeof setTimeout> | null>(null);
   const setBoth = (m: "none" | "adjust" | "swipe") => {
     modeRef.current = m;
     setMode(m);
@@ -35,6 +42,7 @@ export function useStageGestures(handlers: Handlers) {
 
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
+    handlers.onActivity?.();
     const box = e.currentTarget.getBoundingClientRect();
     start.current = {
       x: e.clientX,
@@ -48,6 +56,7 @@ export function useStageGestures(handlers: Handlers) {
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    handlers.onActivity?.();
     const s = start.current;
     if (!s) return;
     const dx = e.clientX - s.x;
@@ -74,7 +83,17 @@ export function useStageGestures(handlers: Handlers) {
     setBoth("none");
     if (m === "adjust") return handlers.onAdjustEnd();
     if (m === "swipe" && Math.abs(dx) >= SWIPE_MIN) return handlers.onSwipe(dx < 0 ? 1 : -1);
-    if (Math.abs(dx) < TAP_SLOP && Math.abs(dy) < TAP_SLOP && e.timeStamp - s.t < TAP_MAX_MS) handlers.onTap();
+    if (Math.abs(dx) >= TAP_SLOP || Math.abs(dy) >= TAP_SLOP || e.timeStamp - s.t >= TAP_MAX_MS) return;
+    if (!handlers.onDoubleTap) return handlers.onTap();
+    if (pendingTap.current) {
+      clearTimeout(pendingTap.current);
+      pendingTap.current = null;
+      return handlers.onDoubleTap();
+    }
+    pendingTap.current = setTimeout(() => {
+      pendingTap.current = null;
+      handlers.onTap();
+    }, DOUBLE_TAP_MS);
   };
 
   const onPointerCancel = () => {
