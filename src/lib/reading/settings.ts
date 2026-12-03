@@ -44,6 +44,8 @@ export interface ReaderSettings {
   openingSting: boolean;
   /** Background music volume, 0 to 1. */
   musicVolume: number;
+  /** True once the reader set a sound or music volume; earlier saves get the new defaults. */
+  volumesChosen: boolean;
   /** Candy: stage brightness, and what the left and right vertical swipes adjust. */
   candyBrightness: number;
   candyLeft: CandyLeftControl;
@@ -66,8 +68,8 @@ export const LIMITS = {
   lineHeight: { min: 1.4, max: 2.2, step: 0.1 },
   paragraphSpacing: { min: 0.4, max: 2, step: 0.2 },
   passagePause: { min: 0, max: 6, step: 0.5 },
-  soundVolume: { min: 0, max: 1, step: 0.1 },
-  musicVolume: { min: 0, max: 1, step: 0.1 },
+  soundVolume: { min: 0, max: 1, step: 0.05 },
+  musicVolume: { min: 0, max: 1, step: 0.05 },
   candyBrightness: { min: 0.4, max: 1.2, step: 0.05 },
   narrationVolume: { min: 0, max: 1, step: 0.1 },
   narrationRate: { min: 0.5, max: 2, step: 0.1 },
@@ -86,10 +88,11 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   passagePause: 1.5,
   performFigures: true,
   performScenery: true,
-  soundVolume: 0.6,
+  soundVolume: 0.05,
   sceneSound: true,
   openingSting: true,
-  musicVolume: 0.6,
+  musicVolume: 0.1,
+  volumesChosen: false,
   candyBrightness: 1,
   candyLeft: "brightness",
   candyRight: "music",
@@ -143,10 +146,18 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     passagePause: clampTo(v.passagePause, LIMITS.passagePause, DEFAULT_SETTINGS.passagePause),
     performFigures: flag(v.performFigures, DEFAULT_SETTINGS.performFigures),
     performScenery: flag(v.performScenery, DEFAULT_SETTINGS.performScenery),
-    soundVolume: clampTo(v.soundVolume, LIMITS.soundVolume, DEFAULT_SETTINGS.soundVolume),
+    // Volumes saved before the quieter defaults keep only if the reader set them.
+    soundVolume:
+      v.volumesChosen === true
+        ? clampTo(v.soundVolume, LIMITS.soundVolume, DEFAULT_SETTINGS.soundVolume)
+        : DEFAULT_SETTINGS.soundVolume,
     sceneSound: flag(v.sceneSound, DEFAULT_SETTINGS.sceneSound),
     openingSting: flag(v.openingSting, DEFAULT_SETTINGS.openingSting),
-    musicVolume: clampTo(v.musicVolume, LIMITS.musicVolume, DEFAULT_SETTINGS.musicVolume),
+    musicVolume:
+      v.volumesChosen === true
+        ? clampTo(v.musicVolume, LIMITS.musicVolume, DEFAULT_SETTINGS.musicVolume)
+        : DEFAULT_SETTINGS.musicVolume,
+    volumesChosen: v.volumesChosen === true,
     candyBrightness: clampTo(v.candyBrightness, LIMITS.candyBrightness, DEFAULT_SETTINGS.candyBrightness),
     candyLeft: oneOf(v.candyLeft, CANDY_LEFT, DEFAULT_SETTINGS.candyLeft),
     candyRight: oneOf(v.candyRight, CANDY_RIGHT, DEFAULT_SETTINGS.candyRight),
@@ -172,7 +183,8 @@ function read(): ReaderSettings {
 }
 
 export function updateSettings(change: Partial<ReaderSettings>): void {
-  const next = sanitizeSettings({ ...read(), ...change });
+  const chosen = "soundVolume" in change || "musicVolume" in change ? { volumesChosen: true } : {};
+  const next = sanitizeSettings({ ...read(), ...change, ...chosen });
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));
   } catch {

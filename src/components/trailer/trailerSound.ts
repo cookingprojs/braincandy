@@ -79,7 +79,6 @@ export function setTrailerSound(next: boolean): void {
     engine.setVolumes({ sounds: 0.6, music: 0.7 });
     void engine.start();
   } else {
-    stopVoice?.();
     engine.stop();
   }
   listeners.forEach((n) => n());
@@ -135,9 +134,8 @@ function wakeOnFirstTap() {
   if (waking || typeof document === "undefined") return;
   waking = true;
   const wake = () => {
-    if (!current()) return;
-    unlockSpeech();
-    if (engine && !engine.running && mounted > 0) void engine.start();
+    if (currentVoice()) unlockSpeech();
+    if (current() && engine && !engine.running && mounted > 0) void engine.start();
   };
   document.addEventListener("pointerdown", wake, { capture: true });
   document.addEventListener("keydown", wake, { capture: true });
@@ -145,12 +143,13 @@ function wakeOnFirstTap() {
 
 /** The trailer being watched takes the sound; `player` identifies that player on the page. */
 export function playTrailerSound(player: string, scene: { atmosphere: AtmosphereId; style: TrailerStyleId }): void {
+  wakeOnFirstTap();
+  if (owner !== player) stopVoice?.();
+  // The trailer owns the narrator even with music and scene sound off: they are separate switches.
+  owner = player;
   if (!current()) return;
   engine ??= new AmbientEngine();
-  wakeOnFirstTap();
   void engine.start();
-  if (owner !== player) stopVoice?.();
-  owner = player;
   const track: Track | null = MUSIC.find((t) => t.id === MUSIC_FOR_STYLE[scene.style]) ?? null;
   engine.setTexture(pickTexture(EMPTY_STATE, scene.atmosphere), CUT_SECONDS);
   engine.setMusic(track, CUT_SECONDS, player);
@@ -158,11 +157,11 @@ export function playTrailerSound(player: string, scene: { atmosphere: Atmosphere
 
 /** A trailer that pauses, ends, or leaves the screen gives its sound back at once. */
 export function stopTrailerSound(player: string): void {
-  if (owner !== player || !engine) return;
+  if (owner !== player) return;
   owner = null;
   stopVoice?.();
-  engine.setTexture("none", CUT_SECONDS);
-  engine.setMusic(null, CUT_SECONDS);
+  engine?.setTexture("none", CUT_SECONDS);
+  engine?.setMusic(null, CUT_SECONDS);
 }
 
 /**
@@ -172,7 +171,7 @@ export function stopTrailerSound(player: string): void {
  */
 let stopVoice: (() => void) | null = null;
 export function speakTrailerLine(player: string, text: string, style: TrailerStyleId, onEnd: () => void): boolean {
-  if (!current() || !currentVoice() || owner !== player || !speechSupported()) return false;
+  if (!currentVoice() || owner !== player || !speechSupported()) return false;
   stopVoice?.();
   engine?.setDucked(true);
   const voice = VOICE_FOR_STYLE[style];

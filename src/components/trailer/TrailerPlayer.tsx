@@ -53,9 +53,9 @@ type Phase = { kind: "intro" } | { kind: "beat"; index: number } | { kind: "titl
  * Plays a book's trailer, built from the book itself: its opening scene, the stick-figure
  * theatre, the book's own lines in the order of the trailer guide (hook, world, who we
  * follow, complication, tension, an open question), then the title and author with a Popular
- * mark, then what readers say. It plays with sound (scene, music, and a voice-over of its
- * lines) unless the reader turned trailer sound off, and only while on screen; only the
- * trailer being watched is heard. Until the trailer is ready, the cover shows.
+ * mark, then what readers say. It plays with music and scene sound, and a voice-over of its
+ * lines; each has its own switch (speaker and narrator). It plays only while on screen, and
+ * only the trailer being watched is heard. Until the trailer is ready, the cover shows.
  */
 export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerPlayerProps) {
   const { trailer, failed } = useTrailer(book.id, active);
@@ -71,7 +71,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   const narratorOn = useTrailerVoiceOn();
   // With the voice-over on, lines stay longer so the voice can finish them.
   const canSpeak = useSpeechSupported();
-  const voice = soundOn && narratorOn && canSpeak;
+  const voice = narratorOn && canSpeak;
   const pace = voice ? VOICE_PACE : 1;
 
   const style = trailer ? TRAILER_STYLES[trailer.style] : null;
@@ -139,10 +139,11 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   const atmosphere = trailer?.atmosphere ?? null;
   const styleId = trailer?.style ?? null;
   useEffect(() => {
-    if (!soundOn || !playing || !atmosphere || !styleId) {
+    if (!playing || !atmosphere || !styleId) {
       stopTrailerSound(player);
       return;
     }
+    // Music and scene sound follow the speaker switch; the narrator has its own.
     playTrailerSound(player, { atmosphere, style: styleId });
   }, [soundOn, playing, atmosphere, styleId, player]);
   useEffect(() => () => stopTrailerSound(player), [player]);
@@ -296,7 +297,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
             <Repeat aria-hidden="true" size={15} />
           </button>
         ) : null}
-        {soundOn && canSpeak ? (
+        {canSpeak ? (
           <button
             type="button"
             className={`${styles.control} ${narratorOn ? styles.on : ""}`}
@@ -313,7 +314,8 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
           className={`${styles.control} ${soundOn ? styles.on : ""}`}
           onClick={() => setTrailerSound(!soundOn)}
           aria-pressed={soundOn}
-          aria-label={soundOn ? "Turn trailer sound off" : "Turn trailer sound on"}
+          aria-label={soundOn ? "Turn music and sound off" : "Turn music and sound on"}
+          title={soundOn ? "Turn music and sound off" : "Turn music and sound on"}
         >
           {soundOn ? <Volume2 aria-hidden="true" size={15} /> : <VolumeX aria-hidden="true" size={15} />}
         </button>
