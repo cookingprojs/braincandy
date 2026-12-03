@@ -6,7 +6,8 @@ import { playCue, useAmbientSound } from "@/components/audio/useAmbientSound";
 import { useScore } from "@/components/audio/useScore";
 import { useSpeechSupported } from "@/lib/audio/speech";
 import { TranslationContext } from "@/components/translate/TranslationContext";
-import { defaultTarget, prepareTranslation } from "@/lib/translate/translator";
+import { defaultTarget, languagesOffered, prepareTranslation, translationPlan } from "@/lib/translate/translator";
+import { TranslationDownloadSheet, type DownloadState } from "@/components/translate/TranslationDownloadSheet";
 import { useTranslationUsable } from "@/components/translate/useTranslationUsable";
 import type { FoleyId } from "@/lib/audio/textures";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
@@ -57,13 +58,70 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const canListen = useSpeechSupported();
   const canTranslate = useTranslationUsable();
   const [translating, setTranslating] = useState(false);
-  const translateTo = settings.translateTo || (canTranslate ? defaultTarget() : "es");
+  const offered = canTranslate ? languagesOffered() : [];
+  const translateTo =
+    settings.translateTo && (!canTranslate || offered.some((l) => l.code === settings.translateTo))
+      ? settings.translateTo
+      : canTranslate
+        ? defaultTarget()
+        : "es";
   const translation = useMemo(() => ({ on: translating, target: translateTo }), [translating, translateTo]);
-  const toggleTranslation = () => {
-    // The browser downloads a language once, and only after the reader's tap.
-    if (!translating) void prepareTranslation(translateTo);
-    setTranslating(!translating);
+  // A language that needs a model on this device asks first; the download runs here, so
+  // closing the prompt does not stop it.
+  const [download, setDownload] = useState<{
+    target: string;
+    megabytes: number;
+    state: DownloadState;
+    open: boolean;
+  } | null>(null);
+  const startDownload = () => {
+    if (!download) return;
+    const target = download.target;
+    setDownload({ ...download, state: { kind: "loading", share: 0 } });
+    void prepareTranslation(target, (share) =>
+      setDownload((d) =>
+        d?.target === target && d.state.kind === "loading" ? { ...d, state: { kind: "loading", share } } : d,
+      ),
+    ).then((ok) => {
+      if (ok) {
+        setDownload(null);
+        setTranslating(true);
+      } else setDownload((d) => (d?.target === target ? { ...d, open: true, state: { kind: "failed" } } : d));
+    });
   };
+  const turnTranslationOn = useCallback(async (target: string) => {
+    const plan = await translationPlan(target);
+    if (plan.kind === "device" && !plan.downloaded) {
+      setTranslating(false);
+      setDownload((d) =>
+        d?.target === target && d.state.kind === "loading"
+          ? { ...d, open: true }
+          : { target, megabytes: plan.megabytes, state: { kind: "ask" }, open: true },
+      );
+      return;
+    }
+    if (plan.kind === "none") {
+      setTranslating(false);
+      setDownload({ target, megabytes: 0, state: { kind: "unavailable" }, open: true });
+      return;
+    }
+    // The browser downloads a built-in language once, and only after the reader's tap.
+    void prepareTranslation(target);
+    setTranslating(true);
+  }, []);
+  const toggleTranslation = () => {
+    if (translating) setTranslating(false);
+    else void turnTranslationOn(translateTo);
+  };
+  // Choosing another language while translating checks whether it needs a download.
+  const shownTarget = useRef(translateTo);
+  useEffect(() => {
+    if (shownTarget.current === translateTo) return;
+    shownTarget.current = translateTo;
+    if (!translating) return;
+    const timer = setTimeout(() => void turnTranslationOn(translateTo));
+    return () => clearTimeout(timer);
+  }, [translateTo, translating, turnTranslationOn]);
   const milestone = useTreatCredit({ id: bookId, title, author }, chapters, current, contents.length);
   // The scene at the reader's place chooses the sound texture, in every reading mode.
   const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
@@ -223,6 +281,15 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         ) : null}
         <MilestoneChip milestone={milestone} />
         {panel === "settings" ? <ReaderSettingsPanel onClose={() => setPanel(null)} /> : null}
+        {download?.open ? (
+          <TranslationDownloadSheet
+            language={offered.find((l) => l.code === download.target)?.name ?? download.target}
+            megabytes={download.megabytes}
+            state={download.state}
+            onDownload={startDownload}
+            onClose={() => setDownload((d) => (d ? { ...d, open: false } : d))}
+          />
+        ) : null}
         {panel === "contents" ? (
           <ContentsPanel
             tools={[

@@ -32,3 +32,61 @@ describe("on-device translation", () => {
     expect(await translate("Hello.", "xx")).toBeNull();
   });
 });
+
+describe("translation on phones (a model on the device)", () => {
+  afterEach(() => {
+    for (const key of ["Worker", "window"]) delete (globalThis as Record<string, unknown>)[key];
+  });
+
+  function phone(downloaded: string[] = []) {
+    const created = vi.fn();
+    const store = new Map([["braincandy:translation-models", JSON.stringify(downloaded)]]);
+    Object.assign(globalThis, {
+      Worker: class {
+        constructor() {
+          created();
+        }
+        postMessage() {}
+        terminate() {}
+      },
+      window: { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: () => {} } },
+    });
+    return created;
+  }
+
+  it("offers the languages that have a device model, with their download size", async () => {
+    phone();
+    const { languagesOffered, translationPlan } = await import("./translator");
+    expect(languagesOffered().map((l) => l.code)).toContain("es");
+    expect(languagesOffered().map((l) => l.code)).not.toContain("ja");
+    expect(await translationPlan("es")).toEqual({ kind: "device", downloaded: false, megabytes: 119 });
+    expect(await translationPlan("ja")).toEqual({ kind: "none" });
+  });
+
+  it("never downloads a model before the reader agrees", async () => {
+    const created = phone();
+    const { translate } = await import("./translator");
+    expect(await translate("Hello.", "es")).toBeNull();
+    expect(created).not.toHaveBeenCalled();
+  });
+
+  it("knows a model the reader already downloaded", async () => {
+    phone(["fr"]);
+    const { translationPlan } = await import("./translator");
+    expect(await translationPlan("fr")).toEqual({ kind: "device", downloaded: true, megabytes: 113 });
+  });
+});
+
+describe("translationPieces", () => {
+  it("keeps whole sentences together, each piece short enough for the model", async () => {
+    const { translationPieces } = await import("./device-models");
+    const sentence = "The night was long and the wind did not stop for a moment. ";
+    const pieces = translationPieces(sentence.repeat(20).trim());
+    expect(pieces.length).toBeGreaterThan(2);
+    for (const piece of pieces) {
+      expect(piece.length).toBeLessThanOrEqual(400);
+      expect(piece).toMatch(/\.$/);
+    }
+    expect(pieces.join(" ")).toBe(sentence.repeat(20).trim());
+  });
+});

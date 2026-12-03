@@ -1,0 +1,51 @@
+.text {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.primary,
+.secondary {
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.secondary {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.bar {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
