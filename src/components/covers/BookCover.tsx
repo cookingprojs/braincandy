@@ -1,5 +1,7 @@
 import { coverStyle, type CoverStyle } from "@/lib/covers/palette";
 import { PopularMark } from "./PopularMark";
+import { CoverArt } from "./CoverArt";
+import { coverTitle } from "@/lib/covers/title";
 import styles from "./BookCover.module.css";
 
 interface BookCoverProps {
@@ -14,21 +16,7 @@ interface BookCoverProps {
   kids?: boolean;
 }
 
-const MAX_COVER_TITLE = 60;
-
-/**
- * The title as printed on a cover: the main title only, without subtitles such as
- * "; or, …", ": Being an account of …", or ", and other stories".
- */
-export function coverTitle(title: string): string {
-  const main = title
-    .split(/[;:]|,?\s+(?:being|or|and other)\s/i)[0]!
-    .replace(/[,.\s]+$/, "")
-    .trim();
-  if (main.length <= MAX_COVER_TITLE) return main;
-  const cut = main.lastIndexOf(" ", MAX_COVER_TITLE);
-  return `${main.slice(0, cut > 0 ? cut : MAX_COVER_TITLE)}…`;
-}
+export { coverTitle };
 
 /** Small hand-drawn style motif in the cover's accent colour (the signature accent). */
 function Motif({ motif }: { motif: CoverStyle["motif"] }) {
@@ -115,10 +103,12 @@ export function BookCover({
       role="img"
       aria-label={`Cover of ${shortTitle} by ${author}`}
     >
-      {popular ? <PopularMark size={size} /> : null}
       <svg className={styles.motif} viewBox="0 0 100 100" aria-hidden="true">
         <Motif motif={style.motif} />
       </svg>
+      {/* The painting (when there is one) covers the motif; the title stays on top. */}
+      {bookId.startsWith("own-") ? null : <CoverArt bookId={bookId} />}
+      {popular ? <PopularMark size={size} /> : null}
       <div className={styles.text} aria-hidden="true">
         <span className={styles.title}>{shortTitle}</span>
         <span className={styles.author}>{author}</span>

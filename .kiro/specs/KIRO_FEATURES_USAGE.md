@@ -467,6 +467,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: on Android, `speechSynthesis.pause()` does nothing, so a voice read on after the reader left the browser. Reading now pauses itself when the page is hidden. The sting's crack was measured as energy above 2 kHz and cut by 20 dB.
 - Verified: the trailer's device voice said only "Frankenstein. By Mary Wollstonecraft Shelley."; Candy with a natural voice had 0 to 5 ms between passages; double taps stepped the text 19, 22, 25, 28, 15; "detectives and murder mysteries" put mystery collections first in Picked for you; frames of the gentleman facing the reader through his bow.
 
+**2026-12-03, AI cover paintings and a recorded trailer voice.**
+
+- Built: Cloudflare Workers AI paints a cover for each book (FLUX.1 schnell) and records each trailer's voice-over (Deepgram Aura), once, within daily budgets, kept in the database for every reader after.
+- Challenge: the first painting printed the title on the art and misspelled the author, and kids' paintings added made-up words; the prompt now describes a wordless scene and leaves the title to the app's own type. The first painted covers also hid behind a 15-minute cached "not found", and a cover still waiting showed a broken-image icon on desktop; the missing answer is now re-checked each visit, and a painting shows only once it has loaded.
+- Verified: a local run made 44 paintings (about 22 KB each) and 11 voice lines; trailers played the recorded lines; screenshots of painted covers on the Vampires and Gothic shelves with the title in the app's type.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

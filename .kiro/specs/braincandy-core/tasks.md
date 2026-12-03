@@ -115,7 +115,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 12.6 Kids section for both looks
 - [x] 12.7 More scenery and more varied acting on the stage and in trailers
 - [x] 12.8 Your own books: attach your own audiobook file, and link a playlist (Spotify, Apple Music, YouTube, or any link)
-- [ ] 12.9 AI covers and AI trailer lines with Cloudflare Workers AI, within the free daily allowance (needs the owner's account ID and token)
+- [x] 12.9 AI cover paintings and a recorded trailer voice-over with Cloudflare Workers AI, within the free daily allowance (the trailer lines stay the book's own sentences)
 
 
 ## Round 5 (owner review, 2026-12-03)
