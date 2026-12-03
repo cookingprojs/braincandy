@@ -20,6 +20,27 @@
   aspect-ratio: 16 / 10;
 }
 
+/* In a shelf row: fills the opened card, the cover's height and twice its width. */
+.shelf {
+  width: 100%;
+  height: 100%;
+}
+
+.shelf .line {
+  font-size: 0.85rem;
+}
+
+.shelf .titleText {
+  font-size: 1.3rem;
+}
+
+.shelf .theatre {
+  right: 4%;
+  bottom: 8%;
+  left: auto;
+  width: 28%;
+}
+
 /* While the trailer loads, the cover fills the frame so nothing looks unfinished. */
 .waiting {
   display: grid;
