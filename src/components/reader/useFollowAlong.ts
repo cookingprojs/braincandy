@@ -3,6 +3,7 @@
 import { diagnose } from "@/lib/diagnostics";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Chapter } from "@/lib/content/types";
+import { prepareAhead } from "@/lib/audio/natural";
 import { speakSequence, unlockSpeech } from "@/lib/audio/speech";
 import { sentenceDurationMs } from "@/lib/reading/pace";
 import { firstSentenceFrom, nextSentence, sentenceAt, type SentencePosition } from "@/lib/reading/position";
@@ -97,6 +98,18 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
     finishedRef.current = finished;
   });
   const [run, setRun] = useState(0);
+  // Reading aloud stops when the page is hidden (another app, a locked screen): phones do
+  // not reliably pause a voice in the background. Play carries on from the same sentence.
+  useEffect(() => {
+    if (!narrating || !playing) return;
+    const onHide = () => document.visibilityState === "hidden" && setPlaying(false);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onHide);
+    };
+  }, [narrating, playing]);
   const waitingForMore = useRef(false);
   useEffect(() => {
     if (!narrating || !playing) return;
@@ -109,7 +122,16 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
     return speakSequence(
       list.map((p) => sentenceAt(all, p)),
       { rate: narrationRate, volume: narrationVolume, voiceName: narrationVoice },
-      (i) => setPosition(list[i]!),
+      (i) => {
+        setPosition(list[i]!);
+        // Near the end of this run, the natural voice prepares the start of the next one.
+        if (i === list.length - 4 || (list.length < 4 && i === 0)) {
+          const upcoming: string[] = [];
+          for (let p = nextSentence(all, list.at(-1)!); p && upcoming.length < 3; p = nextSentence(all, p))
+            upcoming.push(sentenceAt(all, p));
+          prepareAhead(narrationVoice, upcoming, narrationRate);
+        }
+      },
       () => {
         const next = nextSentence(chaptersRef.current, list.at(-1)!);
         if (next) {

@@ -19,6 +19,7 @@ import {
   stopTrailerSound,
   trailerMounted,
   useTrailerSoundOn,
+  useTrailerNaturalVoice,
   useTrailerVoiceOn,
   VOICE_PACE,
 } from "./trailerSound";
@@ -71,7 +72,9 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   const narratorOn = useTrailerVoiceOn();
   // With the voice-over on, lines stay longer so the voice can finish them.
   const canSpeak = useSpeechSupported();
-  const voice = narratorOn && canSpeak;
+  // Every line is read by a natural voice when one is on this device; otherwise only the title.
+  const natural = useTrailerNaturalVoice();
+  const voice = narratorOn && canSpeak && natural;
   const pace = voice ? VOICE_PACE : 1;
 
   const style = trailer ? TRAILER_STYLES[trailer.style] : null;
@@ -159,13 +162,14 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
           : "";
   const lineKey = phase.kind === "beat" ? `beat-${phase.index}` : phase.kind;
   useEffect(() => {
-    if (!playing || !voice || !lineText || !styleId) return;
+    const spoken = voice || (narratorOn && canSpeak && phase.kind === "title");
+    if (!playing || !spoken || !lineText || !styleId) return;
     // The narrator speaks first, as a hook, and the line follows; the line waits for the voice.
     voiceBusy.current = speakTrailerLine(player, lineText, styleId, () => {
       voiceBusy.current = false;
     });
     // lineKey marks a new line even when two lines read the same.
-  }, [playing, voice, lineText, lineKey, player, styleId]);
+  }, [playing, voice, narratorOn, canSpeak, phase.kind, lineText, lineKey, player, styleId]);
   useEffect(() => trailerMounted(), []);
 
   // The shot on screen: the current line's scene, or the opening scene for the title and readers.

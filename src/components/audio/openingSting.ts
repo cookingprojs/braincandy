@@ -6,7 +6,7 @@
  * the Opening sting switch at the bottom of Reading settings does (on by default). The file is
  * a recorded impact (see ASSETS.md), loaded ahead so it is never late.
  */
-const FILE = "/audio/stings/tadum.mp3";
+const FILE = "/audio/stings/tadum-bloom.mp3";
 /** How long the sting rings: scene sound waits this long before coming in. */
 export const STING_SECONDS = 2.8;
 
