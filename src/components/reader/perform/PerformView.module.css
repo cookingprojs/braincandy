@@ -166,3 +166,20 @@
     animation-duration: 0.3s;
   }
 }
+
+/* A short notice on the stage, for example when the voice needs a tap to start. */
+.notice {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  z-index: 12;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: rgba(8, 10, 18, 0.8);
+  color: #f4efe4;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

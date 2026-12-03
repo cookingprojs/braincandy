@@ -73,6 +73,24 @@ export function useVoices(): SpeechSynthesisVoice[] {
   return useSyncExternalStore(subscribe, readVoices, () => cachedVoices);
 }
 
+/**
+ * Phones (Safari on iPhone in particular) let a page speak only if speaking starts from a
+ * tap. Call this from the tap that turns narration on or resumes it: it speaks a silent
+ * utterance there, which unlocks the voice for the sentences that follow.
+ */
+let unlocked = false;
+export function unlockSpeech(): void {
+  if (!speechSupported() || unlocked) return;
+  try {
+    const silent = new SpeechSynthesisUtterance(" ");
+    silent.volume = 0;
+    window.speechSynthesis.speak(silent);
+    unlocked = true;
+  } catch {
+    // Narration then reports that the voice could not start.
+  }
+}
+
 export interface SpeakOptions {
   rate: number;
   volume: number;
@@ -80,10 +98,16 @@ export interface SpeakOptions {
 }
 
 /**
- * Speaks one sentence. Calls `onDone` when it has been spoken (not when it is cancelled).
- * Returns a function that stops it.
+ * Speaks one sentence. Calls `onDone` when it has been spoken (not when it is cancelled), and
+ * `onBlocked` if the device refuses to speak (it needs a tap first). Returns a function that
+ * stops it.
  */
-export function speakSentence(text: string, options: SpeakOptions, onDone: () => void): () => void {
+export function speakSentence(
+  text: string,
+  options: SpeakOptions,
+  onDone: () => void,
+  onBlocked?: () => void,
+): () => void {
   if (!speechSupported() || !text.trim()) {
     const timer = setTimeout(onDone, 0);
     return () => clearTimeout(timer);
@@ -99,12 +123,24 @@ export function speakSentence(text: string, options: SpeakOptions, onDone: () =>
   utterance.volume = options.volume;
   let cancelled = false;
   utterance.onend = () => !cancelled && onDone();
-  // A voice error should not stall the reading: move on as if it had been spoken.
-  utterance.onerror = (e) => !cancelled && e.error !== "canceled" && e.error !== "interrupted" && onDone();
-  synth.cancel();
-  synth.speak(utterance);
+  utterance.onerror = (e) => {
+    if (cancelled || e.error === "canceled" || e.error === "interrupted") return;
+    // The device needs a tap before it speaks: stop and say so, rather than racing ahead silently.
+    if (e.error === "not-allowed") {
+      unlocked = false;
+      onBlocked?.();
+      return;
+    }
+    // Any other voice error should not stall the reading: move on as if it had been spoken.
+    onDone();
+  };
+  // Android drops a sentence spoken in the same moment as a cancel, so speak a beat later.
+  const busy = synth.speaking || synth.pending;
+  if (busy) synth.cancel();
+  const timer = setTimeout(() => !cancelled && synth.speak(utterance), busy ? 80 : 0);
   return () => {
     cancelled = true;
+    clearTimeout(timer);
     synth.cancel();
   };
 }

@@ -108,9 +108,18 @@ export function Reader({ bookId, title, author }: ReaderProps) {
       setDownload({ target, megabytes: 0, state: { kind: "unavailable" }, open: true });
       return;
     }
-    // The browser downloads a built-in language once, and only after the reader's tap.
-    void prepareTranslation(target);
+    // The browser downloads a built-in language once, and only after the reader's tap. If
+    // its translator fails to start (some phones), the reader is offered the device model.
     setTranslating(true);
+    if (plan.kind === "built-in")
+      void prepareTranslation(target).then(async (ok) => {
+        if (ok) return;
+        const next = await translationPlan(target);
+        if (next.kind === "device" && !next.downloaded) {
+          setTranslating(false);
+          setDownload({ target, megabytes: next.megabytes, state: { kind: "ask" }, open: true });
+        }
+      });
   }, []);
   const toggleTranslation = () => {
     if (translating) setTranslating(false);
@@ -299,6 +308,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
             onStop={follow.stop}
             narrating={follow.narrating}
             onNarrate={canListen ? follow.setNarrating : undefined}
+            notice={follow.voiceBlocked ? "Tap play to start the voice." : null}
           />
         ) : null}
         <MilestoneChip milestone={milestone} />

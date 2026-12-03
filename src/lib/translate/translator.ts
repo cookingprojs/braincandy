@@ -156,6 +156,9 @@ function translatorFor(target: string, onProgress?: (share: number) => void): Pr
  * model is used only once the reader has downloaded it. `priority` says how far the
  * paragraph is from the reader's view (smaller is sooner).
  */
+/** A paragraph that is not translated within this long shows as unavailable instead of waiting forever. */
+const PARAGRAPH_TIMEOUT_MS = 60_000;
+
 export function translate(text: string, target: string, priority: () => number = () => 0): Promise<string | null> {
   const key = `${target}\u0000${text}`;
   let job = results.get(key);
@@ -168,6 +171,8 @@ export function translate(text: string, target: string, priority: () => number =
         return null;
       })
       .catch(() => null);
+    const slow = new Promise<null>((resolve) => setTimeout(() => resolve(null), PARAGRAPH_TIMEOUT_MS));
+    job = Promise.race([job, slow]);
     results.set(key, job);
     void job.then((r) => r === null && results.delete(key));
   }
@@ -180,7 +185,13 @@ export function translate(text: string, target: string, priority: () => number =
  */
 export async function prepareTranslation(target: string, onProgress?: (share: number) => void): Promise<boolean> {
   const plan = await translationPlan(target);
-  if (plan.kind === "built-in") return translatorFor(target, onProgress).then(Boolean);
+  if (plan.kind === "built-in") {
+    if (await translatorFor(target, onProgress).then(Boolean)) return true;
+    // Some phones list a built-in translator that then fails to start. From now on this
+    // language uses the model on the device instead (after the reader agrees to it).
+    builtIn.set(target, Promise.resolve(false));
+    return false;
+  }
   if (plan.kind === "device") return loadDeviceModel(target, onProgress);
   return false;
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Chapter } from "@/lib/content/types";
-import { rateForPace, speakSentence } from "@/lib/audio/speech";
+import { rateForPace, speakSentence, unlockSpeech } from "@/lib/audio/speech";
 import { sentenceDurationMs } from "@/lib/reading/pace";
 import { firstSentenceFrom, nextSentence, sentenceAt, type SentencePosition } from "@/lib/reading/position";
 import { updateSettings, useReaderSettings } from "@/lib/reading/settings";
@@ -22,6 +22,8 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
   const [active, setActive] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState<SentencePosition | null>(null);
+  /** Set when the device refused to speak; the reader taps play to start the voice. */
+  const [voiceBlocked, setVoiceBlocked] = useState(false);
 
   const fromView = useCallback((): SentencePosition | null => {
     const top = view.current?.topBlock();
@@ -29,6 +31,9 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
   }, [chapters, view]);
 
   const play = useCallback(() => {
+    // Called from the reader's tap, which is when phones allow the voice to start.
+    unlockSpeech();
+    setVoiceBlocked(false);
     setPosition((p) => p ?? fromView());
     setPlaying(true);
   }, [fromView]);
@@ -87,6 +92,10 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
       sentence,
       { rate: rateForPace(pace), volume: narrationVolume, voiceName: narrationVoice },
       () => advanceRef.current(),
+      () => {
+        setPlaying(false);
+        setVoiceBlocked(true);
+      },
     );
   }, [narrating, playing, position, sentence, pace, narrationVolume, narrationVoice]);
 
@@ -101,6 +110,7 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
     position,
     pace,
     narrating,
+    voiceBlocked,
     start,
     listen,
     stop,
