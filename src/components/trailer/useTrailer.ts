@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { TrailerData } from "@/lib/trailers/build";
+import { TRAILER_VERSION, type TrailerData } from "@/lib/trailers/build";
 
 const cache = new Map<string, Promise<TrailerData | null>>();
 
@@ -9,7 +9,8 @@ const cache = new Map<string, Promise<TrailerData | null>>();
 export function loadTrailer(bookId: string): Promise<TrailerData | null> {
   let job = cache.get(bookId);
   if (!job) {
-    job = fetch(`/api/books/${encodeURIComponent(bookId)}/trailer`)
+    // The format version is in the URL, so cached copies of an older format are never used.
+    job = fetch(`/api/books/${encodeURIComponent(bookId)}/trailer?v=${TRAILER_VERSION}`)
       .then((r) => (r.ok ? (r.json() as Promise<TrailerData>) : null))
       .catch(() => null);
     cache.set(bookId, job);
