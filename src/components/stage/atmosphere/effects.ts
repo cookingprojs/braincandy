@@ -1,3 +1,4 @@
+import { feel } from "@/lib/haptics";
 import type { EffectId } from "@/lib/stage/atmosphere-recipes";
 
 /**
@@ -217,6 +218,8 @@ function lightning(): Effect {
       if (level < 0.6) return;
       if (time > next) {
         flash = 1;
+        // The thunder follows the flash, and the phone rumbles with it.
+        setTimeout(() => feel("thunder"), 600);
         next = time + 4 + rand() * 6;
         let x = 0.2 + rand() * 0.6;
         bolt = [[x, 0]];
