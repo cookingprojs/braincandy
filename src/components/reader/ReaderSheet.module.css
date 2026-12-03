@@ -85,3 +85,83 @@
     animation: none;
   }
 }
+
+/*
+  The haunted panel, in the Kiroween look only: a cobweb strung across the top corner, the
+  warm flicker of the pumpkin sitting on the title, and fog drifting along the bottom.
+*/
+:global(:root[data-look="kiroween"]) .haunted {
+  background: radial-gradient(70% 26% at 12% 0%, rgba(255, 140, 40, 0.16), transparent 70%), var(--bg-raised);
+}
+
+:global(:root[data-look="kiroween"]) .haunted::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 120px;
+  height: 120px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none' stroke='%23a99bc4' stroke-width='0.5'%3E%3Cpath d='M60 0L0 60M60 0L20 60M60 0L0 20M60 0L40 60M60 0L0 40'/%3E%3Cpath d='M52 0q0 8 8 8M42 0q-1 17 18 18M30 0q-2 28 30 30M18 0q-3 40 42 42M6 0q-4 52 54 54'/%3E%3C/svg%3E")
+    no-repeat top right / contain;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+:global(:root[data-look="kiroween"]) .haunted::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60%;
+  height: 140px;
+  background: radial-gradient(50% 60% at 20% 0%, rgba(255, 170, 70, 0.14), transparent 70%);
+  pointer-events: none;
+  animation: candle 3.2s ease-in-out infinite;
+}
+
+/* Fog stays at the bottom edge while the settings scroll under it. */
+.fog {
+  position: sticky;
+  bottom: calc(-1 * var(--space-6) - env(safe-area-inset-bottom));
+  flex: none;
+  height: 56px;
+  margin: calc(-1 * var(--space-4) - 56px) calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+  background:
+    radial-gradient(40% 70% at 20% 100%, rgba(200, 190, 230, 0.22), transparent 70%),
+    radial-gradient(45% 80% at 75% 100%, rgba(200, 190, 230, 0.18), transparent 70%);
+  background-size: 200% 100%;
+  pointer-events: none;
+  animation: fog 14s ease-in-out infinite alternate;
+}
+
+@keyframes candle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes fog {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root[data-look="kiroween"]) .haunted::after,
+  .fog {
+    animation: none;
+  }
+}

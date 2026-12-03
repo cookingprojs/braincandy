@@ -1,6 +1,6 @@
 "use client";
 
-import { HeadingDecor } from "@/components/brand/HeadingDecor";
+import { HauntedHeading, type Haunt } from "@/components/brand/HauntedHeading";
 import { Minus, Plus } from "@/components/brand/icons";
 import {
   AUDIOBOOK_NARRATOR,
@@ -134,12 +134,20 @@ function Choice<T extends string>({
 }
 
 /** Reading settings: reading mode, full screen, text size, font, spacing, page width, and reading theme. Changes apply at once. */
-/** A small section heading inside the settings, with its Halloween touch in the Kiroween look. */
+/** Who lives on each section heading in the Kiroween look; no two the same. */
+const SECTION_HAUNTS: Record<string, Haunt> = {
+  Page: "spider",
+  Candy: "cat",
+  Voice: "ghost",
+  Translation: "web",
+  Sound: "bat",
+};
+
+/** A small section heading inside the settings, with a creature living on it in the Kiroween look. */
 function Section({ title }: { title: string }) {
   return (
     <h3 className={styles.section}>
-      {title}
-      <HeadingDecor text={title} />
+      <HauntedHeading text={title} haunt={SECTION_HAUNTS[title] ?? "spider"} />
     </h3>
   );
 }
@@ -162,7 +170,14 @@ export function ReaderSettingsPanel({
   const voice = pickVoice(voices, settings.narrationVoice);
 
   return (
-    <ReaderSheet id="reader-settings" title="Reading settings" closeLabel="Close reading settings" onClose={onClose}>
+    <ReaderSheet
+      id="reader-settings"
+      title="Reading settings"
+      closeLabel="Close reading settings"
+      onClose={onClose}
+      haunt="pumpkin"
+      haunted
+    >
       <Section title="Page" />
       <Choice
         label="Reading mode"

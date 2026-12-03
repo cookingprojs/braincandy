@@ -1,5 +1,6 @@
 "use client";
 
+import { HauntedHeading, type Haunt } from "@/components/brand/HauntedHeading";
 import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import { X } from "@/components/brand/icons";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -7,7 +8,9 @@ import styles from "./ReaderSheet.module.css";
 
 /**
  * A panel over the page: a bottom sheet on phones, a dropdown card on wide screens.
- * Closes with its close button, the Escape key, or a tap outside.
+ * Closes with its close button, the Escape key, or a tap outside. `haunt` gives the title a
+ * creature that lives on it; `haunted` dresses the whole panel in the Kiroween look
+ * (cobwebs, a pumpkin's glow, drifting fog).
  */
 export function ReaderSheet({
   id,
@@ -15,12 +18,16 @@ export function ReaderSheet({
   closeLabel,
   onClose,
   children,
+  haunt,
+  haunted = false,
 }: {
   id: string;
   title: string;
   closeLabel: string;
   onClose: () => void;
   children: ReactNode;
+  haunt?: Haunt;
+  haunted?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement | null>(null);
 
@@ -39,11 +46,17 @@ export function ReaderSheet({
         if (e.target === dialog.current) dialog.current?.close();
       }}
     >
-      <div className={styles.panel}>
+      <div className={`${styles.panel} ${haunted ? styles.haunted : ""}`}>
         <header className={styles.header}>
           <h2 id={`${id}-title`} className={styles.title}>
-            {title}
-            <HeadingDecor text={title} />
+            {haunt ? (
+              <HauntedHeading text={title} haunt={haunt} />
+            ) : (
+              <>
+                {title}
+                <HeadingDecor text={title} />
+              </>
+            )}
           </h2>
           <button
             type="button"
@@ -55,6 +68,7 @@ export function ReaderSheet({
           </button>
         </header>
         {children}
+        {haunted ? <div className={`bc-holiday ${styles.fog}`} aria-hidden="true" /> : null}
       </div>
     </dialog>
   );
