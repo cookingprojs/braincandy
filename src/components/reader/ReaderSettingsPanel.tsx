@@ -16,7 +16,6 @@ import {
   type ReaderWidth,
 } from "@/lib/reading/settings";
 import { CandyIcon } from "@/components/brand/CandyIcon";
-import { playOpeningSting, STINGS, type StingId } from "@/components/audio/openingSting";
 import { PACE, stepPace } from "@/lib/reading/pace";
 import { pickVoice, unlockSpeech, useSpeechSupported, useVoices } from "@/lib/audio/speech";
 import {
@@ -28,7 +27,7 @@ import {
   prepareNaturalVoice,
   useNaturalState,
 } from "@/lib/audio/natural";
-import { defaultTarget, languagesOffered } from "@/lib/translate/translator";
+import { languagesOffered } from "@/lib/translate/translator";
 import { useTranslationUsable } from "@/components/translate/useTranslationUsable";
 import { ReaderSheet } from "./ReaderSheet";
 import { useFullscreen } from "./useFullscreen";
@@ -164,6 +163,8 @@ function Section({ title }: { title: string }) {
 }
 
 const noSubscribe = () => () => {};
+/** The "Read in" choice for the book's own text. */
+const ORIGINAL = "original";
 
 /**
  * Under the narrator list when a natural voice is chosen: the download it needs (asked once,
@@ -210,7 +211,7 @@ export function ReaderSettingsPanel({
   onClose: () => void;
   hasAudiobook?: boolean;
   /** Translation on or off, the same switch as in the menu. */
-  translation?: { on: boolean; toggle: () => void };
+  translation?: { on: boolean; target: string; choose: (code: string | null) => void };
   /** Scene sound and music on or off. */
   sound?: { on: boolean; toggle: () => void };
 }) {
@@ -393,18 +394,15 @@ export function ReaderSettingsPanel({
       ) : null}
       <Section title="Translation" />
       {canTranslate && translation ? (
-        <Toggle label="Translate" on={translation.on} onChange={translation.toggle} />
-      ) : null}
-      {canTranslate ? (
+        // One list: the book's own English, or a language to read it in.
         <label className={styles.field}>
-          <span className={styles.label}>Translate into</span>
+          <span className={styles.label}>Read in</span>
           <select
             className={styles.select}
-            value={
-              languagesOffered().some((l) => l.code === settings.translateTo) ? settings.translateTo : defaultTarget()
-            }
-            onChange={(e) => updateSettings({ translateTo: e.target.value })}
+            value={translation.on ? translation.target : ORIGINAL}
+            onChange={(e) => translation.choose(e.target.value === ORIGINAL ? null : e.target.value)}
           >
+            <option value={ORIGINAL}>English (original)</option>
             {languagesOffered().map((l) => (
               <option key={l.code} value={l.code}>
                 {l.name}
@@ -442,27 +440,11 @@ export function ReaderSettingsPanel({
           }}
         />
       ) : null}
-      <label className={styles.field}>
-        <span className={styles.label}>Opening sting</span>
-        <select
-          className={styles.select}
-          value={settings.openingSting ? settings.stingSound : "off"}
-          onChange={(e) => {
-            const choice = e.target.value;
-            if (choice === "off") return updateSettings({ openingSting: false });
-            updateSettings({ openingSting: true, stingSound: choice });
-            // A taste of the chosen sting, from the reader's own tap.
-            void playOpeningSting(choice as StingId);
-          }}
-        >
-          {STINGS.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-          <option value="off">Off</option>
-        </select>
-      </label>
+      <Toggle
+        label="Opening sting"
+        on={settings.openingSting}
+        onChange={(openingSting) => updateSettings({ openingSting })}
+      />
       <p className={styles.credits}>
         Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Thunder by Gregor Quendel, CC BY 4.0. Opening stings by
         AudioPapkin, Terry93D, and Qvantor (Freesound), CC0. Other sounds are CC0. Natural voices by Piper (MIT),

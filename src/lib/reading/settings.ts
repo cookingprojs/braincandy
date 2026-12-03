@@ -42,8 +42,6 @@ export interface ReaderSettings {
   sceneSound: boolean;
   /** The "ta-dummm" as the Candy curtains part. On by default, separate from scene sound. */
   openingSting: boolean;
-  /** Which recorded sting plays (see openingSting.ts). */
-  stingSound: string;
   /** The reader opens in full screen (from the first tap, as browsers require). */
   fullScreen: boolean;
   /** Background music volume, 0 to 1. */
@@ -95,7 +93,6 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   soundVolume: 0.05,
   sceneSound: true,
   openingSting: true,
-  stingSound: "impact",
   musicVolume: 0.1,
   volumesChosen: false,
   fullScreen: true,
@@ -159,7 +156,6 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
         : DEFAULT_SETTINGS.soundVolume,
     sceneSound: flag(v.sceneSound, DEFAULT_SETTINGS.sceneSound),
     openingSting: flag(v.openingSting, DEFAULT_SETTINGS.openingSting),
-    stingSound: oneOf(v.stingSound, ["impact", "timpani", "reveal"], DEFAULT_SETTINGS.stingSound),
     musicVolume:
       v.volumesChosen === true
         ? clampTo(v.musicVolume, LIMITS.musicVolume, DEFAULT_SETTINGS.musicVolume)
