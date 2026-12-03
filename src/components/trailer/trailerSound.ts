@@ -179,15 +179,62 @@ export function stopTrailerSound(player: string): void {
  * before. `onEnd` tells the player when the voice has finished, so the next line waits for it.
  */
 let stopVoice: (() => void) | null = null;
-export function speakTrailerLine(player: string, text: string, style: TrailerStyleId, onEnd: () => void): boolean {
-  if (!currentVoice() || owner !== player || !speechSupported()) return false;
+export function speakTrailerLine(
+  player: string,
+  text: string,
+  style: TrailerStyleId,
+  onEnd: () => void,
+  line?: { bookId: string; index: number; fallback: boolean },
+): boolean {
+  if (!currentVoice() || owner !== player) return false;
   stopVoice?.();
   engine?.setDucked(true);
-  const voice = VOICE_FOR_STYLE[style];
   const finish = () => {
     engine?.setDucked(false);
     onEnd();
   };
+  // The trailer's own recorded voice-over line (Workers AI), when there is one.
+  if (line) {
+    let cancelled = false;
+    let audio: HTMLAudioElement | null = null;
+    let stopFallback: (() => void) | null = null;
+    void voiceLine(line.bookId, line.index).then((url) => {
+      if (cancelled) return;
+      if (url) {
+        audio = new Audio(url);
+        audio.onended = finish;
+        audio.onerror = finish;
+        void audio.play().catch(finish);
+      } else if (line.fallback && speechSupported()) stopFallback = deviceLine(text, style, finish);
+      else finish();
+    });
+    stopVoice = () => {
+      cancelled = true;
+      audio?.pause();
+      stopFallback?.();
+      engine?.setDucked(false);
+      stopVoice = null;
+      onEnd();
+    };
+    return true;
+  }
+  if (!speechSupported()) {
+    engine?.setDucked(false);
+    return false;
+  }
+  const cancel = deviceLine(text, style, finish);
+  stopVoice = () => {
+    cancel();
+    engine?.setDucked(false);
+    stopVoice = null;
+    onEnd();
+  };
+  return true;
+}
+
+/** A line read on the device: the natural voice if downloaded, otherwise the device's own voice. */
+function deviceLine(text: string, style: TrailerStyleId, finish: () => void): () => void {
+  const voice = VOICE_FOR_STYLE[style];
   // A natural voice on this device reads trailers; otherwise the device voice (used only for the title).
   const natural = trailerNaturalVoice(currentSettings().narrationVoice);
   const cancel = speakSentence(
@@ -201,13 +248,45 @@ export function speakTrailerLine(player: string, text: string, style: TrailerSty
     finish,
     finish,
   );
-  stopVoice = () => {
-    cancel();
-    engine?.setDucked(false);
-    stopVoice = null;
-    onEnd();
-  };
-  return true;
+  return cancel;
+}
+
+/**
+ * Recorded voice-over lines from the server (Workers AI, made once per line and kept), as
+ * object URLs. A line the server does not have yet is null, and the device reads instead.
+ */
+const lines = new Map<string, Promise<string | null>>();
+/** Books whose trailer has a recorded voice-over. */
+const recorded = new Set<string>();
+export function voiceLine(bookId: string, index: number): Promise<string | null> {
+  const key = `${bookId}:${index}`;
+  let line = lines.get(key);
+  if (!line) {
+    line = fetch(`/api/books/${encodeURIComponent(bookId)}/trailer/voice/${index}`)
+      .then(async (r) => {
+        if (!r.ok) return null;
+        if (!recorded.has(bookId)) {
+          recorded.add(bookId);
+          listeners.forEach((n) => n());
+        }
+        return URL.createObjectURL(await r.blob());
+      })
+      .catch(() => null);
+    lines.set(key, line);
+  }
+  return line;
+}
+
+/** Whether this book's trailer has a recorded voice-over (known after its first line loads). */
+export function useRecordedVoice(bookId: string): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      listeners.add(notify);
+      return () => listeners.delete(notify);
+    },
+    () => recorded.has(bookId),
+    () => false,
+  );
 }
 
 /**

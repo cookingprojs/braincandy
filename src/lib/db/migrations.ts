@@ -39,4 +39,21 @@ export const MIGRATIONS: Migration[] = [
       )`,
     ],
   },
+  {
+    id: "2026-12-03-ai-media",
+    // Cover paintings and trailer voice-over lines made once with Cloudflare Workers AI and
+    // kept, so every reader after the first gets them without new work. Read by primary key.
+    statements: [
+      `CREATE TABLE IF NOT EXISTS ai_covers (
+        book_id TEXT PRIMARY KEY,
+        image BLOB NOT NULL,
+        created_at INTEGER NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS ai_voice (
+        key TEXT PRIMARY KEY,
+        audio BLOB NOT NULL,
+        created_at INTEGER NOT NULL
+      )`,
+    ],
+  },
 ];
