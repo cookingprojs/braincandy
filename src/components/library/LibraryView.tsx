@@ -1,5 +1,7 @@
 "use client";
 
+import { useTreats } from "@/lib/reading/treats";
+
 import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
@@ -39,7 +41,13 @@ function Shelf({ title, children, empty }: { title: string; children: React.Reac
 export function LibraryView({ look }: { look: ThemeLook }) {
   const saved = useSavedBooks();
   const downloads = Object.entries(useDownloads()).sort((a, b) => b[1].at - a[1].at);
-  const reading = useSyncExternalStore(subscribeToStorage, progressSnapshot, () => NO_PROGRESS).filter((p) => p.title);
+  // Books read to the end move from "Continue reading" to "Completed".
+  const treats = useTreats();
+  const done = (id: string) => treats.books[id]?.finished === true;
+  const reading = useSyncExternalStore(subscribeToStorage, progressSnapshot, () => NO_PROGRESS).filter(
+    (p) => p.title && !done(p.bookId),
+  );
+  const completed = Object.entries(treats.books).filter(([, b]) => b.finished);
   const theme = look === "kiroween" ? "kiroween" : "standard";
 
   return (
@@ -62,6 +70,19 @@ export function LibraryView({ look }: { look: ThemeLook }) {
           </li>
         ))}
       </Shelf>
+      {completed.length ? (
+        <Shelf title="Completed" empty="">
+          {completed.map(([id, b]) => (
+            <li key={id}>
+              <Link href={`/${isOwnBook(id) ? "mine" : "book"}/${encodeURIComponent(id)}`} className={styles.book}>
+                <BookCover bookId={id} title={b.title} author={b.author} theme={theme} size="small" />
+                <span className={styles.bookTitle}>{b.title.split(/[;:]/)[0]}</span>
+                <span className={styles.bookMeta}>Finished</span>
+              </Link>
+            </li>
+          ))}
+        </Shelf>
+      ) : null}
       <Shelf title="Saved" empty="Tap the bookmark on any book to save it here.">
         {saved.map((b) => (
           <li key={b.id}>

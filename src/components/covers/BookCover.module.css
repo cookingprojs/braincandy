@@ -84,3 +84,68 @@
 .small .author {
   font-size: 0.55rem;
 }
+
+/* Kids' covers: a picture book, with a filled, bouncy motif and rounded, chunky type. */
+.kids {
+  border-radius: 18px;
+  background:
+    radial-gradient(60% 40% at 80% 12%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(14px 14px at 18% 82%, rgba(255, 255, 255, 0.35) 98%, transparent),
+    radial-gradient(10px 10px at 84% 70%, rgba(255, 255, 255, 0.35) 98%, transparent), var(--cover-bg);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.85) inset,
+    0 10px 24px rgba(0, 0, 0, 0.3);
+}
+
+.kids::after {
+  background-image: none;
+}
+
+.kids .motif {
+  width: 62%;
+  margin-top: 6%;
+  fill: var(--cover-accent);
+  stroke: color-mix(in srgb, var(--cover-ink) 70%, transparent);
+  stroke-width: 2.6;
+  animation: kidsBounce 2.4s ease-in-out infinite;
+}
+
+.kids .title {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.kids .author {
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.string,
+.rays,
+.smile {
+  fill: none;
+}
+
+.shine {
+  fill: rgba(255, 255, 255, 0.55);
+  stroke: none;
+}
+
+.eye {
+  fill: color-mix(in srgb, var(--cover-ink) 80%, transparent);
+  stroke: none;
+}
+
+@keyframes kidsBounce {
+  50% {
+    transform: translateY(-4%) rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kids .motif {
+    animation: none;
+  }
+}

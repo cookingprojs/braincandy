@@ -10,6 +10,8 @@ interface BookCoverProps {
   size?: "small" | "large";
   /** Shows the Popular mark. */
   popular?: boolean;
+  /** A bright picture-book cover, for the kids' shelves. */
+  kids?: boolean;
 }
 
 const MAX_COVER_TITLE = 60;
@@ -53,6 +55,35 @@ function Motif({ motif }: { motif: CoverStyle["motif"] }) {
       return <path d="M24 74C24 44 46 24 78 22c0 32-20 52-50 52zM28 70l40-40" />;
     case "star":
       return <path d="M50 18l8 22 22 2-17 14 6 22-19-12-19 12 6-22-17-14 22-2z" />;
+    case "balloon":
+      return (
+        <>
+          <ellipse cx="50" cy="38" rx="17" ry="21" />
+          <path d="M47 59h6l-3 4zM50 63q-6 9 2 17" className={styles.string} />
+          <ellipse cx="44" cy="30" rx="4" ry="6" className={styles.shine} />
+        </>
+      );
+    case "kite":
+      return (
+        <>
+          <path d="M50 14l18 24-18 26-18-26z" />
+          <path d="M50 64q-8 6 0 12t0 12" className={styles.string} />
+          <path d="M32 38h36M50 14v50" className={styles.string} />
+        </>
+      );
+    case "sun":
+      return (
+        <>
+          <circle cx="50" cy="44" r="16" />
+          <path
+            d="M50 16v8M50 64v8M22 44h8M70 44h8M30 24l6 6M64 58l6 6M70 24l-6 6M36 58l-6 6"
+            className={styles.rays}
+          />
+          <path d="M43 48q7 6 14 0" className={styles.smile} />
+          <circle cx="44" cy="40" r="1.8" className={styles.eye} />
+          <circle cx="56" cy="40" r="1.8" className={styles.eye} />
+        </>
+      );
   }
 }
 
@@ -67,12 +98,13 @@ export function BookCover({
   theme = "standard",
   size = "large",
   popular = false,
+  kids = false,
 }: BookCoverProps) {
-  const style = coverStyle(bookId, theme);
+  const style = coverStyle(bookId, kids ? "kids" : theme);
   const shortTitle = coverTitle(title);
   return (
     <div
-      className={`${styles.cover} ${styles[size]}`}
+      className={`${styles.cover} ${styles[size]} ${kids ? styles.kids : ""}`}
       style={
         {
           "--cover-bg": style.background,

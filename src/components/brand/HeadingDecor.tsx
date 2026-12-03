@@ -162,6 +162,7 @@ const CHOSEN: Record<string, Design> = {
   Library: "eyeball",
   "Continue reading": "broom",
   Saved: "candycorn",
+  Completed: "hat",
   Downloaded: "spiderweb",
   "Your own books": "potion",
   "More to discover": "moon",

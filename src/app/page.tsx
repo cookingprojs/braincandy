@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { FeedView } from "@/components/discover/FeedView";
+import { ForYou } from "@/components/home/ForYou";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HOME_LAYOUT_SCRIPT } from "@/components/home/HomeLayoutToggle";
 import { AddOwnBookButton } from "@/components/library/AddOwnBookButton";
@@ -53,6 +54,7 @@ export default async function DiscoverPage() {
         <div className={styles.addOwn}>
           <AddOwnBookButton variant="button" />
         </div>
+        <ForYou look={theme.look} />
         {home.shelves.map((shelf, index) => (
           <ShelfRow
             key={shelf.id}
@@ -60,6 +62,7 @@ export default async function DiscoverPage() {
             title={shelf.title}
             books={shelf.books.map(toFeedBook)}
             look={theme.look}
+            kids={shelf.id === "kids"}
           />
         ))}
         <MoreToDiscover look={theme.look} startOffset={GRID_START} />

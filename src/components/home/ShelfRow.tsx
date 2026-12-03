@@ -17,6 +17,8 @@ interface ShelfRowProps {
   books: FeedBook[];
   look: ThemeLook;
   index: number;
+  /** The kids' shelf: picture-book covers. */
+  kids?: boolean;
 }
 
 /** After the reader stops scrolling a shelf for this long, the first book in view plays its trailer. */
@@ -30,7 +32,7 @@ const HOVER_MS = 600;
  * that book's cover opens into its trailer, in place; only one trailer plays on the page at
  * a time, and it stops when its shelf leaves the screen. Tapping a cover opens the book.
  */
-export function ShelfRow({ title, books, look, index }: ShelfRowProps) {
+export function ShelfRow({ title, books, look, index, kids = false }: ShelfRowProps) {
   const track = useRef<HTMLUListElement | null>(null);
   const [canBack, setCanBack] = useState(false);
   const [canForward, setCanForward] = useState(false);
@@ -152,6 +154,7 @@ export function ShelfRow({ title, books, look, index }: ShelfRowProps) {
                       theme={theme}
                       size="small"
                       popular={book.popular}
+                      kids={kids}
                     />
                   </Link>
                 )}

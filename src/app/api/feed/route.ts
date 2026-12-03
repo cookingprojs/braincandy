@@ -16,9 +16,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const params = request.nextUrl.searchParams;
   const offset = Math.max(0, Number(params.get("offset")) || 0);
   const limit = Math.min(MAX_LIMIT, Math.max(1, Number(params.get("limit")) || 8));
+  // What the reader said they like (kept on their device), at most 200 characters.
+  const like = (params.get("like") ?? "").slice(0, 200);
   const theme = await currentTheme();
 
-  const page = await feedPage(theme.id, offset, limit);
+  const page = await feedPage(theme.id, offset, limit, like);
   if (page.poolSize < offset + limit + AHEAD) {
     after(() => topUpPool(theme.id, theme.recommendationTags, offset + limit + AHEAD).catch(() => undefined));
   }
