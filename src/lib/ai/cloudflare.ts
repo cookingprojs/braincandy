@@ -6,8 +6,18 @@
  */
 const TIMEOUT_MS = 25_000;
 
+/**
+ * When Cloudflare says the day's free allowance is used up, no more calls are made until the
+ * next UTC day, when it resets (per server instance; the daily budgets cap the rest).
+ */
+let restingUntil = 0;
+function nextUtcDay(): number {
+  const now = new Date();
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+}
+
 export function aiConfigured(): boolean {
-  return Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_AI_TOKEN);
+  return Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_AI_TOKEN) && Date.now() >= restingUntil;
 }
 
 async function run(model: string, input: Record<string, unknown>): Promise<Response> {
@@ -20,6 +30,7 @@ async function run(model: string, input: Record<string, unknown>): Promise<Respo
     body: JSON.stringify(input),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (response.status === 429) restingUntil = nextUtcDay();
   if (!response.ok) throw new Error(`Workers AI answered ${response.status}.`);
   return response;
 }
