@@ -143,7 +143,7 @@ export function ShelfRow({ title, books, look, index, kids = false }: ShelfRowPr
               >
                 {playing ? (
                   <div className={styles.trailer}>
-                    <TrailerPlayer book={book} look={look} variant="shelf" active />
+                    <TrailerPlayer book={book} look={look} variant="shelf" active kids={kids} />
                   </div>
                 ) : (
                   <Link href={href} className={styles.coverLink}>

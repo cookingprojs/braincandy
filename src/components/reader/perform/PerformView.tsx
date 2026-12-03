@@ -51,6 +51,8 @@ interface PerformViewProps extends ReaderViewProps {
   onFoley(foley: FoleyId | null): void;
   /** Called as the curtains part, for the opening sting. */
   onCurtainsOpen(): void;
+  /** Scene sound and music on or off, offered with the stage's left controls. */
+  sound?: { on: boolean; toggle(): void };
   /** What kind of book this is, so the stage fits it. */
   character: BookCharacter;
 }
@@ -100,6 +102,7 @@ export function PerformView({
   onFoley,
   onCurtainsOpen,
   character,
+  sound,
 }: PerformViewProps) {
   const settings = useReaderSettings();
   const reducedMotion = useReducedMotion();
@@ -578,6 +581,7 @@ export function PerformView({
         onRight={(candyRight) => updateSettings({ candyRight })}
         adjusting={adjusting}
         flash={flash}
+        sound={sound}
       />
     </main>
   );

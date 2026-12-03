@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines, Gauge, Headphones, Music, Pause, Play, Sun } from "@/components/brand/icons";
+import { AudioLines, Gauge, Headphones, Music, Pause, Play, Sun, Volume2, VolumeX } from "@/components/brand/icons";
 import type { CandyLeftControl, CandyRightControl } from "@/lib/reading/settings";
 import { pagesFor, treatsFor, useTreats } from "@/lib/reading/treats";
 import { CandyIcon } from "@/components/brand/CandyIcon";
@@ -42,6 +42,8 @@ interface StageControlsProps {
   adjusting: Adjusting | null;
   /** Briefly shows a pause or play mark after a tap; a new id shows it again. */
   flash: { kind: "pause" | "play"; id: number } | null;
+  /** Scene sound and music on or off: a switch under the left-side icons. */
+  sound?: { on: boolean; toggle(): void };
 }
 
 /** While paused, how much the reader has read: treats and pages, since Candy shows no page numbers. */
@@ -65,7 +67,9 @@ function Side<T extends CandyLeftControl | CandyRightControl>({
   labels,
   onChange,
   shown,
+  extra,
 }: {
+  extra?: React.ReactNode;
   side: "left" | "right";
   options: T[];
   value: T;
@@ -97,6 +101,7 @@ function Side<T extends CandyLeftControl | CandyRightControl>({
           {ICONS[id]}
         </button>
       ))}
+      {extra}
     </div>
   );
 }
@@ -116,6 +121,7 @@ export function StageControls({
   onRight,
   adjusting,
   flash,
+  sound,
 }: StageControlsProps) {
   return (
     <>
@@ -145,6 +151,21 @@ export function StageControls({
         labels={LEFT_LABELS}
         onChange={onLeft}
         shown={showChoices}
+        extra={
+          sound ? (
+            <button
+              type="button"
+              className={styles.soundSwitch}
+              aria-pressed={sound.on}
+              aria-label={sound.on ? "Turn scene sound and music off" : "Turn scene sound and music on"}
+              title={sound.on ? "Turn scene sound and music off" : "Turn scene sound and music on"}
+              tabIndex={showChoices ? 0 : -1}
+              onClick={sound.toggle}
+            >
+              {sound.on ? <Volume2 aria-hidden="true" size={20} /> : <VolumeX aria-hidden="true" size={20} />}
+            </button>
+          ) : null
+        }
       />
       <Side
         side="right"

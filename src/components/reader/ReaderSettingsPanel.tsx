@@ -16,6 +16,7 @@ import {
   type ReaderWidth,
 } from "@/lib/reading/settings";
 import { CandyIcon } from "@/components/brand/CandyIcon";
+import { playOpeningSting, STINGS, type StingId } from "@/components/audio/openingSting";
 import { PACE, stepPace } from "@/lib/reading/pace";
 import { pickVoice, unlockSpeech, useSpeechSupported, useVoices } from "@/lib/audio/speech";
 import {
@@ -204,11 +205,14 @@ export function ReaderSettingsPanel({
   onClose,
   hasAudiobook = false,
   translation,
+  sound,
 }: {
   onClose: () => void;
   hasAudiobook?: boolean;
   /** Translation on or off, the same switch as in the menu. */
   translation?: { on: boolean; toggle: () => void };
+  /** Scene sound and music on or off. */
+  sound?: { on: boolean; toggle: () => void };
 }) {
   const settings = useReaderSettings();
   const fullscreen = useFullscreen();
@@ -412,6 +416,7 @@ export function ReaderSettingsPanel({
         <p className={styles.credits}>Translation is not available in this browser.</p>
       )}
       <Section title="Sound" />
+      {sound ? <Toggle label="Scene sound and music" on={sound.on} onChange={sound.toggle} /> : null}
       <Stepper
         label="Music volume"
         value={settings.musicVolume}
@@ -437,15 +442,32 @@ export function ReaderSettingsPanel({
           }}
         />
       ) : null}
-      <Toggle
-        label="Opening sting"
-        on={settings.openingSting}
-        onChange={(openingSting) => updateSettings({ openingSting })}
-      />
+      <label className={styles.field}>
+        <span className={styles.label}>Opening sting</span>
+        <select
+          className={styles.select}
+          value={settings.openingSting ? settings.stingSound : "off"}
+          onChange={(e) => {
+            const choice = e.target.value;
+            if (choice === "off") return updateSettings({ openingSting: false });
+            updateSettings({ openingSting: true, stingSound: choice });
+            // A taste of the chosen sting, from the reader's own tap.
+            void playOpeningSting(choice as StingId);
+          }}
+        >
+          {STINGS.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.label}
+            </option>
+          ))}
+          <option value="off">Off</option>
+        </select>
+      </label>
       <p className={styles.credits}>
-        Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Thunder and the opening sting by Gregor Quendel, CC BY 4.0.
-        Other sounds are CC0. Natural voices by Piper (MIT), trained on LibriVox recordings (public domain); Cori from
-        the Hi-Fi TTS dataset by NVIDIA, CC BY 4.0. Pronunciation from misaki by hexgrad, Apache-2.0.
+        Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Thunder by Gregor Quendel, CC BY 4.0. Opening stings by
+        AudioPapkin, Terry93D, and Qvantor (Freesound), CC0. Other sounds are CC0. Natural voices by Piper (MIT),
+        trained on LibriVox recordings (public domain); Cori from the Hi-Fi TTS dataset by NVIDIA, CC BY 4.0.
+        Pronunciation from misaki by hexgrad, Apache-2.0.
       </p>
       <button
         type="button"
