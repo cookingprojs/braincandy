@@ -97,7 +97,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 ## 11. Owner round 3 (2026-12-03)
 - [x] 11.1 Phone toolbar: extra tools move into the menu panel
 - [x] 11.2 Reading speed from very slow (learning readers, dyslexia) to very fast (skimmers)
-- [ ] 11.3 Candy: icon-only controls while paused that slide away when idle; no repeated hint; double tap for full screen; a first-time tutorial by the ghost mascot
+- [x] 11.3 Candy: icon-only controls while paused that slide away when idle; no repeated hint; double tap for full screen; a first-time tutorial by the ghost mascot
 - [ ] 11.4 Treat levels that start easy and grow, with a crown at the top level, shown next to the reader's name in comments
 - [ ] 11.5 Home: phone readers can switch between the swipe feed and the Netflix-style home; an "Add your own book" button under the hero and in the feed
 - [ ] 11.6 Halloween touches on every icon in the Kiroween look
