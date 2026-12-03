@@ -60,9 +60,10 @@ export class AmbientEngine {
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   private voices: Record<"ambience" | "music" | "foley", Voice | null> = { ambience: null, music: null, foley: null };
   private volumes = { sounds: 0.6, music: 0.6 };
-  private wanted: { texture: TextureId; music: Track | null; foley: FoleyId | null } = {
+  private wanted: { texture: TextureId; music: Track | null; musicOwner: string; foley: FoleyId | null } = {
     texture: "none",
     music: null,
+    musicOwner: "",
     foley: null,
   };
 
@@ -116,7 +117,7 @@ export class AmbientEngine {
     this.master!.gain.linearRampToValueAtTime(1, now + FADE_IN_SECONDS);
     // Play whatever the scene asked for before sound was on.
     this.setTexture(this.wanted.texture);
-    this.setMusic(this.wanted.music);
+    this.setMusic(this.wanted.music, MUSIC_CROSSFADE_SECONDS, this.wanted.musicOwner);
     this.setFoley(this.wanted.foley);
   }
 
@@ -170,7 +171,7 @@ export class AmbientEngine {
         this.master?.gain.linearRampToValueAtTime(1, t + FADE_IN_SECONDS / 2);
         // Anything the scene asked for while hidden starts now.
         this.setTexture(this.wanted.texture);
-        this.setMusic(this.wanted.music);
+        this.setMusic(this.wanted.music, MUSIC_CROSSFADE_SECONDS, this.wanted.musicOwner);
         this.setFoley(this.wanted.foley);
       });
     }
@@ -187,15 +188,21 @@ export class AmbientEngine {
     this.applyVolumes();
   }
 
-  setTexture(texture: TextureId): void {
+  /** `fade` overrides the usual slow crossfade, for example to cut quickly between trailers. */
+  setTexture(texture: TextureId, fade = CROSSFADE_SECONDS): void {
     this.wanted.texture = texture;
     const recording = AMBIENCE[texture];
-    this.play("ambience", recording ? recording.file : "none", recording, CROSSFADE_SECONDS);
+    this.play("ambience", recording ? recording.file : "none", recording, fade);
   }
 
-  setMusic(track: Track | null): void {
+  /**
+   * `owner` makes the same track count as new when someone else asks for it (another
+   * trailer starts it from the beginning). `fade` overrides the slow musical crossfade.
+   */
+  setMusic(track: Track | null, fade = MUSIC_CROSSFADE_SECONDS, owner = ""): void {
     this.wanted.music = track;
-    this.play("music", track?.id ?? "none", track, MUSIC_CROSSFADE_SECONDS);
+    this.wanted.musicOwner = owner;
+    this.play("music", track ? `${track.id}#${owner}` : "none", track, fade);
   }
 
   /** The sound of what the figures are doing. Without a good recording it stays silent. */

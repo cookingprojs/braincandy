@@ -1,7 +1,7 @@
 "use client";
 
 import { Repeat, Volume2, VolumeX } from "@/components/brand/icons";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { BookCover, coverTitle } from "@/components/covers/BookCover";
 import { PopularMark } from "@/components/covers/PopularMark";
 import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
@@ -11,7 +11,16 @@ import type { ThemeLook } from "@/lib/themes/themes";
 import { hashString } from "@/lib/scene/seed";
 import { beatSeconds } from "@/lib/trailers/beats";
 import { TRAILER_STYLES } from "@/lib/trailers/style";
-import { playTrailerSound, setTrailerSound, stopTrailerSound, trailerMounted, useTrailerSoundOn } from "./trailerSound";
+import {
+  playTrailerSound,
+  setTrailerSound,
+  speakTrailerLine,
+  stopTrailerSound,
+  trailerMounted,
+  useTrailerSoundOn,
+  VOICE_PACE,
+} from "./trailerSound";
+import { useSpeechSupported } from "@/lib/audio/speech";
 import { useTrailer } from "./useTrailer";
 import styles from "./TrailerPlayer.module.css";
 
@@ -40,8 +49,9 @@ type Phase = { kind: "intro" } | { kind: "beat"; index: number } | { kind: "titl
  * Plays a book's trailer, built from the book itself: its opening scene, the stick-figure
  * theatre, the book's own lines in the order of the trailer guide (hook, world, who we
  * follow, complication, tension, an open question), then the title and author with a Popular
- * mark, then what readers say. It plays muted and only while on screen. Until the trailer is
- * ready, the cover shows.
+ * mark, then what readers say. It plays with sound (scene, music, and a voice-over of its
+ * lines) unless the reader turned trailer sound off, and only while on screen; only the
+ * trailer being watched is heard. Until the trailer is ready, the cover shows.
  */
 export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerPlayerProps) {
   const { trailer, failed } = useTrailer(book.id, active);
@@ -49,6 +59,13 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   const [elapsed, setElapsed] = useState(0);
   const [pausedByReader, setPausedByReader] = useState(false);
   const ended = useRef(false);
+  // This player's own id: the same book can play in the hero and in a shelf.
+  const player = useId();
+  const soundOn = useTrailerSoundOn();
+  // With the voice-over on, lines stay longer so the voice can finish them.
+  const canSpeak = useSpeechSupported();
+  const voice = soundOn && canSpeak;
+  const pace = voice ? VOICE_PACE : 1;
 
   const style = trailer ? TRAILER_STYLES[trailer.style] : null;
   const beats = useMemo(() => trailer?.beats ?? [], [trailer]);
@@ -58,8 +75,8 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
     const parts: Array<{ phase: Phase; start: number; seconds: number }> = [];
     let at = INTRO_SECONDS;
     beats.forEach((beat, index) => {
-      parts.push({ phase: { kind: "beat", index }, start: at, seconds: beatSeconds(beat) });
-      at += beatSeconds(beat);
+      parts.push({ phase: { kind: "beat", index }, start: at, seconds: beatSeconds(beat) * pace });
+      at += beatSeconds(beat) * pace;
     });
     parts.push({ phase: { kind: "title" }, start: at, seconds: TITLE_SECONDS });
     at += TITLE_SECONDS;
@@ -68,7 +85,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
       at += READERS_SAY_SECONDS;
     }
     return { parts, total: at };
-  }, [beats, readers]);
+  }, [beats, readers, pace]);
   const total = schedule.total;
   const playing = Boolean(trailer) && active && !pausedByReader && elapsed < total;
 
@@ -99,18 +116,32 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   const phase = current.phase;
   const popular = trailer?.buzz?.popular ?? null;
 
-  // Sound follows the trailer that is playing, once the reader has turned it on.
-  const soundOn = useTrailerSoundOn();
+  // Sound follows the trailer that is playing.
   const atmosphere = trailer?.atmosphere ?? null;
   const styleId = trailer?.style ?? null;
   useEffect(() => {
     if (!soundOn || !playing || !atmosphere || !styleId) {
-      stopTrailerSound(book.id);
+      stopTrailerSound(player);
       return;
     }
-    playTrailerSound(book.id, { atmosphere, style: styleId });
-  }, [soundOn, playing, atmosphere, styleId, book.id]);
-  useEffect(() => () => stopTrailerSound(book.id), [book.id]);
+    playTrailerSound(player, { atmosphere, style: styleId });
+  }, [soundOn, playing, atmosphere, styleId, player]);
+  useEffect(() => () => stopTrailerSound(player), [player]);
+
+  // The voice-over reads each line as it appears, then the title and author, then readers.
+  const lineText =
+    phase.kind === "beat"
+      ? (beats[phase.index]?.text ?? "")
+      : phase.kind === "title"
+        ? `${coverTitle(book.title)}. By ${book.author}.`
+        : phase.kind === "readers" && readers
+          ? `Readers say: ${readers.text}`
+          : "";
+  const lineKey = phase.kind === "beat" ? `beat-${phase.index}` : phase.kind;
+  useEffect(() => {
+    if (playing && voice && lineText) speakTrailerLine(player, lineText);
+    // lineKey marks a new line even when two lines read the same.
+  }, [playing, voice, lineText, lineKey, player]);
   useEffect(() => trailerMounted(), []);
 
   // The shot on screen: the current line's scene, or the opening scene for the title and readers.

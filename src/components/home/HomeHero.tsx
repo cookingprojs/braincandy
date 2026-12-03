@@ -22,13 +22,14 @@ export function HomeHero({ books, look }: { books: FeedBook[]; look: ThemeLook }
   const book = books[current];
   const next = useCallback(() => setCurrent((i) => (books.length > 1 ? (i + 1) % books.length : i)), [books.length]);
   const shelfPlaying = useShelfFocus() !== null;
-  const box = useRef<HTMLElement | null>(null);
+  // The trailer itself, not the whole section: it stops once less than half of it shows.
+  const box = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(true);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const observer = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)), {
-      threshold: 0.35,
+      threshold: 0.5,
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -47,8 +48,8 @@ export function HomeHero({ books, look }: { books: FeedBook[]; look: ThemeLook }
   const title = book.title.split(/[;:]/)[0];
 
   return (
-    <section ref={box} className={styles.hero} aria-roledescription="carousel" aria-label="Featured books">
-      <div className={styles.media} key={book.id}>
+    <section className={styles.hero} aria-roledescription="carousel" aria-label="Featured books">
+      <div ref={box} className={styles.media}>
         <TrailerPlayer
           key={book.id}
           book={book}

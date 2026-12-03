@@ -3,18 +3,21 @@
 import { useSyncExternalStore } from "react";
 import { AmbientEngine } from "@/components/audio/AmbientEngine";
 import { MUSIC, type Track } from "@/lib/audio/library";
+import { speakSentence, speechSupported, unlockSpeech } from "@/lib/audio/speech";
 import { pickTexture, type AtmosphereId } from "@/lib/scene/mapping";
 import type { TrailerStyleId } from "@/lib/trailers/style";
 
 /**
- * Sound for trailers: the opening scene's atmosphere (rain, wind, a fire) and music in the
- * trailer's genre. Off until the reader turns it
- * on with the speaker button (which is also what lets the browser play sound); then it stays
- * on for the visit and follows whichever trailer is on screen. One engine serves the whole
- * discovery page, so two trailers are never heard at once. It is separate from the reader's
- * sound, so muting trailers never mutes a book. It pauses when the page is hidden.
+ * Sound for trailers: the opening scene's atmosphere (rain, wind, a fire), music in the
+ * trailer's genre, and a voice-over of its lines. On by default; browsers let sound start
+ * only after the reader's first tap, so it starts then. The speaker button turns it off (or
+ * on) for the visit. Only the trailer being watched is heard: each player owns the sound
+ * while it plays, and trailers cut between each other in half a second. One engine serves
+ * the discovery page, separate from the reader's, and it pauses when the page is hidden.
  */
 const KEY = "braincandy:trailer-sound";
+/** Trailers cut between each other: sound leaves and arrives this fast. */
+const CUT_SECONDS = 0.5;
 
 const MUSIC_FOR_STYLE: Record<TrailerStyleId, string> = {
   dread: "ghost-story",
@@ -34,9 +37,9 @@ let owner: string | null = null;
 
 function readOn(): boolean {
   try {
-    return window.sessionStorage.getItem(KEY) === "on";
+    return window.sessionStorage.getItem(KEY) !== "off";
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -57,7 +60,7 @@ export function useTrailerSoundOn(): boolean {
       return () => listeners.delete(notify);
     },
     current,
-    () => false,
+    () => true,
   );
 }
 
@@ -72,30 +75,78 @@ export function setTrailerSound(next: boolean): void {
   }
   engine ??= new AmbientEngine();
   if (next) {
+    unlockSpeech();
     engine.setVolumes({ sounds: 0.6, music: 0.7 });
     void engine.start();
-  } else engine.stop();
+  } else {
+    stopVoice?.();
+    engine.stop();
+  }
   listeners.forEach((n) => n());
 }
 
-/** The trailer on screen asks for its sound; a trailer that stops gives it back. */
-export function playTrailerSound(bookId: string, scene: { atmosphere: AtmosphereId; style: TrailerStyleId }): void {
-  if (!current()) return;
-  engine ??= new AmbientEngine();
-  // After a reload with sound on, the first tap anywhere on a trailer starts the device.
-  void engine.start();
-  owner = bookId;
-  const track: Track | null = MUSIC.find((t) => t.id === MUSIC_FOR_STYLE[scene.style]) ?? null;
-  engine.setTexture(pickTexture(EMPTY_STATE, scene.atmosphere));
-  engine.setMusic(track);
+/** With sound on by default, the reader's first tap anywhere starts the audio device and the voice. */
+let waking = false;
+function wakeOnFirstTap() {
+  if (waking || typeof document === "undefined") return;
+  waking = true;
+  const wake = () => {
+    if (!current()) return;
+    unlockSpeech();
+    if (engine && !engine.running && mounted > 0) void engine.start();
+  };
+  document.addEventListener("pointerdown", wake, { capture: true });
+  document.addEventListener("keydown", wake, { capture: true });
 }
 
-export function stopTrailerSound(bookId: string): void {
-  if (owner !== bookId || !engine) return;
-  owner = null;
-  engine.setTexture("none");
-  engine.setMusic(null);
+/** The trailer being watched takes the sound; `player` identifies that player on the page. */
+export function playTrailerSound(player: string, scene: { atmosphere: AtmosphereId; style: TrailerStyleId }): void {
+  if (!current()) return;
+  engine ??= new AmbientEngine();
+  wakeOnFirstTap();
+  void engine.start();
+  if (owner !== player) stopVoice?.();
+  owner = player;
+  const track: Track | null = MUSIC.find((t) => t.id === MUSIC_FOR_STYLE[scene.style]) ?? null;
+  engine.setTexture(pickTexture(EMPTY_STATE, scene.atmosphere), CUT_SECONDS);
+  engine.setMusic(track, CUT_SECONDS, player);
 }
+
+/** A trailer that pauses, ends, or leaves the screen gives its sound back at once. */
+export function stopTrailerSound(player: string): void {
+  if (owner !== player || !engine) return;
+  owner = null;
+  stopVoice?.();
+  engine.setTexture("none", CUT_SECONDS);
+  engine.setMusic(null, CUT_SECONDS);
+}
+
+/**
+ * The voice-over: the owning trailer's line, read by the device voice, with the music
+ * stepping back under it. A new line, or another trailer, stops the one before.
+ */
+let stopVoice: (() => void) | null = null;
+export function speakTrailerLine(player: string, text: string): void {
+  if (!current() || owner !== player || !speechSupported()) return;
+  stopVoice?.();
+  engine?.setDucked(true);
+  const cancel = speakSentence(
+    text,
+    { rate: VOICE_RATE, volume: 1, voiceName: "" },
+    () => engine?.setDucked(false),
+    () => engine?.setDucked(false),
+  );
+  stopVoice = () => {
+    cancel();
+    engine?.setDucked(false);
+    stopVoice = null;
+  };
+}
+
+/** The voice-over is a little quicker than narration, as in film trailers. */
+const VOICE_RATE = 1.05;
+/** With the voice-over on, each line stays this much longer so the voice can finish it. */
+export const VOICE_PACE = 1.35;
 
 /**
  * Trailers on the page. When the last one leaves (the reader opened a book, say), the engine
@@ -108,6 +159,7 @@ export function trailerMounted(): () => void {
     mounted--;
     if (mounted === 0) {
       owner = null;
+      stopVoice?.();
       engine?.stop();
     }
   };
