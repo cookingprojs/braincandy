@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { diagnose } from "@/lib/diagnostics";
 
 /**
  * Natural voices: Piper voices (MIT) trained on LibriVox audiobook narration, run on the
@@ -132,9 +133,15 @@ let slots: Slot[] = [];
 let loading: Promise<boolean> | null = null;
 let loadingVoice = "";
 
+const cores = () => (typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 2 : 2);
+const isolated = () => typeof self !== "undefined" && self.crossOriginIsolated === true;
+/** One worker using several cores where the page is isolated; otherwise two single-core workers. */
 function workerCount(): number {
-  const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 2 : 2;
-  return cores >= 6 ? 2 : 1;
+  if (isolated()) return 1;
+  return cores() >= 6 ? 2 : 1;
+}
+function threadCount(): number {
+  return isolated() ? Math.min(4, Math.max(2, Math.floor(cores() / 2))) : 1;
 }
 
 function loadMessage(voice: NaturalVoice) {
@@ -152,6 +159,7 @@ function loadMessage(voice: NaturalVoice) {
     dictionaryUrls: dictionaries,
     dialect: voice.dialect,
     totalBytes: voice.megabytes * 1_000_000,
+    threads: threadCount(),
   };
 }
 
@@ -251,6 +259,15 @@ function onAudio(
   e: MessageEvent<{ type: string; id: number; audio: Float32Array | null; sampleRate: number }>,
 ) {
   if (e.data.type !== "audio") return;
+  // How fast this device makes speech: under 1 second per second keeps ahead of the reader.
+  const timing = e.data as { ms?: number };
+  if (e.data.audio && timing.ms)
+    diagnose("voice-made", {
+      ms: timing.ms,
+      seconds: +(e.data.audio.length / e.data.sampleRate).toFixed(2),
+      threads: threadCount(),
+      workers: slots.length,
+    });
   slot.busy = false;
   const job = running.get(e.data.id);
   running.delete(e.data.id);
@@ -302,16 +319,16 @@ function release(job: Job) {
 }
 
 /**
- * The voice reads in short pieces, cut at the pauses a reader makes (commas, semicolons,
- * dashes): the first sound comes sooner, and pieces are made in parallel. A piece is never
- * shorter than a few words.
+ * The voice reads whole sentences, so their phrasing stays natural; cutting at commas made
+ * each piece sound like a sentence of its own. Only very long sentences are cut, at a
+ * semicolon, colon, or dash where possible.
  */
-const PIECE_MAX = 110;
-const PIECE_MIN = 28;
+const PIECE_MAX = 320;
+const PIECE_MIN = 120;
 export function piecesOf(text: string): string[] {
   const clean = text.replace(/_/g, "").replace(/\s+/g, " ").trim();
   if (clean.length <= PIECE_MAX) return clean ? [clean] : [];
-  const parts = clean.split(/(?<=[,;:—–])\s+|(?<=[.!?]["”’']?)\s+/);
+  const parts = clean.split(/(?<=[;:—])\s+|(?<=[.!?]["”’']?)\s+/);
   const pieces: string[] = [];
   for (const part of parts) {
     const last = pieces.at(-1);
