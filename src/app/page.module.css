@@ -1,25 +1,16 @@
-/* Phones and small tablets get the vertical feed unless the reader chose shelves; wider
-   screens get the shelf home. */
-.desktop {
+/* Every screen opens on the shelf home. Phones can switch to the vertical swipe feed. */
+.phone {
   display: none;
 }
 
-@media (min-width: 900px) {
-  .phone {
-    display: none;
-  }
-
-  .desktop {
+@media (max-width: 899px) {
+  :global(html[data-home-layout="feed"]) .phone {
     display: block;
   }
-}
 
-:global(html[data-home-layout="shelves"]) .phone {
-  display: none;
-}
-
-:global(html[data-home-layout="shelves"]) .desktop {
-  display: block;
+  :global(html[data-home-layout="feed"]) .desktop {
+    display: none;
+  }
 }
 
 /* "Add your own book", under the featured trailer. */

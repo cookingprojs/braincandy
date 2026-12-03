@@ -26,6 +26,8 @@ export interface TrailerBeat {
 /** Sentences are drawn from this many words at the start of the story. */
 const OPENING_WORDS = 4_000;
 const MAX_BEATS = 7;
+/** A trailer with fewer lines than this is filled from the opening's strongest remaining lines. */
+const MIN_BEATS = 5;
 /** A second tension line is added only while the lines so far run shorter than this. */
 const SECOND_TENSION_UNTIL_SECONDS = 26;
 
@@ -69,10 +71,11 @@ function mostlyCapitals(text: string): boolean {
 }
 
 /**
- * Scanned books keep marks of the printed page: words split at line ends ("excite-ment") and
- * spaces before punctuation ("mess ;"). Those sentences are skipped; the book text is not changed.
+ * Scanned books keep marks of the printed page. Words split at line ends ("excite-ment") are
+ * skipped. A space before punctuation ("mess ;") is only typesetting, so it is closed up for
+ * display; the words themselves are never changed.
  */
-const SCAN_MARKS = /\p{Ll}-\p{Ll}{2,}|\s[!?;:,]/u;
+const SCAN_MARKS = /\p{Ll}-\p{Ll}{2,}/u;
 /** A sentence that switches between speech and narration mid-way reads badly out of context. */
 const MIXED_DIALOGUE = /\S["”’']\s*(and|said|asked|cried|he|she)\b|[;,]["”’']\s/;
 
@@ -96,7 +99,11 @@ function openingSentences(blocks: Block[]): Sentence[] {
   let words = 0;
   for (const block of blocks) {
     if (block.kind !== "paragraph") continue;
-    const clean = block.text.replace(/_/g, "").replace(/\s+/g, " ").trim();
+    const clean = block.text
+      .replace(/_/g, "")
+      .replace(/\s+/g, " ")
+      .replace(/ ([;:,!?])/g, "$1")
+      .trim();
     for (const raw of splitDescriptionSentences(clean)) {
       const text = raw.trim();
       if (!isWholeSentence(text) || UNSUITABLE.test(text) || hasFigures(text)) continue;
@@ -263,6 +270,26 @@ export function pickTrailerBeats(blocks: Block[]): TrailerBeat[] {
     ),
   );
 
+  // A thin opening still makes a full trailer: the strongest remaining lines, in reading
+  // order, set the scene before the question (or the title).
+  if (beats.length < MIN_BEATS) {
+    const fill: Sentence[] = [];
+    for (let i = beats.length; i < MIN_BEATS; i++) {
+      const s = best(
+        sentences,
+        (c) =>
+          fits(c, 30, 170) && !isQuestion(c) && (intrigue(c) >= 0.6 || c.atmosphere >= 0.8)
+            ? intrigue(c) + c.atmosphere + early(c)
+            : 0,
+        used,
+      );
+      if (!s) break;
+      fill.push(s);
+    }
+    const question = beats.at(-1)?.role === "question" ? beats.pop()! : null;
+    fill.sort((a, b) => a.position - b.position).forEach((s) => beats.push({ role: "world", text: s.text }));
+    if (question) beats.push(question);
+  }
   return beats.slice(0, MAX_BEATS);
 }
 

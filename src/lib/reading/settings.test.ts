@@ -9,6 +9,11 @@ describe("sanitizeSettings", () => {
     expect(sanitizeSettings({ layout: "page" }).layout).toBe("page");
   });
 
+  it("opens on paper unless the reader chose another theme", () => {
+    expect(sanitizeSettings({ theme: "dark" }).theme).toBe("paper");
+    expect(sanitizeSettings({ theme: "dark", themeChosen: true }).theme).toBe("dark");
+  });
+
   it("keeps values inside their ranges and rejects unknown options", () => {
     expect(sanitizeSettings({ fontSize: 99, lineHeight: 0.2, theme: "neon", font: "comic", layout: "spiral" })).toEqual(
       {

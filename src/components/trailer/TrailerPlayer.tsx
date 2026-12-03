@@ -3,6 +3,7 @@
 import { Repeat } from "@/components/brand/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookCover, coverTitle } from "@/components/covers/BookCover";
+import { PopularMark } from "@/components/covers/PopularMark";
 import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
 import { StickFigures } from "@/components/stage/StickFigures";
 import { setAutoplay, useAutoplay } from "@/lib/discover/autoplay";
@@ -13,7 +14,7 @@ import { useTrailer } from "./useTrailer";
 import styles from "./TrailerPlayer.module.css";
 
 interface TrailerPlayerProps {
-  book: { id: string; title: string; author: string };
+  book: { id: string; title: string; author: string; popular?: boolean };
   look: ThemeLook;
   /**
    * True while the trailer is on screen. It plays only then. Parents give the player a new
@@ -103,7 +104,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   if (!trailer || !style) {
     return (
       <div className={`${styles.player} ${styles[variant]} ${styles.waiting}`}>
-        <BookCover bookId={book.id} title={book.title} author={book.author} theme={theme} />
+        <BookCover bookId={book.id} title={book.title} author={book.author} theme={theme} popular={book.popular} />
       </div>
     );
   }
@@ -121,6 +122,9 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
       style={{ "--trailer-accent": style.accent, "--trailer-glow": style.glow } as React.CSSProperties}
       aria-label={`Trailer for ${title}`}
     >
+      {/* Popular books say so for the whole trailer; the figure comes with the title card. */}
+      {popular ? <PopularMark size="large" /> : null}
+
       <SceneBackdrop
         atmosphere={trailer.atmosphere}
         accent={style.accent}

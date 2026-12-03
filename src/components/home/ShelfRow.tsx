@@ -70,7 +70,14 @@ export function ShelfRow({ title, books, look, index }: ShelfRowProps) {
           {books.map((book) => (
             <li key={book.id} className={styles.item} onPointerEnter={() => prefetchOpening(book.id)}>
               <Link href={`/book/${encodeURIComponent(book.id)}`} className={styles.link}>
-                <BookCover bookId={book.id} title={book.title} author={book.author} theme={theme} size="small" />
+                <BookCover
+                  bookId={book.id}
+                  title={book.title}
+                  author={book.author}
+                  theme={theme}
+                  size="small"
+                  popular={book.popular}
+                />
                 <span className={styles.caption}>
                   <span className={styles.bookTitle}>{book.title.split(/[;:]/)[0]}</span>
                   <span className={styles.bookAuthor}>{book.author}</span>

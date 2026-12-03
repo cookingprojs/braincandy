@@ -1,3 +1,4 @@
+import { isPopular } from "@/lib/catalog/popularity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookActions } from "@/components/community/BookActions";
@@ -24,6 +25,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           title={book.title}
           author={book.author}
           theme={theme.look === "kiroween" ? "kiroween" : "standard"}
+          popular={isPopular(book.source, book.popularity)}
         />
         <article className={styles.info}>
           <h1 className={styles.title}>{title}</h1>

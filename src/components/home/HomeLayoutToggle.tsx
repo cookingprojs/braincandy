@@ -5,9 +5,9 @@ import { useSyncExternalStore } from "react";
 import styles from "./HomeLayoutToggle.module.css";
 
 /**
- * Phones can choose how to discover: the swipe feed (one trailer per screen) or the home
- * with a big trailer and sideways shelves, as on wide screens. The choice is remembered and
- * applied by a data attribute on the page, so the server renders both and nothing reloads.
+ * Every screen opens on the home with a big trailer and sideways shelves. Phones can switch
+ * to the swipe feed (one trailer per screen) and back. The choice is remembered and applied
+ * by a data attribute on the page, so the server renders both and nothing reloads.
  */
 type Layout = "feed" | "shelves";
 const KEY = "braincandy:home-layout";
@@ -15,9 +15,9 @@ const listeners = new Set<() => void>();
 
 function read(): Layout {
   try {
-    return window.localStorage.getItem(KEY) === "shelves" ? "shelves" : "feed";
+    return window.localStorage.getItem(KEY) === "feed" ? "feed" : "shelves";
   } catch {
-    return "feed";
+    return "shelves";
   }
 }
 
@@ -37,10 +37,10 @@ function subscribe(notify: () => void) {
 }
 
 /** Runs before the page paints, so the chosen layout shows without a flash. */
-export const HOME_LAYOUT_SCRIPT = `try{if(localStorage.getItem("${KEY}")==="shelves")document.documentElement.dataset.homeLayout="shelves"}catch(e){}`;
+export const HOME_LAYOUT_SCRIPT = `try{if(localStorage.getItem("${KEY}")==="feed")document.documentElement.dataset.homeLayout="feed"}catch(e){}`;
 
 export function HomeLayoutToggle({ className = "" }: { className?: string }) {
-  const layout = useSyncExternalStore(subscribe, read, () => "feed" as Layout);
+  const layout = useSyncExternalStore(subscribe, read, () => "shelves" as Layout);
   const next: Layout = layout === "feed" ? "shelves" : "feed";
   return (
     <button

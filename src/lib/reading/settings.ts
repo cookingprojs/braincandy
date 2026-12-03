@@ -26,6 +26,8 @@ export interface ReaderSettings {
   paragraphSpacing: number;
   width: ReaderWidth;
   theme: ReaderTheme;
+  /** True once the reader picked a theme; until then the default (paper) applies. */
+  themeChosen: boolean;
   layout: ReaderLayout;
   /** Reading pace in words per minute, shared by follow-along, Perform, and narration. */
   pace: number;
@@ -58,7 +60,7 @@ export const LIMITS = {
   lineHeight: { min: 1.4, max: 2.2, step: 0.1 },
   paragraphSpacing: { min: 0.4, max: 2, step: 0.2 },
   passagePause: { min: 0, max: 6, step: 0.5 },
-  soundVolume: { min: 0.1, max: 1, step: 0.1 },
+  soundVolume: { min: 0, max: 1, step: 0.1 },
   musicVolume: { min: 0, max: 1, step: 0.1 },
   candyBrightness: { min: 0.4, max: 1.2, step: 0.05 },
   narrationVolume: { min: 0.1, max: 1, step: 0.1 },
@@ -70,7 +72,8 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   lineHeight: 1.75,
   paragraphSpacing: 1,
   width: "medium",
-  theme: "dark",
+  theme: "paper",
+  themeChosen: false,
   layout: "scroll",
   pace: PACE.default,
   passagePause: 1.5,
@@ -118,7 +121,9 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     lineHeight: clampTo(v.lineHeight, LIMITS.lineHeight, DEFAULT_SETTINGS.lineHeight),
     paragraphSpacing: clampTo(v.paragraphSpacing, LIMITS.paragraphSpacing, DEFAULT_SETTINGS.paragraphSpacing),
     width: oneOf(v.width, WIDTHS, DEFAULT_SETTINGS.width),
-    theme: oneOf(v.theme, THEMES, DEFAULT_SETTINGS.theme),
+    // Settings saved before paper became the default keep it only if the reader chose it.
+    theme: v.themeChosen === true ? oneOf(v.theme, THEMES, DEFAULT_SETTINGS.theme) : DEFAULT_SETTINGS.theme,
+    themeChosen: v.themeChosen === true,
     layout: oneOf(v.layout, LAYOUTS, DEFAULT_SETTINGS.layout),
     pace: typeof v.pace === "number" ? clampPace(v.pace) : DEFAULT_SETTINGS.pace,
     passagePause: clampTo(v.passagePause, LIMITS.passagePause, DEFAULT_SETTINGS.passagePause),

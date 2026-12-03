@@ -111,7 +111,14 @@ export function SearchView({ initialQuery, look }: { initialQuery: string; look:
               aria-hidden="true"
               tabIndex={-1}
             >
-              <BookCover bookId={book.id} title={book.title} author={book.author} theme={theme} size="small" />
+              <BookCover
+                bookId={book.id}
+                title={book.title}
+                author={book.author}
+                theme={theme}
+                size="small"
+                popular={book.popular}
+              />
             </Link>
             <div className={styles.info}>
               <Link href={`/book/${encodeURIComponent(book.id)}`} className={styles.title}>

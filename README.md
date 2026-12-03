@@ -1,6 +1,8 @@
 # BrainCandy
 
-**Brain candy, not brain rot. A candy for short attention spans: read books with BrainCandy.** BrainCandy uses the habits people already have with feeds (trailers that autoplay, endless discovery, sound and motion) to pull them into books instead. It is a free, open-source reading platform built for Kiroween 2026 in the Frankenstein category.
+**Brain candy, not brain rot.** A go-to candy for low attention spans to read books: BrainCandy. BrainCandy uses the habits people already have with feeds (trailers that autoplay, endless discovery, sound and motion) to pull them into books instead. It is a free, open-source reading platform built for Kiroween 2026 in the Frankenstein category.
+
+Inspired by [Books for Treats](https://booksfortreats.org/), who give children books instead of candy at Halloween: "Feed kids' minds, not their cavities. Give them brain candy."
 
 Live demo: **https://braincandy-nine.vercel.app**
 

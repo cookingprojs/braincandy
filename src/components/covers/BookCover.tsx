@@ -1,4 +1,5 @@
 import { coverStyle, type CoverStyle } from "@/lib/covers/palette";
+import { PopularMark } from "./PopularMark";
 import styles from "./BookCover.module.css";
 
 interface BookCoverProps {
@@ -7,6 +8,8 @@ interface BookCoverProps {
   author: string;
   theme?: "standard" | "kiroween";
   size?: "small" | "large";
+  /** Shows the Popular mark. */
+  popular?: boolean;
 }
 
 const MAX_COVER_TITLE = 60;
@@ -57,7 +60,14 @@ function Motif({ motif }: { motif: CoverStyle["motif"] }) {
  * The designed cover shown until artwork exists. Title and author are set in the app's own
  * typography, so the same component frames generated artwork later.
  */
-export function BookCover({ bookId, title, author, theme = "standard", size = "large" }: BookCoverProps) {
+export function BookCover({
+  bookId,
+  title,
+  author,
+  theme = "standard",
+  size = "large",
+  popular = false,
+}: BookCoverProps) {
   const style = coverStyle(bookId, theme);
   const shortTitle = coverTitle(title);
   return (
@@ -73,6 +83,7 @@ export function BookCover({ bookId, title, author, theme = "standard", size = "l
       role="img"
       aria-label={`Cover of ${shortTitle} by ${author}`}
     >
+      {popular ? <PopularMark size={size} /> : null}
       <svg className={styles.motif} viewBox="0 0 100 100" aria-hidden="true">
         <Motif motif={style.motif} />
       </svg>

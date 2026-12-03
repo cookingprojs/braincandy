@@ -147,7 +147,12 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
         value={settings.layout}
         onChange={(layout) => updateSettings({ layout })}
       />
-      <Choice label="Theme" options={THEMES} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
+      <Choice
+        label="Theme"
+        options={THEMES}
+        value={settings.theme}
+        onChange={(theme) => updateSettings({ theme, themeChosen: true })}
+      />
       <Stepper
         label="Text size"
         value={settings.fontSize}

@@ -12,7 +12,7 @@ import { trailerStyleFor, type TrailerStyleId } from "./style";
  * 25 to 35 second animated trailer.
  */
 /** Bumped whenever the trailer format changes; stored and cached trailers are then rebuilt. */
-export const TRAILER_VERSION = 3;
+export const TRAILER_VERSION = 4;
 
 export interface TrailerData {
   version: typeof TRAILER_VERSION;
@@ -44,7 +44,7 @@ export function buildTrailer(
 ): TrailerData {
   const start = chapters[firstStoryChapter(chapters)] ?? chapters[0];
   const opening = start
-    ? { blocks: chapters.slice(chapters.indexOf(start), chapters.indexOf(start) + 2).flatMap((c) => c.blocks) }
+    ? { blocks: chapters.slice(chapters.indexOf(start), chapters.indexOf(start) + 4).flatMap((c) => c.blocks) }
     : null;
   const scene = start ? openingScene(start) : { atmosphere: "night" as AtmosphereId, performance: null };
   return {

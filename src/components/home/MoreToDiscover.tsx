@@ -69,7 +69,14 @@ export function MoreToDiscover({ look, startOffset }: { look: ThemeLook; startOf
         {books.map((book) => (
           <li key={book.id} onPointerEnter={() => prefetchOpening(book.id)}>
             <Link href={`/book/${encodeURIComponent(book.id)}`} className={styles.link}>
-              <BookCover bookId={book.id} title={book.title} author={book.author} theme={theme} size="small" />
+              <BookCover
+                bookId={book.id}
+                title={book.title}
+                author={book.author}
+                theme={theme}
+                size="small"
+                popular={book.popular}
+              />
               <span className={styles.bookTitle}>{book.title.split(/[;:]/)[0]}</span>
             </Link>
           </li>
