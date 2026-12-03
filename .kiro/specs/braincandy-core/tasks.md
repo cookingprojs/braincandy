@@ -93,3 +93,14 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 10.9 Filters, interest buttons, taste box, dashboard [R18]
 - [ ] 10.10 Notes and highlights [R19]
 - [ ] 7.x Authors and print: deferred after the hackathon
+
+## 11. Owner round 3 (2026-12-03)
+- [ ] 11.1 Phone toolbar: extra tools move into the menu panel
+- [ ] 11.2 Reading speed from very slow (learning readers, dyslexia) to very fast (skimmers)
+- [ ] 11.3 Candy: icon-only controls while paused that slide away when idle; no repeated hint; double tap for full screen; a first-time tutorial by the ghost mascot
+- [ ] 11.4 Treat levels that start easy and grow, with a crown at the top level, shown next to the reader's name in comments
+- [ ] 11.5 Home: phone readers can switch between the swipe feed and the Netflix-style home; an "Add your own book" button under the hero and in the feed
+- [ ] 11.6 Halloween touches on every icon in the Kiroween look
+- [ ] 11.7 Trailers written to the trailer guide (intriguing opening, atmosphere, intrigue, tension, unanswered question, then title and author), "Readers say" from comments, and a Popular mark
+- [ ] 11.8 Scored sound: an original opening sting with the curtains, music per scene with deliberate silences, emotional cues, transitions, a closing score, and music that ducks under narration
+- [ ] 11.9 Translation on phones with an on-device model, behind one translation interface
