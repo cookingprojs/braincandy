@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#2a1f4a"/>
+      <stop offset="1" stop-color="#0d0f1a"/>
+    </radialGradient>
+    <clipPath id="body"><ellipse cx="256" cy="256" rx="136" ry="112"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M136 256 32 168l26 88-26 88Z" fill="#7b3fe4" stroke="#2b1650" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M376 256 480 168l-26 88 26 88Z" fill="#7b3fe4" stroke="#2b1650" stroke-width="10" stroke-linejoin="round"/>
+  <ellipse cx="256" cy="256" rx="136" ry="112" fill="#ff8a1f" stroke="#5a2a06" stroke-width="12"/>
+  <g clip-path="url(#body)" fill="#7b3fe4" opacity="0.9">
+    <path d="M144 352 240 128h42L186 352Z"/>
+    <path d="M248 384 344 160h42L290 384Z"/>
+  </g>
+  <ellipse cx="208" cy="200" rx="42" ry="20" fill="#fff4dc" opacity="0.7" transform="rotate(-20 208 200)"/>
+</svg>

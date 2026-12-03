@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Literata } from "next/font/google";
 import { KiroweenDecor } from "@/components/layout/KiroweenDecor";
+import { ServiceWorker } from "@/components/layout/ServiceWorker";
 import { currentTheme } from "@/lib/themes/current";
 import "./globals.css";
 
@@ -11,6 +12,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 export const metadata: Metadata = {
   title: "BrainCandy",
   description: "Discover stories through trailers, then read them on a page that comes alive.",
+  appleWebApp: { capable: true, title: "BrainCandy", statusBarStyle: "black-translucent" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -26,6 +29,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         {theme.look === "kiroween" ? <KiroweenDecor /> : null}
         {children}
+        <ServiceWorker />
       </body>
     </html>
   );
