@@ -83,8 +83,11 @@ export function importEpub(bytes: Uint8Array): ImportedBook {
   const opfPath = container ? firstMatch(container, /full-path="([^"]+)"/i) : "";
   const opf = opfPath ? read(opfPath) : null;
   if (!opf) throw new ImportError("This EPUB file is missing its table of contents.");
-  // Encrypted (DRM) books cannot be read.
-  if (files["META-INF/encryption.xml"]) throw new ImportError("This EPUB is protected (DRM) and cannot be opened.");
+  // Store-encrypted (DRM) books hold scrambled text that only the store's own app can read.
+  if (files["META-INF/encryption.xml"])
+    throw new ImportError(
+      "This EPUB is encrypted by the store it came from, so its text cannot be read here. Use a DRM-free copy of your book.",
+    );
 
   const base = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/") + 1) : "";
   const manifest = new Map<string, string>();

@@ -21,7 +21,7 @@ BrainCandy stitches together the parts of apps people love into one place for re
 ### Discover
 
 - Generated trailers for every public-domain book: an illustrated scene for the opening setting, stick figures acting out what the opening describes, a spoiler-free hook about what the book is about, then the title and author. Tap to pause; no visible play button.
-- Phone: vertical swipe feed. Desktop: Netflix-style home. Search by title or author across the catalog.
+- Phone: vertical swipe feed, with a header switch to the Netflix-style home and back. Desktop: Netflix-style home. Search by title or author across the catalog.
 - Likes, threaded comments with spoiler blur, sharing, saving.
 
 ### Read
@@ -29,7 +29,7 @@ BrainCandy stitches together the parts of apps people love into one place for re
 - **Scroll** and **Pages** modes (two-page spread on wide screens), with one shared reading position, bookmarks, a Contents panel, reading themes, text and spacing settings, and full screen.
 - **Follow along**: the current sentence is highlighted and moves on at your words-per-minute pace while the page scrolls or turns by itself.
 - **Scene sound and music** in every mode: real recordings of rain on glass, a storm, wind, forest birds, ocean waves, night crickets, a crackling fire, chosen by the scene engine, plus background music chosen by each chapter's mood (Kevin MacLeod, CC BY 4.0). Music, sounds, and narration have separate volumes, and nothing plays until you turn sound on.
-- **Your own books**: add a plain-text or EPUB file you own and read it in every mode, including Candy. It stays on your device.
+- **Your own books**: add a plain-text or EPUB file you own and read it in every mode, including Candy. It stays on your device. Add one from the button under the featured trailer or the card in the phone feed.
 - **Offline and installable**: install BrainCandy as an app, download books from their Contents panel, and read (or listen) without a connection.
 - **Translation** on your device (Chrome and Edge on computers): one tap shows each paragraph in your language under the original.
 - **Trick or Treat**: treats for reading that start easy and grow, eight levels up to the Candy Crown (a crown next to your name in comments), and a shareable profile. Treats are never taken away.

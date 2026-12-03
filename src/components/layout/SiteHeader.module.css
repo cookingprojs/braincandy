@@ -73,3 +73,27 @@
   opacity: 1;
   transform: none;
 }
+
+/* Phones: a narrower bar so every button fits. Add your own book lives in the feed there. */
+@media (max-width: 640px) {
+  .header {
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  }
+
+  .wordmark {
+    font-size: 1.15rem;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .iconButton {
+    width: 40px;
+    height: 40px;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+}

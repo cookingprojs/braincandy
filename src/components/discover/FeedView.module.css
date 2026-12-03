@@ -138,3 +138,10 @@
     justify-content: flex-start;
   }
 }
+
+.ownCard .details {
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 26rem;
+  text-align: center;
+}

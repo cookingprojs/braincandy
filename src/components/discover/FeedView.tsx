@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { BookActions } from "@/components/community/BookActions";
 import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
 import { loadTrailer } from "@/components/trailer/useTrailer";
+import { AddOwnBookButton } from "@/components/library/AddOwnBookButton";
 import { HalloweenCreature } from "./HalloweenCreature";
 import { prefetchOpening } from "@/lib/reading/prefetch";
 import type { ThemeLook } from "@/lib/themes/themes";
@@ -18,6 +19,8 @@ const LOAD_AHEAD = 3;
 const TRAILERS_AHEAD = 3;
 const OPENINGS_AHEAD = 2;
 const RETRY_MS = 4_000;
+/** The "Add your own book" card comes after this many books. */
+const OWN_BOOK_AFTER = 3;
 
 const SOURCE_NAMES: Record<string, string> = {
   gutenberg: "Project Gutenberg",
@@ -114,39 +117,58 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
   return (
     <ol ref={list} className={styles.feed} aria-label="Books to discover">
       {books.map((book, index) => (
-        <li key={book.id} className={styles.card} data-index={index}>
-          {look === "kiroween" ? <HalloweenCreature index={index} /> : null}
-          <TrailerPlayer
-            key={index === activeIndex ? `${book.id}-on` : book.id}
-            book={book}
-            look={look}
-            variant="card"
-            active={index === activeIndex}
-            onEnded={() => showNext(index)}
-          />
-          <div className={styles.details}>
-            <h2 className={styles.title}>{book.title.split(/[;:]/)[0]}</h2>
-            <p className={styles.author}>{book.author}</p>
-            {book.description ? <p className={styles.description}>{book.description}</p> : null}
-            <p className={styles.meta}>
-              {book.chapterCount} {book.chapterCount === 1 ? "part" : "chapters"} ·{" "}
-              {SOURCE_NAMES[book.source] ?? book.source}
-            </p>
-            <BookActions book={book} active={Math.abs(index - activeIndex) <= 1} />
-            <div className={styles.actions}>
-              <Link className={styles.primary} href={`/read/${encodeURIComponent(book.id)}`}>
-                Start reading
-              </Link>
-              <Link className={styles.secondary} href={`/book/${encodeURIComponent(book.id)}`}>
-                About this book
-              </Link>
+        <Fragment key={book.id}>
+          {index === OWN_BOOK_AFTER ? <OwnBookCard /> : null}
+          <li className={styles.card} data-index={index}>
+            {look === "kiroween" ? <HalloweenCreature index={index} /> : null}
+            <TrailerPlayer
+              key={index === activeIndex ? `${book.id}-on` : book.id}
+              book={book}
+              look={look}
+              variant="card"
+              active={index === activeIndex}
+              onEnded={() => showNext(index)}
+            />
+            <div className={styles.details}>
+              <h2 className={styles.title}>{book.title.split(/[;:]/)[0]}</h2>
+              <p className={styles.author}>{book.author}</p>
+              {book.description ? <p className={styles.description}>{book.description}</p> : null}
+              <p className={styles.meta}>
+                {book.chapterCount} {book.chapterCount === 1 ? "part" : "chapters"} ·{" "}
+                {SOURCE_NAMES[book.source] ?? book.source}
+              </p>
+              <BookActions book={book} active={Math.abs(index - activeIndex) <= 1} />
+              <div className={styles.actions}>
+                <Link className={styles.primary} href={`/read/${encodeURIComponent(book.id)}`}>
+                  Start reading
+                </Link>
+                <Link className={styles.secondary} href={`/book/${encodeURIComponent(book.id)}`}>
+                  About this book
+                </Link>
+              </div>
             </div>
-          </div>
-        </li>
+          </li>
+        </Fragment>
       ))}
+      {books.length <= OWN_BOOK_AFTER ? <OwnBookCard /> : null}
       {nextOffset === null && !filling ? (
         <li className={styles.end}>You’re all caught up. New stories are added every day.</li>
       ) : null}
     </ol>
+  );
+}
+
+/** A place in the feed to open a book the reader owns. */
+function OwnBookCard() {
+  return (
+    <li className={`${styles.card} ${styles.ownCard}`}>
+      <div className={styles.details}>
+        <h2 className={styles.title}>Read your own book</h2>
+        <p className={styles.description}>
+          Open a plain text or EPUB file you own and read it here with every BrainCandy mode. It stays on this device.
+        </p>
+        <AddOwnBookButton variant="button" />
+      </div>
+    </li>
   );
 }

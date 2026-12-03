@@ -338,6 +338,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: headless Chromium has the Translator interface but no language models, so the button first appeared there and would have done nothing. The app now asks the browser whether it can translate before showing the button, which keeps the rule against dead controls.
 - Verified: unit tests with a stand-in translator (results are reused, and unavailable languages give no result). In the browser with the same stand-in, 13 paragraphs were translated in scroll and pages and the Candy passage kept 0 overflow with its translation. Without a working translator, no button was shown.
 
+**2026-12-03, home layout on phones and adding your own book.**
+
+- Built: a header switch lets phone readers move between the swipe feed and the shelf home, and back. "Add your own book" sits under the featured trailer, as a card in the phone feed, and in the header on wide screens. Picking a file opens it straight in the reader.
+- Challenge: with the new buttons, the phone header ran past the right edge, and the shelf hero squeezed its two columns into 390 pixels. The header uses smaller buttons on phones (its add icon moved into the feed), and the hero stacks the trailer above the details on narrow screens.
+- Verified in a headless browser at 390x844 and 1440x900: the switch changed the layout, survived a reload, and switched back; the last header button ended at 378 of 390 pixels; a text file added from the button under the trailer opened at its `/mine/` page; wide screens show no switch.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
