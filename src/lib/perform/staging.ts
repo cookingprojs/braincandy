@@ -100,8 +100,9 @@ export function stagePassage(
 
   const state: SceneState = {
     ...base,
-    // What happens in this passage wins; the scene's ongoing action fills in otherwise.
-    action: action?.signal ?? base.action,
+    // Figures act what this passage says. When it names no action, they do a quiet thing
+    // that fits the place, rather than repeating the last action the text named.
+    action: action?.signal ?? null,
     mood:
       character.expository && (mood?.signal === "dread" || mood?.signal === "anger")
         ? "calm"
