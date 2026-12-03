@@ -1,5 +1,6 @@
 "use client";
 
+import type { CoverTheme } from "@/lib/covers/palette";
 import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import Link from "next/link";
 import { Trash2, Upload } from "@/components/brand/icons";
@@ -13,7 +14,7 @@ import styles from "./LibraryView.module.css";
  * in the public-domain catalog. They are read with every BrainCandy mode, including Candy,
  * and stay on this device only.
  */
-export function OwnBooksShelf({ theme }: { theme: "kiroween" | "standard" }) {
+export function OwnBooksShelf({ theme }: { theme: CoverTheme }) {
   const books = useOwnBooks();
   const { status, pick, inputProps } = useImportOwnBook();
 

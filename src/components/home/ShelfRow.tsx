@@ -1,5 +1,6 @@
 "use client";
 
+import { coverThemeFor } from "@/lib/covers/palette";
 import { ChevronLeft, ChevronRight } from "@/components/brand/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -96,7 +97,7 @@ export function ShelfRow({ title, books, look, index, kids = false }: ShelfRowPr
     if (el) el.scrollBy({ left: direction * el.clientWidth * 0.85, behavior: "smooth" });
   };
 
-  const theme = look === "kiroween" ? "kiroween" : "standard";
+  const theme = coverThemeFor(look);
   const headingId = `shelf-${index}`;
 
   return (

@@ -1,4 +1,4 @@
-import { coverStyle, type CoverStyle } from "@/lib/covers/palette";
+import { coverStyle, type CoverStyle, type CoverTheme } from "@/lib/covers/palette";
 import { PopularMark } from "./PopularMark";
 import { CoverArt } from "./CoverArt";
 import { coverTitle } from "@/lib/covers/title";
@@ -8,7 +8,7 @@ interface BookCoverProps {
   bookId: string;
   title: string;
   author: string;
-  theme?: "standard" | "kiroween";
+  theme?: CoverTheme;
   size?: "small" | "large";
   /** Shows the Popular mark. */
   popular?: boolean;

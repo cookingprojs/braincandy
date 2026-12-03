@@ -1,5 +1,6 @@
 "use client";
 
+import { coverThemeFor } from "@/lib/covers/palette";
 import { Mic, MicOff, Repeat, Volume2, VolumeX } from "@/components/brand/icons";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { BookCover, coverTitle } from "@/components/covers/BookCover";
@@ -224,8 +225,8 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
     key: beatIndex,
   };
 
-  const theme = look === "kiroween" ? "kiroween" : "standard";
-  const ink = look === "kiroween" ? "#f3ecfb" : "#eee8dc";
+  const theme = coverThemeFor(look);
+  const ink = look === "everyday" ? "#eee8dc" : "#f3ecfb";
   const title = coverTitle(book.title);
 
   if (!trailer || !style) {

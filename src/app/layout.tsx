@@ -1,3 +1,4 @@
+import { HolidayEdges } from "@/components/holidays/HolidayEdges";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Literata } from "next/font/google";
 import { INTRO_SCRIPT, IntroSplash } from "@/components/brand/IntroSplash";
@@ -32,6 +33,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <IntroSplash />
         {theme.look === "kiroween" ? <KiroweenDecor /> : null}
+        {theme.look !== "kiroween" && theme.look !== "everyday" ? <HolidayEdges look={theme.look} /> : null}
         {children}
         <ServiceWorker />
       </body>

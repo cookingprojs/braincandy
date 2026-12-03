@@ -1,5 +1,6 @@
 "use client";
 
+import { coverThemeFor } from "@/lib/covers/palette";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BookCover } from "@/components/covers/BookCover";
@@ -66,7 +67,7 @@ export function SearchView({ initialQuery, look }: { initialQuery: string; look:
     };
   }, [query]);
 
-  const theme = look === "kiroween" ? "kiroween" : "standard";
+  const theme = coverThemeFor(look);
   // Results only apply to a query long enough to search.
   const shown = query.trim().length >= 2 ? result : null;
   const books = shown?.books ?? [];

@@ -1,5 +1,6 @@
 "use client";
 
+import { coverThemeFor } from "@/lib/covers/palette";
 import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -60,7 +61,7 @@ export function MoreToDiscover({ look, startOffset }: { look: ThemeLook; startOf
     return () => clearTimeout(timer);
   }, [filling, loadMore, books.length]);
 
-  const theme = look === "kiroween" ? "kiroween" : "standard";
+  const theme = coverThemeFor(look);
   return (
     <section className={styles.section} aria-labelledby="more-to-discover">
       <h2 id="more-to-discover" className={styles.title}>
