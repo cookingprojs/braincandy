@@ -38,6 +38,8 @@ interface TrailerPlayerProps {
   variant: "card" | "hero" | "shelf";
   /** Called when the trailer finishes, so the feed or hero can move on. */
   onEnded?: () => void;
+  /** A kids' shelf: the cover shown while the trailer loads is the picture-book one. */
+  kids?: boolean;
 }
 
 const INTRO_SECONDS = 2.4;
@@ -58,7 +60,7 @@ type Phase = { kind: "intro" } | { kind: "beat"; index: number } | { kind: "titl
  * lines; each has its own switch (speaker and narrator). It plays only while on screen, and
  * only the trailer being watched is heard. Until the trailer is ready, the cover shows.
  */
-export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerPlayerProps) {
+export function TrailerPlayer({ book, look, active, variant, onEnded, kids = false }: TrailerPlayerProps) {
   const { trailer, failed } = useTrailer(book.id, active);
   const autoplay = useAutoplay();
   const [elapsed, setElapsed] = useState(0);
@@ -190,7 +192,14 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   if (!trailer || !style) {
     return (
       <div className={`${styles.player} ${styles[variant]} ${styles.waiting}`}>
-        <BookCover bookId={book.id} title={book.title} author={book.author} theme={theme} popular={book.popular} />
+        <BookCover
+          bookId={book.id}
+          title={book.title}
+          author={book.author}
+          theme={theme}
+          popular={book.popular}
+          kids={kids}
+        />
       </div>
     );
   }

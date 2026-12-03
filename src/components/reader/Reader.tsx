@@ -5,7 +5,7 @@ import { bookCharacter } from "@/lib/scene/character";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages, Search } from "@/components/brand/icons";
 import { holdSceneSound, playCue, useAmbientSound } from "@/components/audio/useAmbientSound";
-import { playOpeningSting, preloadOpeningSting, STING_SECONDS } from "@/components/audio/openingSting";
+import { playOpeningSting, preloadOpeningSting, STING_SECONDS, type StingId } from "@/components/audio/openingSting";
 import { useScore } from "@/components/audio/useScore";
 import { useSpeechSupported } from "@/lib/audio/speech";
 import { TranslationContext } from "@/components/translate/TranslationContext";
@@ -196,13 +196,14 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   // The opening sting plays as the curtains part, on its own player, whether scene sound is
   // on or not; only its own switch in Reading settings turns it off. The scene waits for it.
   const stingOn = settings.openingSting;
+  const sting = settings.stingSound as StingId;
   useEffect(() => {
-    if (performing && stingOn) preloadOpeningSting();
-  }, [performing, stingOn]);
+    if (performing && stingOn) preloadOpeningSting(sting);
+  }, [performing, stingOn, sting]);
   const onCurtainsOpen = useCallback(() => {
     if (!stingOn) return;
-    void playOpeningSting().then((played) => played && holdSceneSound(STING_SECONDS));
-  }, [stingOn]);
+    void playOpeningSting(sting).then((played) => played && holdSceneSound(STING_SECONDS));
+  }, [stingOn, sting]);
   const toggleSound = () => sound.toggle();
 
   // Full screen by default: browsers allow it only from a tap, so the first tap in the
@@ -323,7 +324,6 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           ready={chapters.length > 0}
           following={follow.active}
           canFollow={!performing}
-          soundOn={sound.on}
           canListen={canListen}
           // With the reader's audiobook as narrator, Listen plays it in the player under the page.
           canTranslate={canTranslate}
@@ -331,7 +331,6 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           onTranslate={toggleTranslation}
           listening={follow.active && follow.narrating}
           onListen={listen}
-          onSound={toggleSound}
           onContents={() => setPanel("contents")}
           onSearch={() => setPanel("search")}
           onBookmark={toggleBookmark}
@@ -354,6 +353,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
             appendNext={appendNext}
             onFoley={setFoley}
             onCurtainsOpen={onCurtainsOpen}
+            sound={{ on: sound.on, toggle: toggleSound }}
             character={character}
           />
         ) : paged ? (
@@ -391,6 +391,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
             onClose={() => closePanel("settings")}
             hasAudiobook={Boolean(bookAudio.audio)}
             translation={{ on: translating, toggle: toggleTranslation }}
+            sound={{ on: sound.on, toggle: toggleSound }}
           />
         ) : null}
         {download?.open ? (

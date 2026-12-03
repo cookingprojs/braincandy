@@ -156,3 +156,9 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 16.4 Completed row in the Library, a "what would you like to read" box that tailors the home, kid-style covers on kids shelves
 - [x] 16.5 Cartoon signatures (a bundle on a stick when someone leaves); the gentleman bows facing the reader
 
+## Round 9 (owner review, 2026-12-03)
+
+- [x] 17.1 Opening stings from recorded CC0 sounds (Big impact, Timpani, Logo reveal), chosen in Reading settings with a preview
+- [x] 17.2 Kids covers stay picture-book while a shelf trailer loads and on the About page; featured trailers change every visit
+- [x] 17.3 Scene sound switch moved out of the toolbar: under the Candy left controls and in Reading settings
+

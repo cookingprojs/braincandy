@@ -113,6 +113,15 @@
   color: #ff8a4c;
 }
 
+/* The sound switch sits a little apart from the drag choices above it. */
+.choices .soundSwitch {
+  margin-top: var(--space-3);
+}
+
+.choices .soundSwitch[aria-pressed="true"] {
+  color: #ff8a4c;
+}
+
 .treats {
   position: absolute;
   top: 84px;

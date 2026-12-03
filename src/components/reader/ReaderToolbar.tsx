@@ -9,8 +9,6 @@ import {
   Search,
   TableOfContents,
   Type,
-  Volume2,
-  VolumeX,
 } from "@/components/brand/icons";
 import type { ReaderLayout } from "@/lib/reading/settings";
 import { ModeWheel } from "./ModeWheel";
@@ -27,7 +25,6 @@ interface ReaderToolbarProps {
   following: boolean;
   /** Perform mode moves through the book by itself, so follow-along is not offered there. */
   canFollow: boolean;
-  soundOn: boolean;
   /** Narration with device voices, offered where the browser can speak. */
   canListen: boolean;
   listening: boolean;
@@ -40,7 +37,6 @@ interface ReaderToolbarProps {
   onSearch: () => void;
   onBookmark: () => void;
   onFollow: () => void;
-  onSound: () => void;
   onSettings: () => void;
   layout: ReaderLayout;
   onLayout: (layout: ReaderLayout) => void;
@@ -58,7 +54,6 @@ export function ReaderToolbar({
   ready,
   following,
   canFollow,
-  soundOn,
   canListen,
   listening,
   onListen,
@@ -69,7 +64,6 @@ export function ReaderToolbar({
   onSearch,
   onBookmark,
   onFollow,
-  onSound,
   onSettings,
   layout,
   onLayout,
@@ -152,17 +146,6 @@ export function ReaderToolbar({
           <Languages aria-hidden="true" size={20} />
         </button>
       ) : null}
-      <button
-        type="button"
-        className={styles.toolButton}
-        onClick={onSound}
-        disabled={!ready}
-        aria-pressed={soundOn}
-        aria-label="Scene sound"
-        title={soundOn ? "Turn scene sound off" : "Turn scene sound on"}
-      >
-        {soundOn ? <Volume2 aria-hidden="true" size={20} /> : <VolumeX aria-hidden="true" size={20} />}
-      </button>
       <ModeWheel layout={layout} onChange={onLayout} />
       <button
         type="button"

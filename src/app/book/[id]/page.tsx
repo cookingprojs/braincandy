@@ -1,4 +1,5 @@
 import { isPopular } from "@/lib/catalog/popularity";
+import { forChildren } from "@/lib/recommend/shelves";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookActions } from "@/components/community/BookActions";
@@ -28,6 +29,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           author={book.author}
           theme={theme.look === "kiroween" ? "kiroween" : "standard"}
           popular={isPopular(book.source, book.popularity)}
+          kids={forChildren(book)}
         />
         <article className={styles.info}>
           <h1 className={styles.title}>
