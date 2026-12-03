@@ -187,7 +187,8 @@ function OwnBookCard() {
       <div className={styles.details}>
         <h2 className={styles.title}>Read your own book</h2>
         <p className={styles.description}>
-          Open a plain text or EPUB file you own and read it here with every BrainCandy mode. It stays on this device.
+          Open a PDF, EPUB, Word document, or text file you own and read it here with every BrainCandy mode. It stays on
+          this device.
         </p>
         <AddOwnBookButton variant="button" />
       </div>

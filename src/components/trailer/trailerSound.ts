@@ -6,6 +6,7 @@ import { MUSIC, type Track } from "@/lib/audio/library";
 import {
   NATURAL_PREFIX,
   naturalReady,
+  prepareAhead,
   prepareNaturalVoice,
   trailerNaturalVoice,
   useNaturalState,
@@ -207,6 +208,16 @@ export function speakTrailerLine(player: string, text: string, style: TrailerSty
     onEnd();
   };
   return true;
+}
+
+/**
+ * With a natural voice ready, every line of the trailer being watched is made as it starts,
+ * the first ones first, so each line is heard the moment it is due.
+ */
+export function prepareTrailerLines(lines: string[], style: TrailerStyleId): void {
+  const natural = trailerNaturalVoice(currentSettings().narrationVoice);
+  if (!natural || !naturalReady(natural.id)) return;
+  prepareAhead(`${NATURAL_PREFIX}${natural.id}`, lines, VOICE_FOR_STYLE[style].rate, "trailer");
 }
 
 /**

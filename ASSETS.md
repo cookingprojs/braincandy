@@ -94,6 +94,12 @@ Downloaded only after the reader chooses a natural voice and agrees to the downl
 
 Not used: kokoro.js, because its `phonemizer` dependency bundles eSpeak NG, which is GPL-3.0.
 
+## Loaded in the browser on request (opening PDF files)
+
+| Item                                                                                                               | Source                   | License    |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------ | ---------- |
+| pdf.js 6.5.438 (`pdfjs-dist`), loaded by `src/lib/library/import.ts` only when the reader opens a PDF of their own | jsDelivr, pinned version | Apache-2.0 |
+
 ## Embedded players (optional, chosen by the reader)
 
 When a reader links their own playlist to a book, the service's official embedded player loads inside the reader, only after they open it: Spotify (`open.spotify.com/embed`), Apple Music (`embed.music.apple.com`), YouTube (`youtube-nocookie.com`), or SoundCloud (`w.soundcloud.com`). Any other link opens in a new tab. No account, key, or API is used, nothing is stored on our servers, and every BrainCandy feature works without them. Audiobook files a reader attaches stay in their browser (IndexedDB) and are never uploaded.

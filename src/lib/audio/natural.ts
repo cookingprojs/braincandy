@@ -119,92 +119,240 @@ export function naturalReady(id: string): boolean {
   return state.kind === "ready" && state.voice === id;
 }
 
-let worker: Worker | null = null;
+/**
+ * The voice runs in workers away from the page. Phones with enough cores get two, which
+ * make sentences in parallel; the second loads from the device once the first is ready.
+ */
+interface Slot {
+  worker: Worker;
+  ready: boolean;
+  busy: boolean;
+}
+let slots: Slot[] = [];
 let loading: Promise<boolean> | null = null;
 let loadingVoice = "";
+
+function workerCount(): number {
+  const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 2 : 2;
+  return cores >= 6 ? 2 : 1;
+}
+
+function loadMessage(voice: NaturalVoice) {
+  const base = `https://huggingface.co/rhasspy/piper-voices/resolve/${PIPER_REVISION}/${voice.path}`;
+  const dictionaries = ["gold", "silver"].map(
+    (d) => `https://cdn.jsdelivr.net/gh/hexgrad/misaki@${MISAKI_REVISION}/misaki/data/${voice.dialect}_${d}.json`,
+  );
+  return {
+    type: "load",
+    ortUrl: ORT_URL,
+    wasmPaths: ORT_WASM,
+    g2pUrl: "/voice/g2p.js",
+    modelUrl: `${base}.onnx`,
+    configUrl: `${base}.onnx.json`,
+    dictionaryUrls: dictionaries,
+    dialect: voice.dialect,
+    totalBytes: voice.megabytes * 1_000_000,
+  };
+}
+
+function startSlot(voice: NaturalVoice, onProgress?: (share: number) => void): Promise<Slot | null> {
+  const slot: Slot = { worker: new Worker("/voice-worker.js", { type: "module" }), ready: false, busy: false };
+  return new Promise((resolve) => {
+    slot.worker.onmessage = (e: MessageEvent<{ type: string; loaded?: number; total?: number }>) => {
+      const m = e.data;
+      if (m.type === "progress" && m.total) onProgress?.(Math.min(0.99, (m.loaded ?? 0) / m.total));
+      if (m.type === "ready") {
+        slot.ready = true;
+        slot.worker.onmessage = (event) => onAudio(slot, event);
+        resolve(slot);
+      }
+      if (m.type === "failed") {
+        slot.worker.terminate();
+        resolve(null);
+      }
+    };
+    slot.worker.postMessage(loadMessage(voice));
+  });
+}
 
 /** Loads a voice (downloading it the first time, after the reader agreed). Resolves when ready. */
 export function prepareNaturalVoice(voice: NaturalVoice): Promise<boolean> {
   if (naturalReady(voice.id)) return Promise.resolve(true);
   if (loading && loadingVoice === voice.id) return loading;
-  worker?.terminate();
-  worker = new Worker("/voice-worker.js", { type: "module" });
+  slots.forEach((s) => s.worker.terminate());
+  slots = [];
+  queue.length = 0;
+  made.clear();
   loadingVoice = voice.id;
   setState({ kind: "loading", voice: voice.id, share: 0 });
-  const base = `https://huggingface.co/rhasspy/piper-voices/resolve/${PIPER_REVISION}/${voice.path}`;
-  const dictionaries = ["gold", "silver"].map(
-    (d) => `https://cdn.jsdelivr.net/gh/hexgrad/misaki@${MISAKI_REVISION}/misaki/data/${voice.dialect}_${d}.json`,
-  );
-  const w = worker;
-  loading = new Promise<boolean>((resolve) => {
-    w.onmessage = (e: MessageEvent<{ type: string; loaded?: number; total?: number }>) => {
-      const m = e.data;
-      if (m.type === "progress" && m.total)
-        setState({ kind: "loading", voice: voice.id, share: Math.min(0.99, (m.loaded ?? 0) / m.total) });
-      if (m.type === "ready") {
-        keep(voice.id);
-        setState({ kind: "ready", voice: voice.id });
-        w.onmessage = onAudio;
-        resolve(true);
-      }
-      if (m.type === "failed") {
+  loading = startSlot(voice, (share) => setState({ kind: "loading", voice: voice.id, share }))
+    .then((first) => {
+      if (!first || loadingVoice !== voice.id) {
         setState({ kind: "failed", voice: voice.id });
-        resolve(false);
+        return false;
       }
-    };
-    w.postMessage({
-      type: "load",
-      ortUrl: ORT_URL,
-      wasmPaths: ORT_WASM,
-      g2pUrl: "/voice/g2p.js",
-      modelUrl: `${base}.onnx`,
-      configUrl: `${base}.onnx.json`,
-      dictionaryUrls: dictionaries,
-      dialect: voice.dialect,
-      totalBytes: voice.megabytes * 1_000_000,
+      slots = [first];
+      keep(voice.id);
+      setState({ kind: "ready", voice: voice.id });
+      // More hands for longer reading, from the copy now on the device.
+      for (let i = 1; i < workerCount(); i++)
+        void startSlot(voice).then((slot) => {
+          if (!slot) return;
+          if (loadingVoice !== voice.id) return slot.worker.terminate();
+          slots.push(slot);
+          dispatch();
+        });
+      return true;
+    })
+    .finally(() => {
+      loading = null;
     });
-  }).finally(() => {
-    loading = null;
-  });
   return loading;
 }
 
-// Audio for sentences, by request id.
-const waiting = new Map<number, (audio: { samples: Float32Array; rate: number } | null) => void>();
-let nextId = 1;
-function onAudio(e: MessageEvent<{ type: string; id: number; audio: Float32Array | null; sampleRate: number }>) {
-  if (e.data.type !== "audio") return;
-  const done = waiting.get(e.data.id);
-  waiting.delete(e.data.id);
-  done?.(e.data.audio ? { samples: e.data.audio, rate: e.data.sampleRate } : null);
-}
 type Audio = { samples: Float32Array; rate: number } | null;
-/** Sentences already being made, so one prepared ahead is not made twice. A few are kept. */
-const made = new Map<string, Promise<Audio>>();
-const KEEP_MADE = 40;
-function synthesize(text: string, speed: number): Promise<Audio> {
-  if (!worker) return Promise.resolve(null);
+
+/**
+ * Pieces are made in order of need: what is about to be heard first, then what comes next,
+ * then what is only being prepared. Work no one is waiting for any more is dropped.
+ */
+export const NOW = 0;
+const NEXT = 1;
+const LATER = 2;
+interface Job {
+  key: string;
+  text: string;
+  speed: number;
+  priority: number;
+  wanted: number;
+  order: number;
+  resolve: (audio: Audio) => void;
+}
+const queue: Job[] = [];
+const running = new Map<number, Job>();
+let nextId = 1;
+let order = 0;
+
+function dispatch() {
+  for (const slot of slots) {
+    if (!slot.ready || slot.busy || queue.length === 0) continue;
+    queue.sort((a, b) => a.priority - b.priority || a.order - b.order);
+    const job = queue.shift()!;
+    const id = nextId++;
+    running.set(id, job);
+    slot.busy = true;
+    (slot as Slot & { job?: number }).job = id;
+    slot.worker.postMessage({ type: "speak", id, text: job.text, speed: job.speed });
+  }
+}
+
+function onAudio(
+  slot: Slot,
+  e: MessageEvent<{ type: string; id: number; audio: Float32Array | null; sampleRate: number }>,
+) {
+  if (e.data.type !== "audio") return;
+  slot.busy = false;
+  const job = running.get(e.data.id);
+  running.delete(e.data.id);
+  if (job) {
+    job.resolve(e.data.audio ? { samples: e.data.audio, rate: e.data.sampleRate } : null);
+    if (!e.data.audio) made.delete(job.key);
+  }
+  dispatch();
+}
+
+/** Pieces already made or being made, so one prepared ahead is not made twice. */
+const made = new Map<string, { audio: Promise<Audio>; job: Job }>();
+const KEEP_MADE = 60;
+
+function synthesize(text: string, speed: number, priority: number): { audio: Promise<Audio>; job: Job } | null {
+  if (slots.length === 0) return null;
   const key = `${speed}|${text}`;
   const known = made.get(key);
-  if (known) return known;
-  const id = nextId++;
-  const audio = new Promise<Audio>((resolve) => {
-    waiting.set(id, resolve);
-    worker!.postMessage({ type: "speak", id, text, speed });
-  });
-  made.set(key, audio);
-  if (made.size > KEEP_MADE) made.delete(made.keys().next().value!);
-  return audio;
+  if (known) {
+    known.job.priority = Math.min(known.job.priority, priority);
+    known.job.wanted++;
+    dispatch();
+    return known;
+  }
+  let resolve!: (a: Audio) => void;
+  const audio = new Promise<Audio>((r) => (resolve = r));
+  const job: Job = { key, text, speed, priority, wanted: 1, order: order++, resolve };
+  const entry = { audio, job };
+  made.set(key, entry);
+  queue.push(job);
+  if (made.size > KEEP_MADE) {
+    const oldest = made.keys().next().value!;
+    if (!queue.some((j) => j.key === oldest)) made.delete(oldest);
+  }
+  dispatch();
+  return entry;
+}
+
+/** Someone no longer needs a piece: if no one does and it has not started, it is dropped. */
+function release(job: Job) {
+  job.wanted = Math.max(0, job.wanted - 1);
+  if (job.wanted > 0) return;
+  const at = queue.indexOf(job);
+  if (at >= 0) {
+    queue.splice(at, 1);
+    made.delete(job.key);
+    job.resolve(null);
+  }
 }
 
 /**
- * Prepares sentences that come next (the next passage on the Candy stage) while the voice
- * reads the current ones, so the next passage starts without a pause.
+ * The voice reads in short pieces, cut at the pauses a reader makes (commas, semicolons,
+ * dashes): the first sound comes sooner, and pieces are made in parallel. A piece is never
+ * shorter than a few words.
  */
-export function prepareAhead(voiceName: string, texts: string[], rate: number): void {
+const PIECE_MAX = 110;
+const PIECE_MIN = 28;
+export function piecesOf(text: string): string[] {
+  const clean = text.replace(/_/g, "").replace(/\s+/g, " ").trim();
+  if (clean.length <= PIECE_MAX) return clean ? [clean] : [];
+  const parts = clean.split(/(?<=[,;:—–])\s+|(?<=[.!?]["”’']?)\s+/);
+  const pieces: string[] = [];
+  for (const part of parts) {
+    const last = pieces.at(-1);
+    if (last !== undefined && (last.length < PIECE_MIN || last.length + part.length + 1 <= PIECE_MIN * 2))
+      pieces[pieces.length - 1] = `${last} ${part}`;
+    else pieces.push(part);
+  }
+  // Very long clauses are cut between words.
+  return pieces.flatMap((p) => {
+    if (p.length <= PIECE_MAX * 1.6) return [p];
+    const words = p.split(" ");
+    const out: string[] = [];
+    let cur = "";
+    for (const w of words) {
+      if (cur && cur.length + w.length + 1 > PIECE_MAX) {
+        out.push(cur);
+        cur = w;
+      } else cur = cur ? `${cur} ${w}` : w;
+    }
+    if (cur) out.push(cur);
+    return out;
+  });
+}
+
+/**
+ * Prepares sentences that come next (a trailer's lines, the next passage, where the reader
+ * is) while nothing else needs the voice, so they start without a pause. A new request with
+ * the same `tag` replaces the older one's unstarted work.
+ */
+const tagged = new Map<string, Job[]>();
+export function prepareAhead(voiceName: string, texts: string[], rate: number, tag = ""): void {
   const natural = naturalVoiceFor(voiceName);
   if (!natural || !naturalReady(natural.id)) return;
-  for (const t of texts) void synthesize(t.replace(/_/g, ""), rate);
+  if (tag) tagged.get(tag)?.forEach(release);
+  const jobs: Job[] = [];
+  for (const t of texts)
+    for (const piece of piecesOf(t)) {
+      const entry = synthesize(piece, rate, LATER);
+      if (entry) jobs.push(entry.job);
+    }
+  if (tag) tagged.set(tag, jobs);
 }
 
 // One audio device for the voice, started by the reader's tap.
@@ -224,8 +372,8 @@ if (typeof document !== "undefined") {
   window.addEventListener("pagehide", () => void context?.suspend());
 }
 
-/** Sentences prepared ahead of the one being spoken, so there is no gap between them. */
-const AHEAD = 4;
+/** Pieces asked for ahead of the one being heard, so there is no gap between them. */
+const AHEAD = 6;
 
 /**
  * Speaks sentences one after another with a natural voice that is ready. `onSentence(i)`
@@ -241,15 +389,21 @@ export function speakNatural(
 ): () => void {
   let cancelled = false;
   let source: AudioBufferSourceNode | null = null;
-  const pending: Array<Promise<{ samples: Float32Array; rate: number } | null>> = [];
-  const request = (i: number) => {
-    if (i < texts.length && !pending[i]) pending[i] = synthesize(texts[i]!.replace(/_/g, ""), options.rate);
+  // Every sentence's pieces, in order, each knowing its sentence.
+  const pieces = texts.flatMap((t, sentence) => piecesOf(t).map((text, k) => ({ text, sentence, first: k === 0 })));
+  const pending: Array<{ audio: Promise<Audio>; job: Job } | null> = [];
+  const request = (i: number, priority: number) => {
+    if (i >= pieces.length) return;
+    if (pending[i] === undefined) pending[i] = synthesize(pieces[i]!.text, options.rate, priority);
+    else if (pending[i]) pending[i]!.job.priority = Math.min(pending[i]!.job.priority, priority);
   };
   const play = async (i: number) => {
     if (cancelled) return;
-    if (i >= texts.length) return onDone();
-    for (let k = i; k <= i + AHEAD; k++) request(k);
-    const audio = await pending[i];
+    if (i >= pieces.length) return onDone();
+    request(i, NOW);
+    for (let k = i + 1; k <= i + AHEAD; k++) request(k, NEXT);
+    dispatch();
+    const audio = pending[i] ? await pending[i]!.audio : null;
     if (cancelled) return;
     if (!audio || audio.samples.length === 0) return play(i + 1);
     if (!context) unlockNatural();
@@ -275,12 +429,13 @@ export function speakNatural(
     source.onended = () => {
       if (!cancelled) void play(i + 1);
     };
-    onSentence(i);
+    if (pieces[i]!.first) onSentence(pieces[i]!.sentence);
     source.start();
   };
   void play(0);
   return () => {
     cancelled = true;
+    pending.forEach((p) => p && release(p.job));
     if (source) {
       source.onended = null;
       try {

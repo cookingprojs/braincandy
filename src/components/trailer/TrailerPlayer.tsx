@@ -13,6 +13,7 @@ import { beatSeconds } from "@/lib/trailers/beats";
 import { TRAILER_STYLES } from "@/lib/trailers/style";
 import {
   playTrailerSound,
+  prepareTrailerLines,
   setTrailerSound,
   setTrailerVoice,
   speakTrailerLine,
@@ -175,6 +176,18 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
     // lineKey marks a new line even when two lines read the same.
   }, [playing, voice, narratorOn, canSpeak, phase.kind, lineText, lineKey, player, styleId]);
   useEffect(() => trailerMounted(), []);
+  // The trailer being watched has its voice-over made ahead, line by line.
+  const spokenLines = useMemo(
+    () => [
+      ...beats.map((b) => b.text),
+      `${coverTitle(book.title)}. By ${book.author}.`,
+      ...(readers ? [`Readers say: ${readers.text}`] : []),
+    ],
+    [beats, book.title, book.author, readers],
+  );
+  useEffect(() => {
+    if (active && voice && styleId && beats.length) prepareTrailerLines(spokenLines, styleId);
+  }, [active, voice, styleId, beats.length, spokenLines]);
 
   // The shot on screen: the current line's scene, or the opening scene for the title and readers.
   const bookSeed = hashString(book.id);

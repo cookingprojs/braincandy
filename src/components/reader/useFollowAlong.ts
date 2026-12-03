@@ -3,7 +3,7 @@
 import { diagnose } from "@/lib/diagnostics";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Chapter } from "@/lib/content/types";
-import { prepareAhead } from "@/lib/audio/natural";
+import { naturalVoiceFor, prepareAhead } from "@/lib/audio/natural";
 import { speakSequence, unlockSpeech } from "@/lib/audio/speech";
 import { sentenceDurationMs } from "@/lib/reading/pace";
 import { firstSentenceFrom, nextSentence, sentenceAt, type SentencePosition } from "@/lib/reading/position";
@@ -54,6 +54,31 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
     setPosition(null);
     setNarrating(false);
   }, []);
+
+  // With a natural narrator, the first sentences where the reader is are made while they
+  // read, so Listen starts at once. Checked every few seconds; only a new place asks again.
+  useEffect(() => {
+    if (!naturalVoiceFor(narrationVoice) || (narrating && playing)) return;
+    let last = "";
+    const warm = () => {
+      if (document.visibilityState !== "visible") return;
+      const at = fromView();
+      if (!at) return;
+      const key = `${at.chapter}:${at.block}:${at.sentence}`;
+      if (key === last) return;
+      last = key;
+      const texts: string[] = [];
+      for (let p: SentencePosition | null = at; p && texts.length < 2; p = nextSentence(chapters, p))
+        texts.push(sentenceAt(chapters, p));
+      prepareAhead(narrationVoice, texts, narrationRate, "reader-place");
+    };
+    const first = setTimeout(warm, 800);
+    const timer = setInterval(warm, 3000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [narrationVoice, narrationRate, narrating, playing, fromView, chapters]);
 
   /** Starts following with the voice reading aloud. */
   const listen = useCallback(() => {
