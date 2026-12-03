@@ -16,7 +16,9 @@ const CUE_LEVEL = 0.6;
  * the sound waits until it has played: atmosphere and music come up only after it.
  */
 const STING_LEVEL = 0.95;
-const STING_HOLD_SECONDS = 4;
+const STING_HOLD_SECONDS = 5;
+/** The recorded opening sting (see ASSETS.md); the synthesized one plays only if it cannot load. */
+const OPENING_FILE = "/audio/stings/opening.mp3";
 const AFTER_STING_FADE_SECONDS = 2;
 /** A cue that could not play at its moment is dropped after this long. */
 const LATE_CUE_MS = 4000;
@@ -108,6 +110,8 @@ export class AmbientEngine {
       this.cueBus = { level, reverb };
       this.applyVolumes();
     }
+    // Ready before the curtains part, so the sting is never late.
+    void this.load(OPENING_FILE);
     if (this.hidden) return;
     await this.ctx.resume();
     const now = this.ctx.currentTime;
@@ -248,7 +252,15 @@ export class AmbientEngine {
     } else input.connect(this.cueBus.level);
     const wet = ctx.createGain();
     wet.connect(this.cueBus.reverb);
-    playSting(ctx, input, wet, sting);
+    if (sting === "opening") {
+      void this.load(OPENING_FILE).then((buffer) => {
+        if (!buffer || ctx.state === "closed") return playSting(ctx, input, wet, sting);
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(input);
+        source.start();
+      });
+    } else playSting(ctx, input, wet, sting);
     setTimeout(
       () => {
         input.disconnect();

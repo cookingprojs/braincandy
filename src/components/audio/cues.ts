@@ -267,7 +267,7 @@ function crash(out: Out, at: number, level: number) {
 
 /** How long each sound rings, so its nodes can be released afterwards. */
 export const STING_SECONDS: Record<Sting, number> = {
-  opening: 6.5,
+  opening: 7.5,
   closing: 7,
   tension: 5,
   intimacy: 5,
