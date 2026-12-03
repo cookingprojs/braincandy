@@ -1,0 +1,166 @@
+.decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.decor svg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.sky {
+  top: 0;
+  height: auto;
+  aspect-ratio: 100 / 46;
+}
+
+.middle {
+  top: 0;
+  height: 100%;
+}
+
+/* Covers the scene's own ground (its lowest fifth). */
+.meadow {
+  bottom: 0;
+  height: 22%;
+}
+
+.flowers {
+  bottom: 2%;
+  height: auto;
+  aspect-ratio: 10;
+}
+
+.decor * {
+  animation-play-state: paused;
+}
+
+.playing * {
+  animation-play-state: running;
+}
+
+.rays {
+  animation: spin 40s linear infinite;
+}
+
+.sun {
+  transform-box: fill-box;
+}
+
+.cloud {
+  animation: drift 70s linear infinite;
+}
+
+.flag {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: wave 2.4s ease-in-out infinite alternate;
+}
+
+.balloon {
+  animation: rise 18s linear infinite;
+}
+
+.flutter {
+  animation: flutterPath 9s ease-in-out infinite alternate;
+}
+
+.wings {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flap 0.35s ease-in-out infinite alternate;
+}
+
+.flower {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 3s ease-in-out infinite alternate;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-20px);
+  }
+  to {
+    transform: translateX(120px);
+  }
+}
+
+@keyframes wave {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(3px, -60px);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-2px, -118px);
+    opacity: 0;
+  }
+}
+
+@keyframes flutterPath {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-8px, -6px);
+  }
+  100% {
+    transform: translate(4px, -10px);
+  }
+}
+
+@keyframes flap {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.35);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decor * {
+    animation: none !important;
+  }
+
+  .balloon {
+    transform: translateY(-40px);
+  }
+}

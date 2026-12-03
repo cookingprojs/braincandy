@@ -2,6 +2,9 @@ import jpeg from "jpeg-js";
 import type { CatalogBook } from "@/lib/catalog/store";
 import { db } from "@/lib/db/client";
 import { forChildren } from "@/lib/recommend/children";
+import { orderedFeed } from "@/lib/recommend/feed";
+import { currentTheme } from "@/lib/themes/current";
+import { ALL_THEMES } from "@/lib/themes/themes";
 import { spendBudget } from "@/lib/usage/budget";
 import { aiConfigured, paint, speak } from "./cloudflare";
 
@@ -83,28 +86,59 @@ export function coverPrompt(book: CatalogBook): string {
 
 const making = new Set<string>();
 
-/** Paints and keeps a cover for the book, if the day's budget allows. */
-export async function makeCover(book: CatalogBook): Promise<boolean> {
-  if (!aiConfigured() || making.has(book.id)) return false;
-  // Never more than two paintings at once from one server, so a busy shelf cannot spend the
-  // whole day's budget in a moment.
-  if (making.size >= 2) return false;
+export type CoverResult = "made" | "exists" | "budget" | "skipped" | "failed";
+
+/**
+ * Paints and keeps a cover for the book, if the day's budget allows. Covers asked for by a
+ * shelf paint at most two at a time per server, so a busy shelf cannot spend the day in a
+ * moment; the daily job (`batch`) runs its own two.
+ */
+export async function makeCover(book: CatalogBook, { batch = false } = {}): Promise<CoverResult> {
+  if (!aiConfigured()) return "budget";
+  if (making.has(book.id) || (!batch && making.size >= 2)) return "skipped";
   making.add(book.id);
   try {
-    if (await storedCover(book.id)) return true;
-    if (!(await spendBudget("aiCovers"))) return false;
+    if (await storedCover(book.id)) return "exists";
+    if (!(await spendBudget("aiCovers"))) return "budget";
     const image = shrinkJpeg(await paint(coverPrompt(book)));
     const client = await db();
     await client.execute({
       sql: `INSERT OR IGNORE INTO ai_covers (book_id, image, created_at) VALUES (?, ?, ?)`,
       args: [book.id, image, Date.now()],
     });
-    return true;
+    return "made";
   } catch {
-    return false;
+    // A refused call (allowance used up) rests the AI until tomorrow.
+    return aiConfigured() ? "failed" : "budget";
   } finally {
     making.delete(book.id);
   }
+}
+
+/**
+ * The books to paint, in the order readers meet them: the current theme's first books, then
+ * kids' books, then the rest of every theme's feed. Books that already have a painting are
+ * left out (looked up by primary key, a hundred at a time).
+ */
+export async function coverQueue(): Promise<CatalogBook[]> {
+  const theme = await currentTheme();
+  const ids = [theme.id, ...ALL_THEMES.map((t) => t.id).filter((id) => id !== theme.id)];
+  const feeds = await Promise.all(ids.map((id) => orderedFeed(id).catch(() => [] as CatalogBook[])));
+  const all = feeds.flat().filter((b) => b.status === "ready");
+  const ordered = [...(feeds[0] ?? []).slice(0, 30), ...all.filter(forChildren), ...all];
+  const seen = new Set<string>();
+  const unique = ordered.filter((b) => !seen.has(b.id) && Boolean(seen.add(b.id)));
+  const painted = new Set<string>();
+  const client = await db();
+  for (let i = 0; i < unique.length; i += 100) {
+    const chunk = unique.slice(i, i + 100).map((b) => b.id);
+    const rows = await client.execute({
+      sql: `SELECT book_id FROM ai_covers WHERE book_id IN (${chunk.map(() => "?").join(",")})`,
+      args: chunk,
+    });
+    rows.rows.forEach((r) => painted.add(String(r.book_id)));
+  }
+  return unique.filter((b) => !painted.has(b.id));
 }
 
 /** The narrator's voice for trailers on Workers AI: Deepgram Aura's "orion", a calm, deep reader. */
