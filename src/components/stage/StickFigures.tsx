@@ -1,6 +1,7 @@
 import type { PerformanceSpec } from "@/lib/scene/mapping";
 import { Figure } from "./theatre/Figure";
 import { Accent, Boat, Fire, ItemTable, SetPiece } from "./theatre/Props";
+import { PetBesideCast } from "./theatre/Pets";
 import styles from "./theatre/theatre.module.css";
 
 /**
@@ -88,6 +89,9 @@ export function StickFigures({
         ) : (
           cast
         )}
+        {performance.pet ? (
+          <PetBesideCast pet={performance.pet} action={action} start={start} end={end} ground={40} />
+        ) : null}
         {performance.accent ? <Accent accent={performance.accent} x={start} action={action} /> : null}
       </g>
       {action === "warm" ? <Fire x={end + 10} /> : null}

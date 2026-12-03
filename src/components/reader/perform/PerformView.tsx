@@ -30,6 +30,7 @@ import type { ReaderViewHandle, ReaderViewProps } from "../readerView";
 import { useTicker } from "../useTicker";
 import { hashString } from "@/lib/scene/seed";
 import { Curtains } from "./Curtains";
+import { CurtainCall } from "./CurtainCall";
 import { CandyTutorial, tutorialSeen } from "./CandyTutorial";
 import { useFullscreen } from "../useFullscreen";
 import { PassageText } from "./PassageText";
@@ -420,7 +421,8 @@ export function PerformView({
     reserveTop: RESERVE_TOP,
     reserveBottom: RESERVE_BOTTOM,
     reserveSide: curtainsAway ? 0 : curtainFrameWidth(size.width),
-    hasFigures: showing && performance !== null && passage?.kind === "text",
+    // At the end of the book the stage keeps room for the curtain call.
+    hasFigures: showing && ((performance !== null && passage?.kind === "text") || (atEnd && settings.performFigures)),
     side,
     words: passage?.words ?? 0,
     tall: directed !== null && directed.blocking !== "floor" && directed.blocking !== "journey",
@@ -477,7 +479,18 @@ export function PerformView({
         </div>
       ) : null}
 
-      {showing && plan.figures && directed ? (
+      {showing && plan.figures && atEnd && settings.performFigures ? (
+        <div className={styles.cast} style={box(plan.figures)}>
+          <CurtainCall
+            width={plan.figures.width}
+            height={plan.figures.height}
+            // The show has ended, but he finishes his bow.
+            playing={!reducedMotion}
+            ink={INK}
+            accent={ACCENT}
+          />
+        </div>
+      ) : showing && plan.figures && directed ? (
         <div
           key={`${directed.blocking}-${directed.performance.action}-${side}`}
           className={styles.cast}

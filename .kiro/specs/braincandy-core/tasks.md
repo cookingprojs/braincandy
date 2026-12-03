@@ -143,7 +143,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 15.4 Trailer controls: small borderless buttons together in the bottom-right corner (autoplay only while paused, a narrator mute, sound); the narrator speaks first and the line follows
 - [x] 15.5 About this book: decorated headings and a "Download for offline" button
 - [x] 15.6 Search inside the book from the reader
-- [ ] 15.7 Pets on stage when the passage has them; a gentleman in a top hat walks in and bows at the end of the book
+- [x] 15.7 Pets on stage when the passage has them; a gentleman in a top hat walks in and bows at the end of the book
 - [x] 15.8 Haunted Reading settings panel, with decorations that hang from or sit on its headings
 - [ ] 15.9 An optional natural voice that runs on the device, downloaded only with the reader's consent; Amharic where the device can translate it
 

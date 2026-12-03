@@ -449,6 +449,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the first drips were a line under each setting name, which read as links; they became drops hanging off the letters, at a different place on each row. Dark creatures disappeared on dark pages and the white ghost on paper, so each got a faint outline.
 - Verified: searching "Elizabeth" in Frankenstein found places in the open chapters at once, then 80 across the book while the rest loaded; picking a result put that paragraph on screen at 390x844 and 1440x900. Screenshots of the settings panel in the paper and dark themes.
 
+**2026-12-03, pets on stage and a bow at the end of the book.**
+
+- Built: dogs, cats, birds and rabbits that join the cast when the passage has them, and a curtain call where a gentleman in a top hat walks in, lifts his hat and bows when the book ends.
+- Challenge: the stage pauses figures with a play-state rule that the pets' animation shorthands would have overridden, so the pets inherit the stage's play state. The gentleman's hand had to stay on his planted cane while his body bends, so the arm's two joint angles were solved for the standing and bowing poses. A running figure's legs covered the dog, so pets on the move go further ahead.
+- Verified: unit tests for the pet lexicon and its reason; screenshots of a dog trotting beside a runner, a cat walking along, a bird by a seated figure, and the curtain call frozen at nine moments from walking in to the hat back on.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

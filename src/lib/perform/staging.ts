@@ -1,4 +1,5 @@
 import { pickItems } from "./items";
+import { pickPet } from "./pets";
 import { NEUTRAL_CHARACTER, type BookCharacter } from "@/lib/scene/character";
 import { pickBy } from "@/lib/scene/seed";
 import {
@@ -129,6 +130,10 @@ export function stagePassage(
     (h) => !((staged.action === "read" || staged.action === "write") && h.item === "letter"),
   );
   for (const h of items) reasons.push({ signal: `item:${h.item}`, terms: h.terms, fromBlock: 0 });
-  const performance = items.length ? { ...staged, items: items.map((h) => h.item) } : staged;
+  const withItems = items.length ? { ...staged, items: items.map((h) => h.item) } : staged;
+  // An animal the passage has comes along with the cast.
+  const pet = pickPet(text);
+  if (pet) reasons.push({ signal: `pet:${pet.pet}`, terms: pet.terms, fromBlock: 0 });
+  const performance = pet ? { ...withItems, pet: pet.pet } : withItems;
   return { performance, atmosphere, reasons };
 }
