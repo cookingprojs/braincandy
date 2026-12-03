@@ -5,7 +5,7 @@ import { bookCharacter } from "@/lib/scene/character";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages, Search } from "@/components/brand/icons";
 import { holdSceneSound, playCue, useAmbientSound } from "@/components/audio/useAmbientSound";
-import { playOpeningSting, preloadOpeningSting, STING_SECONDS, type StingId } from "@/components/audio/openingSting";
+import { playOpeningSting, preloadOpeningSting, STING_SECONDS } from "@/components/audio/openingSting";
 import { useScore } from "@/components/audio/useScore";
 import { useSpeechSupported } from "@/lib/audio/speech";
 import { TranslationContext } from "@/components/translate/TranslationContext";
@@ -135,6 +135,12 @@ export function Reader({ bookId, title, author }: ReaderProps) {
     if (translating) setTranslating(false);
     else void turnTranslationOn(translateTo);
   };
+  /** From the "Read in" list: null is the book's own English, a code translates into it. */
+  const chooseTranslation = (code: string | null) => {
+    if (code === null) return setTranslating(false);
+    if (code !== translateTo) updateSettings({ translateTo: code });
+    if (!translating) void turnTranslationOn(code);
+  };
   // Choosing another language while translating checks whether it needs a download.
   const shownTarget = useRef(translateTo);
   useEffect(() => {
@@ -196,14 +202,13 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   // The opening sting plays as the curtains part, on its own player, whether scene sound is
   // on or not; only its own switch in Reading settings turns it off. The scene waits for it.
   const stingOn = settings.openingSting;
-  const sting = settings.stingSound as StingId;
   useEffect(() => {
-    if (performing && stingOn) preloadOpeningSting(sting);
-  }, [performing, stingOn, sting]);
+    if (performing && stingOn) preloadOpeningSting();
+  }, [performing, stingOn]);
   const onCurtainsOpen = useCallback(() => {
     if (!stingOn) return;
-    void playOpeningSting(sting).then((played) => played && holdSceneSound(STING_SECONDS));
-  }, [stingOn, sting]);
+    void playOpeningSting().then((played) => played && holdSceneSound(STING_SECONDS));
+  }, [stingOn]);
   const toggleSound = () => sound.toggle();
 
   // Full screen by default: browsers allow it only from a tap, so the first tap in the
@@ -381,6 +386,18 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           />
         ) : null}
         <MilestoneChip milestone={milestone} />
+        {translating && !performing ? (
+          <button
+            type="button"
+            className={styles.originalChip}
+            onClick={(e) => {
+              e.stopPropagation();
+              setTranslating(false);
+            }}
+          >
+            {offered.find((l) => l.code === translateTo)?.name ?? translateTo} · Show original
+          </button>
+        ) : null}
         {sizeNotice ? (
           <div key={sizeNotice.key} className={styles.sizeNotice} role="status">
             Text size {sizeNotice.size}
@@ -390,7 +407,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           <ReaderSettingsPanel
             onClose={() => closePanel("settings")}
             hasAudiobook={Boolean(bookAudio.audio)}
-            translation={{ on: translating, toggle: toggleTranslation }}
+            translation={{ on: translating, target: translateTo, choose: chooseTranslation }}
             sound={{ on: sound.on, toggle: toggleSound }}
           />
         ) : null}
