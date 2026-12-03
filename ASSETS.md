@@ -18,6 +18,18 @@ Book text is fetched live and cached briefly. It is not stored in this repositor
 | next             | MIT     |
 | react, react-dom | MIT     |
 | @libsql/client   | MIT     |
+| lucide-react     | ISC     |
+
+Icons come from lucide-react (ISC), imported as React components. No icon files are stored in the repository.
+
+### Transitive production dependencies
+
+Audited 2026-11-27 with `npx license-checker-rseidelsohn --production` against the installed tree (47 packages including the project itself): MIT 26, Apache-2.0 10, ISC 4, BSD-3-Clause 2, 0BSD 1, LGPL-3.0-or-later 2, CC-BY-4.0 1, and the project itself (`UNLICENSED` until the MIT `LICENSE` file is added). Two entries need a note:
+
+| Package                                                        | License           | Note                                                                                                                                                                                                                             |
+| -------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| @img/sharp-libvips-linux-x64, @img/sharp-libvips-linuxmusl-x64 | LGPL-3.0-or-later | Optional prebuilt binaries installed by npm for Next.js image optimization (through `sharp`). They are not copied into this repository, not modified, and not linked into BrainCandy code. The app does not import `next/image`. |
+| caniuse-lite                                                   | CC-BY-4.0         | Browser support data used by Next.js build tooling. Credit: Ben Briggs and the caniuse-lite contributors (https://github.com/browserslist/caniuse-lite). Not shipped to readers as content.                                      |
 
 ## Development dependencies
 
@@ -32,6 +44,18 @@ Book text is fetched live and cached briefly. It is not stored in this repositor
 | tsx                                         | MIT        |
 | @types/node, @types/react, @types/react-dom | MIT        |
 
+## Fonts
+
+Loaded at build time through `next/font/google` (`src/app/layout.tsx`). Next.js downloads the font files from Google Fonts during the build and serves them from the app's own domain. No font files are stored in the repository.
+
+| Font     | License                         | Source                                    |
+| -------- | ------------------------------- | ----------------------------------------- |
+| Fraunces | SIL Open Font License 1.1 (OFL) | https://github.com/undercasetype/Fraunces |
+| Literata | SIL Open Font License 1.1 (OFL) | https://github.com/googlefonts/literata   |
+| Inter    | SIL Open Font License 1.1 (OFL) | https://github.com/rsms/inter             |
+
+License texts: https://github.com/google/fonts/tree/main/ofl (folders `fraunces`, `literata`, `inter`). The OFL allows commercial use and bundling with software. The fonts are used unmodified.
+
 ## Hosting services (free plans)
 
 | Service        | Use                                 |
@@ -39,6 +63,18 @@ Book text is fetched live and cached briefly. It is not stored in this repositor
 | Vercel (Hobby) | Hosting and the daily scheduled job |
 | Turso (Free)   | Database (libSQL)                   |
 
+## AI services
+
+| Service / model                                                     | License                               | Status                                                                                                                                                                                 |
+| ------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cloudflare Workers AI (Free plan) with FLUX.1 schnell (book covers) | Model: Apache-2.0 (Black Forest Labs) | Planned, not yet used. No code calls it and no generated image is in the app. Before use, a daily budget is added to `src/lib/usage/limits.ts` and generated covers are recorded here. |
+
 ## Media
 
-None yet. Ambient sound is synthesized in the browser. Illustrations are original SVG drawn in code.
+No image, audio, video, or font files are stored in the repository (no `public/` directory). Everything below is original work made for this project and released under the project's MIT license.
+
+- **Illustrations:** original SVG drawn in code. This covers the stick-figure theatre and its jointed figures, props and set pieces, curtains, the candy icon, scene backdrops, the stage director's staged shots, and the Halloween creatures.
+- **Atmosphere:** rain, mist, stars, moon and similar effects are drawn on a canvas by code in `src/components/stage/atmosphere/`. No image files are used.
+- **Sound:** all ambient and scene sound is synthesized in the browser with the Web Audio API (`src/lib/audio/textures.ts`, `src/components/audio/`). No audio files or samples are used or downloaded.
+- **Screenshots:** `.kiro/artifacts/` and `.scratch/` hold local test screenshots and are git-ignored. They are not part of the repository.
+- **Book text:** not stored. `src/lib/catalog/starter-shelf.json` holds only catalog records (title, author, short description, subjects, source link, and rights note) for each book.
