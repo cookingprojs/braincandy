@@ -51,8 +51,8 @@ const RESERVE_TOP = 64;
 const RESERVE_BOTTOM = 28;
 /** Candy text is larger than in the other modes, since only one passage is on screen. */
 const CANDY_TEXT_SCALE = 1.3;
-/** Sound channels that exist so far. Narration joins when it is on; music when it is built. */
-const BASE_CHANNELS: CandyRightControl[] = ["sounds"];
+/** Sound channels on the right side. Narration joins when it is on. */
+const BASE_CHANNELS: CandyRightControl[] = ["music", "sounds"];
 /** A long sentence that still overflows is shrunk, never below this share of the size. */
 const MIN_FIT = 0.75;
 /** Stage ink and the signature accent: light lines on the dark stage, one warm colour. */
@@ -246,7 +246,7 @@ export function PerformView({
       brightness: { ...LIMITS.candyBrightness, value: settings.candyBrightness },
       speed: { min: PACE.min, max: PACE.max, value: settings.pace },
       sounds: { ...LIMITS.soundVolume, value: settings.soundVolume },
-      music: { ...LIMITS.soundVolume, value: settings.soundVolume },
+      music: { ...LIMITS.musicVolume, value: settings.musicVolume },
       narration: { ...LIMITS.narrationVolume, value: settings.narrationVolume },
     } as const;
     const r = ranges[control];
@@ -255,6 +255,7 @@ export function PerformView({
     if (control === "brightness") updateSettings({ candyBrightness: raw });
     else if (control === "speed") updateSettings({ pace: raw });
     else if (control === "narration") updateSettings({ narrationVolume: raw });
+    else if (control === "music") updateSettings({ musicVolume: raw });
     else updateSettings({ soundVolume: raw });
     const level = (raw - r.min) / (r.max - r.min);
     setAdjusting({

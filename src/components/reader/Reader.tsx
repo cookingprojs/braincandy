@@ -5,6 +5,7 @@ import { useAmbientSound } from "@/components/audio/useAmbientSound";
 import { useSpeechSupported } from "@/lib/audio/speech";
 import type { FoleyId } from "@/lib/audio/textures";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
+import { chapterMood, pickMusic } from "@/lib/audio/library";
 import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
 import { loadProgress } from "@/lib/reading/progress";
 import { useReaderSettings } from "@/lib/reading/settings";
@@ -51,7 +52,17 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const performing = settings.layout === "perform";
   // In Perform, the shot on stage adds the sound of what the figures are doing.
   const [foley, setFoley] = useState<FoleyId | null>(null);
-  const sound = useAmbientSound(texture, settings.soundVolume, performing ? foley : null);
+  // Music follows the chapter's overall mood and setting.
+  const chapterFrames = scenes.get(current.chapter);
+  const music = useMemo(
+    () => (chapterFrames ? pickMusic(chapterMood(chapterFrames), current.chapter) : null),
+    [chapterFrames, current.chapter],
+  );
+  const volumes = useMemo(
+    () => ({ sounds: settings.soundVolume, music: settings.musicVolume }),
+    [settings.soundVolume, settings.musicVolume],
+  );
+  const sound = useAmbientSound({ texture, music, foley: performing ? foley : null, volumes });
 
   // Switching modes opens the new mode at the current place. Perform moves the place by
   // itself, so follow-along stops there.

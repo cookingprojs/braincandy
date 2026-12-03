@@ -308,6 +308,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Built: Listen reads the book aloud with the device's voices while the sentence highlight follows the voice, in scroll, pages, and Candy. Voice and volume are in Reading settings.
 - Verified: unit tests for voice choice and speaking rate. The browser test replaced the speech engine with a stub that records what is spoken: in scroll mode the last spoken sentence was the highlighted one after 8 sentences, and in Candy the passage moved on once its sentences were spoken.
 
+**2026-12-03, a real sound library and music.**
+
+- Skill in action: the `asset-licensing` skill set the method. Every candidate's own OpenGameArt page was read for its license, and anything that was CC BY-SA, GPL, or unclear was rejected; three items were dropped this way. Each kept file is in ASSETS.md with its author, source, and license.
+- Built: recorded atmospheres and foley replace the synthesized sounds, and background music is chosen per chapter by mood (ghost stories, mystery, sorrow, wonder, snow, night). Music, sounds, and narration have separate volumes, and the Candy right-side drag can choose any of them. CC BY credits are shown in Reading settings.
+- Verified: a test checks that every listed file exists at a gentle level, that music follows the chapter mood, and that chapters with the same mood take turns between tracks. In the browser, turning sound on in a stormy passage loaded `storm.mp3` and a music track and measured a soft signal (RMS 0.02). No audio context existed before the tap.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
