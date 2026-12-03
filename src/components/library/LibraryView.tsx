@@ -1,6 +1,7 @@
 "use client";
 
 import { useTreats } from "@/lib/reading/treats";
+import { TasteBox } from "@/components/discover/TasteBox";
 
 import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import Link from "next/link";
@@ -56,6 +57,9 @@ export function LibraryView({ look }: { look: ThemeLook }) {
         Library
         <HeadingDecor text="Library" />
       </h1>
+      <div className={styles.taste}>
+        <TasteBox />
+      </div>
       <Shelf title="Continue reading" empty="Books you start reading appear here.">
         {reading.map((p) => (
           <li key={p.bookId}>

@@ -7,8 +7,8 @@ import styles from "./TasteBox.module.css";
 const IDEAS = ["Ghost stories", "Detectives", "Something funny", "Adventure at sea", "Fairy tales", "Love stories"];
 
 /**
- * "What would you like to read?": the reader writes what they enjoy, in their own words,
- * and the home puts books that fit first. It is kept on this device only. Ideas fill the
+ * "What would you like on your feed?", in the Library: the reader writes what they enjoy,
+ * in their own words, and the home feed puts books that fit first. It is kept on this device only. Ideas fill the
  * box with a tap.
  */
 export function TasteBox({ compact = false }: { compact?: boolean }) {
@@ -31,7 +31,7 @@ export function TasteBox({ compact = false }: { compact?: boolean }) {
       }}
     >
       <label className={styles.label} htmlFor={id}>
-        What would you like to read?
+        What would you like on your feed?
       </label>
       <textarea
         id={id}
@@ -62,7 +62,7 @@ export function TasteBox({ compact = false }: { compact?: boolean }) {
       </div>
       <div className={styles.row}>
         <button type="submit" className={styles.save}>
-          {saved ? "Update my picks" : "Show me books"}
+          {saved ? "Update my feed" : "Save"}
         </button>
         {saved ? (
           <button type="button" className={styles.clear} onClick={() => submit("")}>
@@ -71,7 +71,7 @@ export function TasteBox({ compact = false }: { compact?: boolean }) {
         ) : null}
         {done ? (
           <span className={styles.status} role="status">
-            {saved ? "Books that fit come first." : "Showing every book."}
+            {saved ? "Your feed now starts with books that fit." : "Your feed shows every book."}
           </span>
         ) : null}
       </div>

@@ -10,6 +10,11 @@
   font-size: 2rem;
 }
 
+/* "What would you like on your feed?", above the shelves. */
+.taste {
+  margin-bottom: var(--space-8);
+}
+
 .shelf + .shelf {
   margin-top: var(--space-12);
 }
