@@ -53,6 +53,8 @@ interface PerformViewProps extends ReaderViewProps {
   onCurtainsOpen(): void;
   /** Scene sound and music on or off, offered with the stage's left controls. */
   sound?: { on: boolean; toggle(): void };
+  /** A children's book: a bright stage, like its cover. */
+  kids?: boolean;
   /** What kind of book this is, so the stage fits it. */
   character: BookCharacter;
 }
@@ -103,6 +105,7 @@ export function PerformView({
   onCurtainsOpen,
   character,
   sound,
+  kids = false,
 }: PerformViewProps) {
   const settings = useReaderSettings();
   const reducedMotion = useReducedMotion();
@@ -477,8 +480,9 @@ export function PerformView({
     >
       {settings.performScenery ? (
         <>
-          <div key={`${atmosphere}-${scenePlace}`} className={styles.scenery}>
+          <div key={`${atmosphere}-${scenePlace}`} className={`${styles.scenery} ${kids ? styles.kidsScenery : ""}`}>
             <SceneBackdrop
+              kids={kids}
               variant={scenePlace}
               holiday={character.dark && (atmosphere === "night" || atmosphere === "graveyard" || atmosphere === "fog")}
               atmosphere={atmosphere}
