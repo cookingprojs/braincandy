@@ -394,7 +394,7 @@ function ItemDrawing({ item, x, y, outdoors }: { item: ItemId; x: number; y: num
 }
 
 /** Actions with something already on their left (a tree, a slope), so the table goes on the right. */
-const TABLE_ON_RIGHT = new Set<PerformanceAction>(["gaze", "stargaze", "climb", "kneel", "mourn"]);
+export const TABLE_ON_RIGHT = new Set<PerformanceAction>(["gaze", "stargaze", "climb", "kneel", "mourn"]);
 
 /**
  * The things the passage names, on a small table beside the cast (or on the ground for a

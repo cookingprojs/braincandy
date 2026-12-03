@@ -1,4 +1,5 @@
 import type { ItemId } from "@/lib/perform/items";
+import type { PetId } from "@/lib/perform/pets";
 import type { SceneState } from "./types";
 
 export type AtmosphereId =
@@ -64,6 +65,8 @@ export interface PerformanceSpec {
   emotion?: Emotion;
   /** Things the passage names that the figures have beside them (bread, a cup, a key). */
   items?: ItemId[];
+  /** An animal the passage has (a dog, a cat), beside the cast. */
+  pet?: PetId;
 }
 
 export interface SceneOutputs {

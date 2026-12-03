@@ -2,6 +2,7 @@ import type { Shot } from "@/lib/perform/direction";
 import type { PerformanceAction } from "@/lib/scene/mapping";
 import { Figure } from "../theatre/Figure";
 import { ItemTable, SetPiece } from "../theatre/Props";
+import { PetBesideCast } from "../theatre/Pets";
 import { Cues, type Head } from "./Cues";
 import { RIGS, VehicleBody } from "./Vehicles";
 import styles from "./director.module.css";
@@ -190,6 +191,17 @@ export function DirectedScene({ shot, width, height, playing, ink, accent }: Dir
               ) : null}
               {vehicle && !rig?.enclosed ? <VehicleBody vehicle={vehicle} /> : null}
               {figures}
+              {/* An animal the passage has stays with the cast, on the floor or on a journey. */}
+              {shot.performance.pet && !vehicle && (blocking === "floor" || blocking === "journey") ? (
+                <PetBesideCast
+                  pet={shot.performance.pet}
+                  action={action}
+                  start={Math.min(...positions)}
+                  end={Math.max(...positions)}
+                  scale={cast[positions.indexOf(Math.min(...positions))] ?? 1}
+                  ground={0}
+                />
+              ) : null}
               {vehicle && rig?.enclosed ? <VehicleBody vehicle={vehicle} /> : null}
               <Cues
                 cues={cues}
