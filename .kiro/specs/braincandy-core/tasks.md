@@ -80,3 +80,16 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 9.0 GitHub Actions: checks and production build on every push
 - [x] 9.3 Deployment: Vercel, Turso database, daily Vercel Cron job
 - [ ] 9.4 License flip (see main-rules.md reminders)
+
+## 10. Owner backlog (2026-11-27)
+- [ ] 10.1 Candy: rename from Perform, candy icon, gestures, full screen after the curtains, larger text, no scrolling passages [R4c]
+- [ ] 10.2 Trailer hooks and no visible play button [R20]
+- [ ] 10.3 Curated sound library and background music by chapter, separate volumes [R16]
+- [ ] 10.4 Narration with device voices and highlight [R4d]
+- [ ] 10.5 Your own books: text and EPUB, stored on the device [R13]
+- [ ] 10.6 Installable app and offline downloads [R14]
+- [ ] 10.7 Translation on the device [R15]
+- [ ] 10.8 Trick or Treat treats and shareable profile [R17]
+- [ ] 10.9 Filters, interest buttons, taste box, dashboard [R18]
+- [ ] 10.10 Notes and highlights [R19]
+- [ ] 7.x Authors and print: deferred after the hackathon

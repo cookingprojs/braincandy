@@ -44,6 +44,14 @@ Source of truth for intent: `.kiro/steering/product-vision.md`. Standards: `.kir
 - R4.4 Optional auto-scroll with start, pause, resume, speed, and stop.
 - R4.5 Toolbar hides during reading and returns on tap. Main navigation is hidden during reading.
 
+## R4c. Candy (the theatrical page)
+Perform mode is renamed Candy, shown with a Halloween candy icon. Everything in R4b applies, plus:
+
+- R4c.1 No visible playback buttons. Tap pauses and resumes. Swipe left or right moves to the next or previous passage.
+- R4c.2 Slow vertical swipes adjust settings. Left side: brightness (default) or reading speed. Right side: volume of background music (default), atmosphere sounds, or narration when it is available. A small label shows which setting is changing, and the choice can be switched.
+- R4c.3 After the curtains open, they leave the screen and the stage is full screen. Text is larger than in the other modes. A passage always fits on screen without scrolling.
+- R4c.4 Every gesture has a keyboard equivalent and an accessible control in Reading settings.
+
 ## R4b. Perform mode
 A third reading mode next to scroll and pages. The screen is a stage: the book is shown one passage at a time while the scene around it performs. Scroll and page mode are unchanged.
 
@@ -56,6 +64,10 @@ A third reading mode next to scroll and pages. The screen is a stage: the book i
 - R4b.7 Sound follows the scene (R7.1-R7.3) and never starts without the reader turning it on. A chapter playlist control appears only when the chapter has a playlist link (R7.5).
 - R4b.8 Each layer (figures, atmosphere, sound) can be turned off. With every layer off, Perform still shows the passages on a plain stage.
 - R4b.9 Keyboard: space plays or pauses, arrow keys move between passages. Controls hide while performing and return on tap, like the reader toolbar.
+
+## R4d. Narration
+- R4d.1 Narration uses the device's own voices (Web Speech API): free, unlimited, and works offline. Hosted voice services are not used, because their free plans are non-commercial and far too small for whole books.
+- R4d.2 The spoken sentence is highlighted in every mode and drives the reading position (R7.4a-d).
 
 ## R5. Scene context engine
 - R5.1 For any book, derive scene context (environment, time of day, weather, mood, actors, actions) from the text with a deterministic rules approach. Output is explainable.
@@ -105,6 +117,40 @@ A third reading mode next to scroll and pages. The screen is a stage: the book i
 - R10.4 All asset and dependency licenses are documented in `ASSETS.md`.
 - R10.5 Engagement signals are recorded privately in a minimal way: trailer completion, book starts, saves, reading continuation, return visits. No coercive mechanics.
 
+## R13. Your own books
+- R13.1 Readers can add a book they already own (plain text or EPUB) when it is not in the public-domain catalog, and read it in every mode, including Candy.
+- R13.2 Uploaded books stay on the reader's device. They are never uploaded to the server or shown to anyone else.
+- R13.3 The parser, scene engine, and all reading features work on uploaded books exactly as on catalog books.
+
+## R14. Offline
+- R14.1 The site is installable as an app (web app manifest and service worker).
+- R14.2 Readers can download a book for offline reading: all chapters are stored on the device, with storage use shown and a way to remove downloads. Narration works offline with device voices.
+
+## R15. Translation
+- R15.1 One-tap translation of the current passage or page into the reader's language, done on the device where the browser supports it (Chrome and Edge built-in Translator API). Where it is not supported, the control is hidden or explains what is needed; it never appears as a dead button.
+- R15.2 The original words remain the book; translation is shown as a reading aid beside or in place of the passage, clearly marked, and can be turned off.
+
+## R16. Sound library and music
+- R16.1 Ambient and ASMR sounds come from a curated library of recordings licensed for commercial use (CC0, or attribution-only with the attribution in ASSETS.md), replacing the synthesized beds where a recording exists.
+- R16.2 Background music: curated tracks licensed for commercial use, chosen per chapter by the scene engine's mood and setting. Music, atmosphere, and narration have separate volumes. Nothing plays before the reader turns sound on.
+- R16.3 Mixing rules: gentle levels, slow fades, no sudden loud sounds, and no more than one music track and one atmosphere at a time.
+
+## R17. Trick or Treat (reading treats)
+- R17.1 Readers earn treats for the pages they read in every mode (calculated from words read), with milestones along the way.
+- R17.2 Treats are never taken away, there is no penalty for a missed day, and no pressure messages. A reader's profile shows treats and finished books, and can be shared as an image or link.
+
+## R18. Recommendations and profile
+- R18.1 Filters on the home page like Netflix (genre, mood, length).
+- R18.2 Interested and Not interested on books, and an editable "what I want to read" box, build a taste profile stored in the browser that reorders the feed.
+- R18.3 A reading dashboard: progress, finished books, time read, treats.
+
+## R19. Notes and highlights
+- R19.1 Readers can highlight text and add notes in every mode, stored in the browser, listed in Contents, and exported.
+
+## R20. Trailers
+- R20.1 Each trailer opens with a spoiler-free hook about what the book is about, then the title and the author.
+- R20.2 No play button is shown on trailers; tap pauses and resumes.
+
 ## R12. Book covers
 - R12.1 Every book shows a finished-looking cover in every view: feed, listings, library, store, and physical books.
 - R12.2 Cover artwork is AI-generated with a model whose license allows commercial use. Artwork never contains text. The title and author are set over the artwork in the app's own typography.
@@ -124,6 +170,9 @@ A third reading mode next to scroll and pages. The screen is a stage: the book i
 - R11.4 First-time users see a short guide. A bat carrying a brain-shaped candy flies toward the screen, zooms past, and drops the candy on the holiday mood switch. A skeleton finger then points at the switch with a "tap here" label and keeps pointing until the user taps the switch.
 - R11.5 Once the switch is tapped, the guide is stored as seen and never shown again. The finger never blocks the interface, and a small dismiss control lets users close it without tapping the switch. Reduced-motion users get a static bat, candy, and finger with the same label. No audio is used.
 - R11.6 The guide never covers reading content and does not appear while reading.
+
+## Deferred after the hackathon
+Author publishing, print-on-demand aggregation, and checkout (R9) move after the hackathon; user-owned uploads (R13) take their place.
 
 ## Out of scope
 Spotify playback, in-text comments, chapter-gated discussion, messaging, real-time AI animation, streaks, leaderboards.
