@@ -35,6 +35,31 @@ const SHORT: ShelfRule = {
   matches: (b) => b.wordCount > 0 && b.wordCount < SHORT_READ_WORDS,
 };
 
+/**
+ * Books written for children, by their library subjects. "Children -- Fiction" means a book
+ * about children (The Turn of the Screw), so only subjects that mean "for children" count.
+ */
+const FOR_CHILDREN =
+  /juvenile (fiction|literature|poetry)|children's (literature|stories|poetry|books)|children & young adult|nursery rhymes|picture books|fairy tales/i;
+/** Never on a children's shelf, whatever else the subjects say. */
+const NOT_FOR_CHILDREN = /erotic|sexual|murder|serial killers|torture/i;
+const SPOOKY = /ghost|haunt|witch|halloween|goblin|monster|magic|mystery|fairy|legend|spirit/i;
+
+export function forChildren(book: CatalogBook): boolean {
+  const subjects = book.subjects.join(" ; ");
+  return FOR_CHILDREN.test(subjects) && !NOT_FOR_CHILDREN.test(subjects);
+}
+
+/** The kids' shelf for a theme: spooky-but-friendly at Kiroween, every children's book otherwise. */
+const KIDS: Record<string, ShelfRule> = {
+  kiroween: {
+    id: "kids",
+    title: "Spooky stories for kids",
+    matches: (b) => forChildren(b) && (SPOOKY.test(b.subjects.join(" ")) || SPOOKY.test(b.title)),
+  },
+  everyday: { id: "kids", title: "For kids", matches: forChildren },
+};
+
 const RULES: Record<string, ShelfRule[]> = {
   kiroween: [
     { id: "ghosts", title: "Ghost stories", matches: bySubject(/\bghost|haunt/i) },
@@ -66,8 +91,9 @@ export interface HomeLayout {
 
 /**
  * The desktop home for a theme: a few featured books for the hero, a "Popular now" row,
- * then one row per shelf rule that has enough books. A book appears in several rows when
- * it fits several shelves, as on streaming services.
+ * the kids' row, then one row per shelf rule that has enough books. A book appears in
+ * several rows when it fits several shelves, as on streaming services. Children's books are
+ * few in each theme's pool, so the kids' row draws on every pool (each is cached).
  */
 export async function homeLayout(themeId: string): Promise<HomeLayout> {
   const books = await orderedFeed(themeId);
@@ -75,6 +101,18 @@ export async function homeLayout(themeId: string): Promise<HomeLayout> {
   const shelves: Shelf[] = [
     { id: "popular", title: "Popular now", books: books.slice(FEATURED_COUNT, FEATURED_COUNT + MAX_ROW) },
   ];
+  const kids = KIDS[themeId];
+  if (kids) {
+    const others = await Promise.all(
+      Object.keys(RULES)
+        .filter((id) => id !== themeId)
+        .map((id) => orderedFeed(id).catch(() => [] as CatalogBook[])),
+    );
+    const seen = new Set<string>();
+    const pool = [...books, ...others.flat()].filter((b) => !seen.has(b.id) && Boolean(seen.add(b.id)));
+    const rowBooks = pool.filter(kids.matches).slice(0, MAX_ROW);
+    if (rowBooks.length >= MIN_ROW) shelves.push({ id: kids.id, title: kids.title, books: rowBooks });
+  }
   for (const rule of RULES[themeId] ?? []) {
     const rowBooks = books.filter(rule.matches).slice(0, MAX_ROW);
     if (rowBooks.length >= MIN_ROW) shelves.push({ id: rule.id, title: rule.title, books: rowBooks });
