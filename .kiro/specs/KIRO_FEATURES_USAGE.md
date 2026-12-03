@@ -344,6 +344,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: with the new buttons, the phone header ran past the right edge, and the shelf hero squeezed its two columns into 390 pixels. The header uses smaller buttons on phones (its add icon moved into the feed), and the hero stacks the trailer above the details on narrow screens.
 - Verified in a headless browser at 390x844 and 1440x900: the switch changed the layout, survived a reload, and switched back; the last header button ended at 378 of 390 pixels; a text file added from the button under the trailer opened at its `/mine/` page; wide screens show no switch.
 
+**2026-12-03, Halloween icons.**
+
+- Built: in the Kiroween look, all 36 icons in the app carry a small coloured Halloween detail on the same shape: eyes peering from the search lens, a ghost face in the comment bubble, a Frankenstein-stitched heart, pumpkins on the share nodes and the music notes, slime drips, bats, a jack-o'-lantern sun. The accent gives a small start when its button is pointed at, unless reduced motion is on. Everyday keeps the plain icons.
+- Challenge: at 20 pixels, the first bats and hanging spiders read as smudges, and the stitched close button looked busy. Those icons got larger bats, small pumpkins, or a single drip instead.
+- Verified in a headless browser at 3x zoom on the phone header, feed actions, reader toolbar, and menu: 37 Kiroween icons visible and 0 plain ones; switching to Everyday showed the plain set.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

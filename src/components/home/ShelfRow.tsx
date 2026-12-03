@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/brand/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookCover } from "@/components/covers/BookCover";

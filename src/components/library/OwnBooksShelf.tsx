@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Trash2, Upload } from "lucide-react";
+import { Trash2, Upload } from "@/components/brand/icons";
 import { BookCover } from "@/components/covers/BookCover";
 import { removeOwnBook, useOwnBooks } from "@/lib/library/own-books";
 import { useImportOwnBook } from "./useImportOwnBook";

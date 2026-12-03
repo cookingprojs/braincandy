@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages } from "lucide-react";
+import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages } from "@/components/brand/icons";
 import { useAmbientSound } from "@/components/audio/useAmbientSound";
 import { useSpeechSupported } from "@/lib/audio/speech";
 import { TranslationContext } from "@/components/translate/TranslationContext";

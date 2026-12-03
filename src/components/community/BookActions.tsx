@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Heart, MessageCircle, Share2 } from "lucide-react";
+import { Bookmark, Heart, MessageCircle, Share2 } from "@/components/brand/icons";
 import { useState } from "react";
 import { toggleSaved, useSavedBooks } from "@/lib/library/saved";
 import { CommentSheet } from "./CommentSheet";

@@ -10,7 +10,7 @@ import {
   Type,
   Volume2,
   VolumeX,
-} from "lucide-react";
+} from "@/components/brand/icons";
 import styles from "./Reader.module.css";
 
 interface ReaderToolbarProps {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark as BookmarkIcon, Trash2 } from "lucide-react";
+import { Bookmark as BookmarkIcon, Trash2 } from "@/components/brand/icons";
 import type { Bookmark } from "@/lib/reading/bookmarks";
 import { closeSheet, ReaderSheet } from "./ReaderSheet";
 import type { BlockPosition } from "./readerView";

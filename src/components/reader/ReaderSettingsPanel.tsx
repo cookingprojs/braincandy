@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/brand/icons";
 import {
   DEFAULT_SETTINGS,
   LIMITS,

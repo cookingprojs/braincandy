@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Ghost } from "lucide-react";
+import { BookOpen, Ghost } from "@/components/brand/icons";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { THEME_COOKIE, type ThemeLook } from "@/lib/themes/themes";

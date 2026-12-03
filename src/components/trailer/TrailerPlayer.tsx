@@ -1,6 +1,6 @@
 "use client";
 
-import { Repeat } from "lucide-react";
+import { Repeat } from "@/components/brand/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookCover, coverTitle } from "@/components/covers/BookCover";
 import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
