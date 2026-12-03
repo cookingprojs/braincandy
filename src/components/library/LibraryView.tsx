@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { BookCover } from "@/components/covers/BookCover";
@@ -22,7 +23,10 @@ function subscribeToStorage(notify: () => void): () => void {
 function Shelf({ title, children, empty }: { title: string; children: React.ReactNode[]; empty: string }) {
   return (
     <section className={styles.shelf} aria-label={title}>
-      <h2 className={styles.heading}>{title}</h2>
+      <h2 className={styles.heading}>
+        {title}
+        <HeadingDecor text={title} />
+      </h2>
       {children.length ? <ul className={styles.grid}>{children}</ul> : <p className={styles.empty}>{empty}</p>}
     </section>
   );
@@ -40,7 +44,10 @@ export function LibraryView({ look }: { look: ThemeLook }) {
 
   return (
     <div className={styles.view}>
-      <h1 className={styles.title}>Library</h1>
+      <h1 className={styles.title}>
+        Library
+        <HeadingDecor text="Library" />
+      </h1>
       <Shelf title="Continue reading" empty="Books you start reading appear here.">
         {reading.map((p) => (
           <li key={p.bookId}>

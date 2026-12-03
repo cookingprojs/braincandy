@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import Link from "next/link";
 import { Share2 } from "@/components/brand/icons";
 import { useState } from "react";
@@ -79,6 +80,7 @@ export function ProfileView() {
       <section aria-labelledby="milestones-title">
         <h2 id="milestones-title" className={styles.heading}>
           Milestones
+          <HeadingDecor text="Milestones" />
         </h2>
         <ul className={styles.milestones}>
           {MILESTONES.map((m) => (
@@ -94,6 +96,7 @@ export function ProfileView() {
       <section aria-labelledby="books-title">
         <h2 id="books-title" className={styles.heading}>
           Your books
+          <HeadingDecor text="Your books" />
         </h2>
         {books.length === 0 ? (
           <p className={styles.empty}>

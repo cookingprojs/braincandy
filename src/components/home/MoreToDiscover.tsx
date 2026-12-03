@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookCover } from "@/components/covers/BookCover";
@@ -64,6 +65,7 @@ export function MoreToDiscover({ look, startOffset }: { look: ThemeLook; startOf
     <section className={styles.section} aria-labelledby="more-to-discover">
       <h2 id="more-to-discover" className={styles.title}>
         More to discover
+        <HeadingDecor text="More to discover" />
       </h2>
       <ul className={styles.grid}>
         {books.map((book) => (

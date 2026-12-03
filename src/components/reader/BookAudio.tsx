@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadingDecor } from "@/components/brand/HeadingDecor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Headphones, Music, Trash2, X } from "@/components/brand/icons";
 import { formatBytes } from "@/lib/library/downloads";
@@ -76,6 +77,7 @@ export function BookAudioSection({ state, onOpen }: { state: BookAudioState; onO
     <section aria-labelledby="audio-heading" className={styles.section}>
       <h3 id="audio-heading" className={styles.heading}>
         Your audio
+        <HeadingDecor text="Your audio" />
       </h3>
       {state.own ? (
         state.audio ? (

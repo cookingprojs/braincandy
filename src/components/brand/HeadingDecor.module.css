@@ -1,0 +1,66 @@
+.decor {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-left: 0.35em;
+  vertical-align: -0.12em;
+  overflow: visible;
+}
+
+.bubble {
+  animation: bubble 2.2s ease-in infinite;
+}
+
+.twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+
+.look {
+  animation: look 4s ease-in-out infinite;
+}
+
+@keyframes bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    transform: scale(0.5);
+    opacity: 0.5;
+  }
+}
+
+@keyframes look {
+  0%,
+  40%,
+  100% {
+    transform: translateX(0);
+  }
+  50%,
+  70% {
+    transform: translateX(2px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .twinkle,
+  .look {
+    animation: none;
+  }
+}
