@@ -86,6 +86,9 @@ const making = new Set<string>();
 /** Paints and keeps a cover for the book, if the day's budget allows. */
 export async function makeCover(book: CatalogBook): Promise<boolean> {
   if (!aiConfigured() || making.has(book.id)) return false;
+  // Never more than two paintings at once from one server, so a busy shelf cannot spend the
+  // whole day's budget in a moment.
+  if (making.size >= 2) return false;
   making.add(book.id);
   try {
     if (await storedCover(book.id)) return true;
