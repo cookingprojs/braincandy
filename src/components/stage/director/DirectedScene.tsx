@@ -1,6 +1,7 @@
 import type { Shot } from "@/lib/perform/direction";
 import type { PerformanceAction } from "@/lib/scene/mapping";
 import { Figure } from "../theatre/Figure";
+import { SetPiece } from "../theatre/Props";
 import { Cues, type Head } from "./Cues";
 import { RIGS, VehicleBody } from "./Vehicles";
 import styles from "./director.module.css";
@@ -152,6 +153,12 @@ export function DirectedScene({ shot, width, height, playing, ink, accent }: Dir
                 vehicle === "ship" ? styles.rock : vehicle === "plane" || blocking === "sky" ? styles.bob : undefined
               }
             >
+              {/* A floor shot's set: a bench, a desk, a pillow. Drawn in the theatre's units, floor at 40. */}
+              {blocking === "floor" && !vehicle ? (
+                <g transform="translate(0 -40)">
+                  <SetPiece action={action} start={Math.min(...positions)} end={Math.max(...positions)} />
+                </g>
+              ) : null}
               {vehicle && !rig?.enclosed ? <VehicleBody vehicle={vehicle} /> : null}
               {figures}
               {vehicle && rig?.enclosed ? <VehicleBody vehicle={vehicle} /> : null}
