@@ -18,6 +18,7 @@ Book text is fetched live and cached briefly. It is not stored in this repositor
 | next             | MIT     |
 | react, react-dom | MIT     |
 | @libsql/client   | MIT     |
+| fflate           | MIT     |
 | lucide-react     | ISC     |
 
 Icons come from lucide-react (ISC), imported as React components. No icon files are stored in the repository.

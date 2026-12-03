@@ -320,6 +320,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: the milestone note never appeared in the browser test, for two reasons. The test looked for a CSS class name that the production build renames, so it now finds the note by its live region. The note's fade timer was also cancelled on every scroll, so the timer now lives outside the effect.
 - Verified: unit and property tests (treats only ever grow, rereading and big jumps are not counted). In the browser, scrolling Frankenstein credited 2,523 words, the "First treat" note appeared, and the profile showed 5 treats and 9 pages.
 
+**2026-12-03, your own books.**
+
+- Built: "Add a book" in the Library imports a plain-text or EPUB file the reader owns, on their device, and opens it in every mode, including Candy. Nothing is uploaded.
+- Challenge: the first Candy screenshot of an imported EPUB showed its chapter title twice, as a heading and again inside the passage. EPUB headings like "The Storm" are not "Chapter 1", so the parser saw a paragraph. Each document's own heading is now marked as a heading. The Kiroween decorations also showed over own books, because only `/read` pages hid them; `/mine` now does too.
+- Verified: unit tests build a real EPUB in memory (reading order, the cover skipped, DRM refused, entities decoded). In the browser, an EPUB and a text file were added with 0 requests sending data to a server, read in scroll mode, and performed in Candy with the rain and a laughing pair of figures.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
