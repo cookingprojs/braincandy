@@ -63,7 +63,7 @@ export const SIGNALS: SignalDef[] = [
     category: "environment",
     weight: 0.6,
     terms: words(
-      "room chamber chambers hall parlour parlor library candle candles candlelight staircase corridor corridors castle house",
+      "room chamber chambers hall parlour parlor library candle candles candlelight staircase corridor corridors castle house kitchen pantry bedroom study cottage inn tavern attic cellar",
     ),
   },
   {

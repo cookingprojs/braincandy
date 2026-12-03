@@ -142,6 +142,20 @@ export function DirectedScene({ shot, width, height, playing, ink, accent }: Dir
         </g>
       ) : null}
 
+      {/* On a journey, the things the passage names stay put in the scene as the cast passes them. */}
+      {blocking === "journey" && !vehicle && shot.performance.items?.length ? (
+        <g transform={`translate(${W * 0.68} ${floor}) scale(${k}) translate(0 -40)`}>
+          <ItemTable
+            items={shot.performance.items}
+            start={0}
+            end={0}
+            action="stand"
+            bounds={[-Infinity, Infinity]}
+            outdoors={shot.atmosphere !== "hearth" && shot.atmosphere !== "none"}
+          />
+        </g>
+      ) : null}
+
       <g transform={mirrored ? `translate(${W} 0) scale(-1 1)` : undefined}>
         <g
           className={`${styles.mover} ${styles[`block-${blocking}`]}`}
@@ -169,6 +183,7 @@ export function DirectedScene({ shot, width, height, playing, ink, accent }: Dir
                       end={Math.max(...positions)}
                       action={action}
                       bounds={[-Infinity, Infinity]}
+                      outdoors={shot.atmosphere !== "hearth" && shot.atmosphere !== "none"}
                     />
                   ) : null}
                 </g>

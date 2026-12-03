@@ -41,6 +41,8 @@ interface StickFiguresProps {
   accentColor: string;
   /** How many figures fit on this stage. */
   maxFigures?: number;
+  /** Outdoors there is no table for things; they sit on the ground. */
+  outdoors?: boolean;
 }
 
 export function StickFigures({
@@ -49,6 +51,7 @@ export function StickFigures({
   ink,
   accentColor,
   maxFigures = DEFAULT_MAX_FIGURES,
+  outdoors = false,
 }: StickFiguresProps) {
   const { action } = performance;
   const emotion = performance.emotion ?? "neutral";
@@ -74,7 +77,7 @@ export function StickFigures({
     >
       <SetPiece action={action} start={start} end={end} />
       {performance.items?.length ? (
-        <ItemTable items={performance.items} start={start} end={end} action={action} />
+        <ItemTable items={performance.items} start={start} end={end} action={action} outdoors={outdoors} />
       ) : null}
       <g className={`${styles.travel} ${styles[`travel-${action}`] ?? ""}`}>
         {action === "sail" ? (

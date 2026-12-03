@@ -220,7 +220,13 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
 
       {shot.performance ? (
         <div key={`cast-${shot.key}`} className={`${styles.theatre} ${styles.cut}`}>
-          <StickFigures performance={shot.performance} playing={playing} ink={ink} accentColor={style.accent} />
+          <StickFigures
+            performance={shot.performance}
+            playing={playing}
+            ink={ink}
+            accentColor={style.accent}
+            outdoors={shot.atmosphere !== "hearth" && shot.atmosphere !== "none"}
+          />
         </div>
       ) : null}
 
