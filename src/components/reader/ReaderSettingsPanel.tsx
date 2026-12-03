@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { HauntedHeading, type Haunt } from "@/components/brand/HauntedHeading";
 import { Minus, Plus } from "@/components/brand/icons";
 import {
@@ -16,7 +17,16 @@ import {
 } from "@/lib/reading/settings";
 import { CandyIcon } from "@/components/brand/CandyIcon";
 import { PACE, stepPace } from "@/lib/reading/pace";
-import { pickVoice, useSpeechSupported, useVoices } from "@/lib/audio/speech";
+import { pickVoice, unlockSpeech, useSpeechSupported, useVoices } from "@/lib/audio/speech";
+import {
+  NATURAL_PREFIX,
+  NATURAL_VOICES,
+  naturalDownloaded,
+  naturalSupported,
+  naturalVoiceFor,
+  prepareNaturalVoice,
+  useNaturalState,
+} from "@/lib/audio/natural";
 import { defaultTarget, languagesOffered } from "@/lib/translate/translator";
 import { useTranslationUsable } from "@/components/translate/useTranslationUsable";
 import { ReaderSheet } from "./ReaderSheet";
@@ -152,6 +162,44 @@ function Section({ title }: { title: string }) {
   );
 }
 
+const noSubscribe = () => () => {};
+
+/**
+ * Under the narrator list when a natural voice is chosen: the download it needs (asked once,
+ * with its size), its progress, or what to do if it failed. Until it is ready, the device's
+ * own voice reads.
+ */
+function NaturalVoiceNote({ narrator }: { narrator: string }) {
+  const natural = naturalVoiceFor(narrator);
+  const state = useNaturalState();
+  if (!natural) return null;
+  const mine = state.kind !== "idle" && state.voice === natural.id;
+  if (mine && state.kind === "ready") return null;
+  if (mine && state.kind === "loading")
+    return (
+      <p className={styles.note} role="status">
+        Downloading {natural.name}… {Math.round(state.share * 100)}%
+      </p>
+    );
+  if (naturalDownloaded(natural.id) && !(mine && state.kind === "failed")) return null;
+  const start = () => {
+    unlockSpeech();
+    void prepareNaturalVoice(natural);
+  };
+  return (
+    <div className={styles.natural}>
+      <p className={styles.note}>
+        {mine && state.kind === "failed"
+          ? "The voice did not finish downloading. Check your connection and try again."
+          : `${natural.name} reads on your device: a one-time download of about ${natural.megabytes} MB, then it works offline. Until then, your device's voice reads.`}
+      </p>
+      <button type="button" className={styles.choice} onClick={start}>
+        {mine && state.kind === "failed" ? "Try again" : "Download voice"}
+      </button>
+    </div>
+  );
+}
+
 export function ReaderSettingsPanel({
   onClose,
   hasAudiobook = false,
@@ -168,6 +216,7 @@ export function ReaderSettingsPanel({
   const canTranslate = useTranslationUsable();
   const voices = useVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
   const voice = pickVoice(voices, settings.narrationVoice);
+  const canNatural = useSyncExternalStore(noSubscribe, naturalSupported, () => false);
 
   return (
     <ReaderSheet
@@ -290,7 +339,8 @@ export function ReaderSettingsPanel({
               className={styles.select}
               value={
                 settings.narrationVoice === NO_NARRATOR ||
-                (settings.narrationVoice === AUDIOBOOK_NARRATOR && hasAudiobook)
+                (settings.narrationVoice === AUDIOBOOK_NARRATOR && hasAudiobook) ||
+                (naturalVoiceFor(settings.narrationVoice) && canNatural)
                   ? settings.narrationVoice
                   : (voice?.name ?? NO_NARRATOR)
               }
@@ -298,13 +348,27 @@ export function ReaderSettingsPanel({
             >
               <option value={NO_NARRATOR}>None</option>
               {hasAudiobook ? <option value={AUDIOBOOK_NARRATOR}>Your audiobook</option> : null}
-              {voices.map((v) => (
-                <option key={v.name} value={v.name}>
-                  {v.name}
-                </option>
-              ))}
+              {canNatural ? (
+                <optgroup label="Natural voices">
+                  {NATURAL_VOICES.map((v) => (
+                    <option key={v.id} value={`${NATURAL_PREFIX}${v.id}`}>
+                      {v.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+              {voices.length ? (
+                <optgroup label="Voices on this device">
+                  {voices.map((v) => (
+                    <option key={v.name} value={v.name}>
+                      {v.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
             </select>
           </label>
+          {canNatural ? <NaturalVoiceNote narrator={settings.narrationVoice} /> : null}
           <Stepper
             label="Narration volume"
             value={settings.narrationVolume}
@@ -370,7 +434,8 @@ export function ReaderSettingsPanel({
       />
       <p className={styles.credits}>
         Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Thunder and the opening sting by Gregor Quendel, CC BY 4.0.
-        Other sounds are CC0.
+        Other sounds are CC0. Natural voices by Piper (MIT), trained on LibriVox recordings (public domain); Cori from
+        the Hi-Fi TTS dataset by NVIDIA, CC BY 4.0. Pronunciation from misaki by hexgrad, Apache-2.0.
       </p>
       <button
         type="button"
