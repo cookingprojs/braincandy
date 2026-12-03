@@ -144,3 +144,8 @@
   margin: 0;
   text-align: center;
 }
+
+.crown {
+  color: #ffc94d;
+  filter: drop-shadow(0 0 10px rgba(255, 201, 77, 0.6));
+}

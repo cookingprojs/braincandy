@@ -5,7 +5,16 @@ import { Share2 } from "lucide-react";
 import { useState } from "react";
 import { CandyIcon } from "@/components/brand/CandyIcon";
 import { isOwnBook } from "@/lib/library/own-books";
-import { MILESTONES, milestoneProgress, pagesFor, treatsFor, useTreats } from "@/lib/reading/treats";
+import { Crown } from "lucide-react";
+import {
+  crowned,
+  MILESTONES,
+  milestoneProgress,
+  pagesFor,
+  treatsFor,
+  useTreats,
+  wordsForTreats,
+} from "@/lib/reading/treats";
 import styles from "./ProfileView.module.css";
 
 /**
@@ -40,6 +49,7 @@ export function ProfileView() {
   return (
     <main className={styles.page}>
       <section className={styles.hero} aria-labelledby="treats-title">
+        {crowned(treats) ? <Crown className={styles.crown} aria-label="Candy Crown" size={44} /> : null}
         <CandyIcon size={56} />
         <h1 id="treats-title" className={styles.count}>
           {treats} <span>treats</span>
@@ -47,6 +57,7 @@ export function ProfileView() {
         <p className={styles.sub}>
           {pagesFor(state.words)} pages read · {finished.length} {finished.length === 1 ? "book" : "books"} finished
         </p>
+        <p className={styles.sub}>{wordsForTreats(treats + 1) - state.words} more words to the next treat</p>
         {next ? (
           <div className={styles.next}>
             <span>
@@ -86,7 +97,8 @@ export function ProfileView() {
         </h2>
         {books.length === 0 ? (
           <p className={styles.empty}>
-            Every 500 words you read earns a treat. <Link href="/">Find a book</Link> to start.
+            Reading earns treats: the first comes after a few lines, and each one after asks a little more.{" "}
+            <Link href="/">Find a book</Link> to start.
           </p>
         ) : (
           <ul className={styles.books}>
