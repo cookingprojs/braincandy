@@ -294,3 +294,26 @@
 .paused .readers {
   animation-play-state: paused;
 }
+
+/* The sound switch, always reachable in the top-right corner. */
+.sound {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  cursor: pointer;
+}
+
+.sound.on {
+  border-color: var(--trailer-accent);
+  color: var(--trailer-accent);
+}

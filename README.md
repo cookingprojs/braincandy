@@ -22,7 +22,7 @@ BrainCandy stitches together the parts of apps people love into one place for re
 
 ### Discover
 
-- Generated trailers for every public-domain book: an illustrated scene for the opening setting, stick figures acting out what the opening describes, and the book's own opening lines cut like a film trailer (an intriguing first line, the world, who we follow, the trouble, short tense lines, an open question), then the title and author, a Popular mark for widely read books, and what readers say. Tap to pause; no visible play button.
+- Generated trailers for every public-domain book: an illustrated scene for the opening setting, stick figures acting out what the opening describes, and the book's own opening lines cut like a film trailer (an intriguing first line, the world, who we follow, the trouble, short tense lines, an open question), then the title and author, a Popular mark for widely read books, and what readers say. Tap to pause; no visible play button. A speaker button adds the scene's sound and music in the trailer's genre, with the BrainCandy sting on the title card.
 - Kiroween look: every icon carries a small Halloween detail (eyes in the search lens, a stitched heart, pumpkins, bats, slime drips). Everyday keeps plain icons.
 - Phone: vertical swipe feed, with a header switch to the Netflix-style home and back. Desktop: Netflix-style home. Search by title or author across the catalog.
 - Likes, threaded comments with spoiler blur, sharing, saving.

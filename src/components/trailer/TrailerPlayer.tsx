@@ -1,6 +1,6 @@
 "use client";
 
-import { Repeat } from "@/components/brand/icons";
+import { Repeat, Volume2, VolumeX } from "@/components/brand/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookCover, coverTitle } from "@/components/covers/BookCover";
 import { PopularMark } from "@/components/covers/PopularMark";
@@ -10,6 +10,7 @@ import { setAutoplay, useAutoplay } from "@/lib/discover/autoplay";
 import type { ThemeLook } from "@/lib/themes/themes";
 import { beatSeconds } from "@/lib/trailers/beats";
 import { TRAILER_STYLES } from "@/lib/trailers/style";
+import { playTrailerSound, setTrailerSound, stopTrailerSound, trailerSting, useTrailerSoundOn } from "./trailerSound";
 import { useTrailer } from "./useTrailer";
 import styles from "./TrailerPlayer.module.css";
 
@@ -97,6 +98,24 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   const phase = current.phase;
   const popular = trailer?.buzz?.popular ?? null;
 
+  // Sound follows the trailer that is playing, once the reader has turned it on.
+  const soundOn = useTrailerSoundOn();
+  const atmosphere = trailer?.atmosphere ?? null;
+  const styleId = trailer?.style ?? null;
+  useEffect(() => {
+    if (!soundOn || !playing || !atmosphere || !styleId) {
+      stopTrailerSound(book.id);
+      return;
+    }
+    playTrailerSound(book.id, { atmosphere, style: styleId });
+  }, [soundOn, playing, atmosphere, styleId, book.id]);
+  useEffect(() => () => stopTrailerSound(book.id), [book.id]);
+  // The BrainCandy sting lands with the title card.
+  const onTitle = phase.kind === "title";
+  useEffect(() => {
+    if (onTitle && playing) trailerSting(book.id);
+  }, [onTitle, playing, book.id]);
+
   const theme = look === "kiroween" ? "kiroween" : "standard";
   const ink = look === "kiroween" ? "#f3ecfb" : "#eee8dc";
   const title = coverTitle(book.title);
@@ -183,6 +202,17 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
         onClick={finished ? restart : () => setPausedByReader((p) => !p)}
         aria-label={finished ? "Replay trailer" : pausedByReader ? "Play trailer" : "Pause trailer"}
       />
+
+      {/* Sound is off until the reader turns it on; then it stays on for the visit. */}
+      <button
+        type="button"
+        className={`${styles.sound} ${soundOn ? styles.on : ""}`}
+        onClick={() => setTrailerSound(!soundOn)}
+        aria-pressed={soundOn}
+        aria-label={soundOn ? "Turn trailer sound off" : "Turn trailer sound on"}
+      >
+        {soundOn ? <Volume2 aria-hidden="true" size={18} /> : <VolumeX aria-hidden="true" size={18} />}
+      </button>
 
       {/* Only while paused or finished: the autoplay switch. */}
       {pausedByReader || finished ? (

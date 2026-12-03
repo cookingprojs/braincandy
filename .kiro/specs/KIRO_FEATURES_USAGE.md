@@ -380,6 +380,11 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the ghost stayed in the top-left corner. The stick-figure theatre registers `--x` and `--y` as length properties for the whole page, so the tutorial's percentage positions were invalid and fell back to 0. The tutorial now uses its own property names.
 - Verified in a 390x844 browser: screenshots of all five steps showed the ghost at each place, the glowing edge on the matching side, and the arrows for the swipe; the guide closed after the last tap and was remembered.
 
+**2026-12-03, trailers with sound.**
+
+- Built: a speaker button on every trailer. Once the reader turns it on, each trailer plays its opening scene's atmosphere and music in its genre, and the BrainCandy sting lands with the title card. It stays on for the visit, and only the trailer on screen is heard.
+- Verified in a 1440x900 browser: 0 audio requests before the tap; after it, the hero trailer loaded `wind.mp3` and `ghost-story.mp3` and started both, and 66 synthesized voices of the sting started at the title card.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
