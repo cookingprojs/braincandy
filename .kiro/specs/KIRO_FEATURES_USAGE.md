@@ -350,6 +350,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: at 20 pixels, the first bats and hanging spiders read as smudges, and the stitched close button looked busy. Those icons got larger bats, small pumpkins, or a single drip instead.
 - Verified in a headless browser at 3x zoom on the phone header, feed actions, reader toolbar, and menu: 37 Kiroween icons visible and 0 plain ones; switching to Everyday showed the plain set.
 
+**2026-12-03, trailers written to the trailer guide.**
+
+- Built: every trailer is cut from the book's own opening in the guide's order: an intriguing first line, the world, who we follow, the trouble, short tense lines, and a question the book leaves open, then the title and author. Widely read books show a Popular mark with the library's real download figure, and the most-liked spoiler-free comment follows as "Readers say".
+- Challenge: on real books, the first version picked lines from scanned pages with split words ("excite-ment") and loose punctuation, half-quoted dialogue, contents lines in capitals, and two-word exclamations. Those are now skipped, and a beat with nothing good is left out instead of filled.
+- Verified: unit tests for beat order, exact quoting, the opening-only rule, the lead character, and the Popular thresholds. A run over the 14 most popular cached books was read by hand. In the browser, Frankenstein played 7 lines, then "Popular: 214K downloads on Project Gutenberg in the last 30 days", then "Readers say: That opening letter gave me chills."
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

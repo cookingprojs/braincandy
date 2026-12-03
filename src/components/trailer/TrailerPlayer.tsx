@@ -7,6 +7,7 @@ import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
 import { StickFigures } from "@/components/stage/StickFigures";
 import { setAutoplay, useAutoplay } from "@/lib/discover/autoplay";
 import type { ThemeLook } from "@/lib/themes/themes";
+import { beatSeconds } from "@/lib/trailers/beats";
 import { TRAILER_STYLES } from "@/lib/trailers/style";
 import { useTrailer } from "./useTrailer";
 import styles from "./TrailerPlayer.module.css";
@@ -25,16 +26,19 @@ interface TrailerPlayerProps {
 }
 
 const INTRO_SECONDS = 2.4;
-/** Each hook line stays this much longer than a quoted line would, so it can be read. */
-const HOOK_EXTRA_SECONDS = 1;
 const TITLE_SECONDS = 3.6;
+const READERS_SAY_SECONDS = 5;
 const TICK_MS = 100;
 const FALLBACK_SECONDS = 8;
 
+type Phase = { kind: "intro" } | { kind: "beat"; index: number } | { kind: "title" } | { kind: "readers" };
+
 /**
  * Plays a book's trailer, built from the book itself: its opening scene, the stick-figure
- * theatre, a spoiler-free hook about what the book is about, and then the title and author. It plays muted
- * (there is no sound) and only while on screen. Until the trailer is ready, the cover shows.
+ * theatre, the book's own lines in the order of the trailer guide (hook, world, who we
+ * follow, complication, tension, an open question), then the title and author with a Popular
+ * mark, then what readers say. It plays muted and only while on screen. Until the trailer is
+ * ready, the cover shows.
  */
 export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerPlayerProps) {
   const { trailer, failed } = useTrailer(book.id, active);
@@ -44,9 +48,25 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   const ended = useRef(false);
 
   const style = trailer ? TRAILER_STYLES[trailer.style] : null;
-  const lineSeconds = (style?.lineSeconds ?? 3) + HOOK_EXTRA_SECONDS;
-  const lines = trailer?.hook ?? [];
-  const total = INTRO_SECONDS + lines.length * lineSeconds + TITLE_SECONDS;
+  const beats = useMemo(() => trailer?.beats ?? [], [trailer]);
+  const readers = trailer?.buzz?.readersSay ?? null;
+  // The trailer's running order: when each part starts and how long it stays.
+  const schedule = useMemo(() => {
+    const parts: Array<{ phase: Phase; start: number; seconds: number }> = [];
+    let at = INTRO_SECONDS;
+    beats.forEach((beat, index) => {
+      parts.push({ phase: { kind: "beat", index }, start: at, seconds: beatSeconds(beat) });
+      at += beatSeconds(beat);
+    });
+    parts.push({ phase: { kind: "title" }, start: at, seconds: TITLE_SECONDS });
+    at += TITLE_SECONDS;
+    if (readers) {
+      parts.push({ phase: { kind: "readers" }, start: at, seconds: READERS_SAY_SECONDS });
+      at += READERS_SAY_SECONDS;
+    }
+    return { parts, total: at };
+  }, [beats, readers]);
+  const total = schedule.total;
   const playing = Boolean(trailer) && active && !pausedByReader && elapsed < total;
 
   // The clock only runs while the trailer is visible and not paused.
@@ -69,12 +89,12 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
     return () => clearTimeout(timer);
   }, [failed, active, autoplay, onEnded]);
 
-  const phase = useMemo(() => {
-    if (elapsed < INTRO_SECONDS) return { kind: "intro" as const };
-    const lineIndex = Math.floor((elapsed - INTRO_SECONDS) / lineSeconds);
-    if (lineIndex < lines.length) return { kind: "line" as const, index: lineIndex };
-    return { kind: "title" as const };
-  }, [elapsed, lineSeconds, lines.length]);
+  const current = useMemo(() => {
+    const part = schedule.parts.findLast((p) => elapsed >= p.start);
+    return part ?? { phase: { kind: "intro" } as Phase, start: 0, seconds: INTRO_SECONDS };
+  }, [elapsed, schedule]);
+  const phase = current.phase;
+  const popular = trailer?.buzz?.popular ?? null;
 
   const theme = look === "kiroween" ? "kiroween" : "standard";
   const ink = look === "kiroween" ? "#f3ecfb" : "#eee8dc";
@@ -115,21 +135,39 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
       ) : null}
 
       <div className={styles.text} aria-hidden="true">
-        {phase.kind === "line" ? (
-          <p key={phase.index} className={styles.line} style={{ animationDuration: `${lineSeconds}s` }}>
-            {lines[phase.index]}
+        {phase.kind === "beat" ? (
+          <p key={phase.index} className={styles.line} style={{ animationDuration: `${current.seconds}s` }}>
+            {beats[phase.index]?.text}
           </p>
         ) : null}
         {phase.kind === "title" ? (
           <div key="title" className={styles.titleCard}>
             <span className={styles.titleText}>{title}</span>
             <span className={styles.byline}>{book.author}</span>
+            {popular ? (
+              <span className={styles.popular}>
+                <strong>Popular</strong> {popular}
+              </span>
+            ) : null}
           </div>
+        ) : null}
+        {phase.kind === "readers" && readers ? (
+          <figure key="readers" className={styles.readers} style={{ animationDuration: `${current.seconds}s` }}>
+            <figcaption className={styles.readersLabel}>Readers say</figcaption>
+            <blockquote className={styles.readersQuote}>{readers.text}</blockquote>
+            <span className={styles.readersName}>{readers.name}</span>
+          </figure>
         ) : null}
       </div>
 
-      {/* The hook, for screen readers, without the animation. */}
-      <p className="visually-hidden">{lines.join(" ")}</p>
+      {/* The trailer, for screen readers, without the animation. */}
+      <p className="visually-hidden">
+        {[
+          ...beats.map((b) => b.text),
+          popular ? `Popular: ${popular}.` : "",
+          readers ? `Readers say: ${readers.text}` : "",
+        ].join(" ")}
+      </p>
 
       {/*
         The whole trailer is one button, as on social apps: tap to pause or play, and tap a
