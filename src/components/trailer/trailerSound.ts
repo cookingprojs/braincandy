@@ -85,6 +85,50 @@ export function setTrailerSound(next: boolean): void {
   listeners.forEach((n) => n());
 }
 
+/**
+ * The narrator alone can be muted too, keeping the scene and music: the reader's choice
+ * lasts for the visit, like the sound button.
+ */
+const VOICE_KEY = "braincandy:trailer-voice";
+let voiceOn = true;
+let voiceLoaded = false;
+function currentVoice(): boolean {
+  if (!voiceLoaded && typeof window !== "undefined") {
+    voiceLoaded = true;
+    try {
+      voiceOn = window.sessionStorage.getItem(VOICE_KEY) !== "off";
+    } catch {
+      voiceOn = true;
+    }
+  }
+  return voiceOn;
+}
+
+export function useTrailerVoiceOn(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      listeners.add(notify);
+      return () => listeners.delete(notify);
+    },
+    currentVoice,
+    () => true,
+  );
+}
+
+/** Mutes or unmutes the trailer narrator. Must be called from the reader's tap. */
+export function setTrailerVoice(next: boolean): void {
+  voiceOn = next;
+  voiceLoaded = true;
+  try {
+    window.sessionStorage.setItem(VOICE_KEY, next ? "on" : "off");
+  } catch {
+    // Lasts for this page only.
+  }
+  if (next) unlockSpeech();
+  else stopVoice?.();
+  listeners.forEach((n) => n());
+}
+
 /** With sound on by default, the reader's first tap anywhere starts the audio device and the voice. */
 let waking = false;
 function wakeOnFirstTap() {
@@ -128,7 +172,7 @@ export function stopTrailerSound(player: string): void {
  */
 let stopVoice: (() => void) | null = null;
 export function speakTrailerLine(player: string, text: string, style: TrailerStyleId, onEnd: () => void): boolean {
-  if (!current() || owner !== player || !speechSupported()) return false;
+  if (!current() || !currentVoice() || owner !== player || !speechSupported()) return false;
   stopVoice?.();
   engine?.setDucked(true);
   const voice = VOICE_FOR_STYLE[style];

@@ -161,3 +161,83 @@ export function speakSentence(
     synth.cancel();
   };
 }
+
+/** Sentences handed to the voice ahead of the one being spoken, so there is no gap between them. */
+const QUEUE_AHEAD = 2;
+
+/**
+ * Speaks sentences one after another with no pause between them: the next sentences are
+ * queued with the voice before the current one ends. `onSentence(i)` fires as sentence i
+ * starts (to move the highlight), `onDone` after the last. Returns a function that stops it.
+ */
+export function speakSequence(
+  texts: string[],
+  options: SpeakOptions,
+  onSentence: (index: number) => void,
+  onDone: () => void,
+  onBlocked?: () => void,
+): () => void {
+  if (!speechSupported() || texts.length === 0) {
+    const timer = setTimeout(onDone, 0);
+    return () => clearTimeout(timer);
+  }
+  const synth = window.speechSynthesis;
+  const voice = pickVoice(synth.getVoices(), options.voiceName);
+  let cancelled = false;
+  let queued = 0;
+
+  const queueNext = () => {
+    if (cancelled || queued >= texts.length) return;
+    const i = queued++;
+    const utterance = new SpeechSynthesisUtterance(texts[i]!.replace(/_/g, ""));
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    }
+    utterance.rate = options.rate;
+    utterance.volume = options.volume;
+    if (options.pitch) utterance.pitch = options.pitch;
+    utterance.onstart = () => {
+      if (cancelled) return;
+      diagnose("voice-start", { voice: voice?.name ?? "default", index: i });
+      onSentence(i);
+    };
+    const finished = () => {
+      if (cancelled) return;
+      if (i === texts.length - 1) onDone();
+      else queueNext();
+    };
+    utterance.onend = finished;
+    utterance.onerror = (e) => {
+      if (cancelled || e.error === "canceled" || e.error === "interrupted") return;
+      diagnose("voice-error", { error: e.error });
+      if (e.error === "not-allowed") {
+        unlocked = false;
+        cancelled = true;
+        onBlocked?.();
+        return;
+      }
+      finished();
+    };
+    synth.speak(utterance);
+  };
+
+  const busy = synth.speaking || synth.pending;
+  diagnose("voice-sequence", {
+    sentences: texts.length,
+    voices: synth.getVoices().length,
+    voice: voice?.name ?? "none",
+  });
+  if (busy) synth.cancel();
+  const timer = setTimeout(
+    () => {
+      for (let k = 0; k <= QUEUE_AHEAD; k++) queueNext();
+    },
+    busy ? 80 : 0,
+  );
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+    synth.cancel();
+  };
+}

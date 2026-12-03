@@ -4,7 +4,7 @@ import type { BookCharacter } from "@/lib/scene/character";
 import { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { TranslationContext } from "@/components/translate/TranslationContext";
 import { bookPassages, passageIndexAt, passageSentences, passageStart, passageText } from "@/lib/perform/passages";
-import { rateForPace, speakSentence, unlockSpeech, useSpeechSupported } from "@/lib/audio/speech";
+import { speakSequence, unlockSpeech, useSpeechSupported } from "@/lib/audio/speech";
 import { directShot, foleyFor } from "@/lib/perform/direction";
 import type { FoleyId } from "@/lib/audio/textures";
 import { curtainFrameWidth, passageCapacity, planStage } from "@/lib/perform/plan";
@@ -241,27 +241,18 @@ export function PerformView({
   const sentences = useMemo(() => (passage && chapter ? passageSentences(passage, chapter) : []), [passage, chapter]);
   useEffect(() => {
     if (!narrating || phase !== "passages" || !playing || showingTutorial || sentences.length === 0 || atEnd) return;
-    let stopCurrent = () => {};
-    let cancelled = false;
-    const speakFrom = (i: number) => {
-      if (cancelled) return;
-      if (i >= sentences.length) return advanceRef.current();
-      stopCurrent = speakSentence(
-        sentences[i]!,
-        { rate: rateForPace(settings.pace), volume: settings.narrationVolume, voiceName: settings.narrationVoice },
-        () => speakFrom(i + 1),
-        // The device wants a tap before it speaks: pause and say so.
-        () => {
-          setPlaying(false);
-          setVoiceBlocked(true);
-        },
-      );
-    };
-    speakFrom(0);
-    return () => {
-      cancelled = true;
-      stopCurrent();
-    };
+    // The whole passage is queued with the voice at once, so there is no gap between sentences.
+    return speakSequence(
+      sentences,
+      { rate: settings.narrationRate, volume: settings.narrationVolume, voiceName: settings.narrationVoice },
+      () => {},
+      () => advanceRef.current(),
+      // The device wants a tap before it speaks: pause and say so.
+      () => {
+        setPlaying(false);
+        setVoiceBlocked(true);
+      },
+    );
   }, [
     narrating,
     phase,
@@ -269,7 +260,7 @@ export function PerformView({
     showingTutorial,
     sentences,
     atEnd,
-    settings.pace,
+    settings.narrationRate,
     settings.narrationVolume,
     settings.narrationVoice,
   ]);

@@ -3,7 +3,7 @@
 import { diagnose } from "@/lib/diagnostics";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Chapter } from "@/lib/content/types";
-import { rateForPace, speakSentence, unlockSpeech } from "@/lib/audio/speech";
+import { speakSequence, unlockSpeech } from "@/lib/audio/speech";
 import { sentenceDurationMs } from "@/lib/reading/pace";
 import { firstSentenceFrom, nextSentence, sentenceAt, type SentencePosition } from "@/lib/reading/position";
 import { updateSettings, useReaderSettings } from "@/lib/reading/settings";
@@ -17,8 +17,11 @@ import { useTicker } from "./useTicker";
  * Moving by hand calls `interrupt`, which pauses; playing again picks up from what the
  * reader sees.
  */
+/** Sentences handed to the voice in one run. */
+const NARRATION_RUN = 30;
+
 export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHandle | null>, finished: boolean) {
-  const { pace, narrationVoice, narrationVolume } = useReaderSettings();
+  const { pace, narrationVoice, narrationVolume, narrationRate } = useReaderSettings();
   const [narrating, setNarrating] = useState(false);
   const [active, setActive] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -82,24 +85,62 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
   const key = `${position?.chapter}:${position?.block}:${position?.sentence}|${chapters.map((c) => c.index).join(",")}`;
   useTicker(playing && position !== null && !narrating, delay, key, advance);
 
-  // With narration, the voice sets the pace: the next sentence comes when this one is spoken.
-  const sentence = position ? sentenceAt(chapters, position) : "";
-  const advanceRef = useRef(advance);
+  // With narration, the voice sets the pace. Sentences are queued with the voice so it reads
+  // without a pause between them; the highlight moves as each one starts. When the run
+  // ends, the next one starts from the following sentence (loading the next chapter if needed).
+  const positionRef = useRef(position);
+  const chaptersRef = useRef(chapters);
+  const finishedRef = useRef(finished);
   useEffect(() => {
-    advanceRef.current = advance;
+    positionRef.current = position;
+    chaptersRef.current = chapters;
+    finishedRef.current = finished;
   });
+  const [run, setRun] = useState(0);
+  const waitingForMore = useRef(false);
   useEffect(() => {
-    if (!narrating || !playing || !position) return;
-    return speakSentence(
-      sentence,
-      { rate: rateForPace(pace), volume: narrationVolume, voiceName: narrationVoice },
-      () => advanceRef.current(),
+    if (!narrating || !playing) return;
+    const all = chaptersRef.current;
+    const start = positionRef.current;
+    if (!start) return;
+    const list: SentencePosition[] = [];
+    for (let p: SentencePosition | null = start; p && list.length < NARRATION_RUN; p = nextSentence(all, p))
+      list.push(p);
+    return speakSequence(
+      list.map((p) => sentenceAt(all, p)),
+      { rate: narrationRate, volume: narrationVolume, voiceName: narrationVoice },
+      (i) => setPosition(list[i]!),
+      () => {
+        const next = nextSentence(chaptersRef.current, list.at(-1)!);
+        if (next) {
+          positionRef.current = next;
+          setPosition(next);
+          setRun((r) => r + 1);
+        } else if (finishedRef.current) setPlaying(false);
+        else {
+          waitingForMore.current = true;
+          view.current?.showMore();
+        }
+      },
       () => {
         setPlaying(false);
         setVoiceBlocked(true);
       },
     );
-  }, [narrating, playing, position, sentence, pace, narrationVolume, narrationVoice]);
+  }, [narrating, playing, run, narrationRate, narrationVolume, narrationVoice, view]);
+  // The next chapter arrived while the voice waited for it: carry on reading.
+  useEffect(() => {
+    if (!waitingForMore.current || !narrating || !playing) return;
+    const last = positionRef.current;
+    const next = last && nextSentence(chapters, last);
+    if (!next) return;
+    waitingForMore.current = false;
+    positionRef.current = next;
+    queueMicrotask(() => {
+      setPosition(next);
+      setRun((r) => r + 1);
+    });
+  }, [chapters, narrating, playing]);
 
   // Keep the highlighted sentence in view.
   useEffect(() => {

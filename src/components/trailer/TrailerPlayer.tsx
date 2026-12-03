@@ -1,6 +1,6 @@
 "use client";
 
-import { Repeat, Volume2, VolumeX } from "@/components/brand/icons";
+import { Mic, MicOff, Repeat, Volume2, VolumeX } from "@/components/brand/icons";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { BookCover, coverTitle } from "@/components/covers/BookCover";
 import { PopularMark } from "@/components/covers/PopularMark";
@@ -14,10 +14,12 @@ import { TRAILER_STYLES } from "@/lib/trailers/style";
 import {
   playTrailerSound,
   setTrailerSound,
+  setTrailerVoice,
   speakTrailerLine,
   stopTrailerSound,
   trailerMounted,
   useTrailerSoundOn,
+  useTrailerVoiceOn,
   VOICE_PACE,
 } from "./trailerSound";
 import { useSpeechSupported } from "@/lib/audio/speech";
@@ -39,8 +41,8 @@ interface TrailerPlayerProps {
 
 const INTRO_SECONDS = 2.4;
 const TITLE_SECONDS = 3.6;
-/** The voice comes in this long after its line appears. */
-const VOICE_BREATH_MS = 400;
+/** With the voice-over on, the narrator speaks first and the line appears this much later. */
+const VOICE_LEAD_SECONDS = 0.8;
 const READERS_SAY_SECONDS = 5;
 const TICK_MS = 100;
 const FALLBACK_SECONDS = 8;
@@ -66,9 +68,10 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   // This player's own id: the same book can play in the hero and in a shelf.
   const player = useId();
   const soundOn = useTrailerSoundOn();
+  const narratorOn = useTrailerVoiceOn();
   // With the voice-over on, lines stay longer so the voice can finish them.
   const canSpeak = useSpeechSupported();
-  const voice = soundOn && canSpeak;
+  const voice = soundOn && narratorOn && canSpeak;
   const pace = voice ? VOICE_PACE : 1;
 
   const style = trailer ? TRAILER_STYLES[trailer.style] : null;
@@ -156,14 +159,10 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   const lineKey = phase.kind === "beat" ? `beat-${phase.index}` : phase.kind;
   useEffect(() => {
     if (!playing || !voice || !lineText || !styleId) return;
-    // The line appears, then the voice comes in after a breath; the line waits for it.
-    voiceBusy.current = true;
-    const timer = setTimeout(() => {
-      voiceBusy.current = speakTrailerLine(player, lineText, styleId, () => {
-        voiceBusy.current = false;
-      });
-    }, VOICE_BREATH_MS);
-    return () => clearTimeout(timer);
+    // The narrator speaks first, as a hook, and the line follows; the line waits for the voice.
+    voiceBusy.current = speakTrailerLine(player, lineText, styleId, () => {
+      voiceBusy.current = false;
+    });
     // lineKey marks a new line even when two lines read the same.
   }, [playing, voice, lineText, lineKey, player, styleId]);
   useEffect(() => trailerMounted(), []);
@@ -192,6 +191,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
   }
 
   const finished = elapsed >= total;
+  const lead = voice ? VOICE_LEAD_SECONDS : 0;
   const restart = () => {
     ended.current = false;
     setElapsed(0);
@@ -200,8 +200,14 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
 
   return (
     <section
-      className={`${styles.player} ${styles[variant]} ${styles[style.textMotion] ?? ""} ${playing ? "" : styles.paused}`}
-      style={{ "--trailer-accent": style.accent, "--trailer-glow": style.glow } as React.CSSProperties}
+      className={`${styles.player} ${styles[variant]} ${styles[style.textMotion] ?? ""} ${playing ? "" : styles.paused} ${voice ? styles.voiced : ""}`}
+      style={
+        {
+          "--trailer-accent": style.accent,
+          "--trailer-glow": style.glow,
+          "--voice-lead": `${lead}s`,
+        } as React.CSSProperties
+      }
       aria-label={`Trailer for ${title}`}
     >
       {/* Popular books say so for the whole trailer; the figure comes with the title card. */}
@@ -232,7 +238,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
 
       <div className={styles.text} aria-hidden="true">
         {phase.kind === "beat" ? (
-          <p key={phase.index} className={styles.line} style={{ animationDuration: `${current.seconds}s` }}>
+          <p key={phase.index} className={styles.line} style={{ animationDuration: `${current.seconds - lead}s` }}>
             {beats[phase.index]?.text}
           </p>
         ) : null}
@@ -248,7 +254,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
           </div>
         ) : null}
         {phase.kind === "readers" && readers ? (
-          <figure key="readers" className={styles.readers} style={{ animationDuration: `${current.seconds}s` }}>
+          <figure key="readers" className={styles.readers} style={{ animationDuration: `${current.seconds - lead}s` }}>
             <figcaption className={styles.readersLabel}>Readers say</figcaption>
             <blockquote className={styles.readersQuote}>{readers.text}</blockquote>
             <span className={styles.readersName}>{readers.name}</span>
@@ -276,30 +282,42 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
         aria-label={finished ? "Replay trailer" : pausedByReader ? "Play trailer" : "Pause trailer"}
       />
 
-      {/* Sound is off until the reader turns it on; then it stays on for the visit. */}
-      <button
-        type="button"
-        className={`${styles.sound} ${soundOn ? styles.on : ""}`}
-        onClick={() => setTrailerSound(!soundOn)}
-        aria-pressed={soundOn}
-        aria-label={soundOn ? "Turn trailer sound off" : "Turn trailer sound on"}
-      >
-        {soundOn ? <Volume2 aria-hidden="true" size={15} /> : <VolumeX aria-hidden="true" size={15} />}
-      </button>
-
-      {/* Only while paused or finished: the autoplay switch. */}
-      {pausedByReader || finished ? (
+      {/* Small controls in the corner: autoplay (only while paused or finished), narrator, sound. */}
+      <div className={styles.controls}>
+        {pausedByReader || finished ? (
+          <button
+            type="button"
+            className={`${styles.control} ${autoplay ? styles.on : ""}`}
+            onClick={() => setAutoplay(!autoplay)}
+            aria-pressed={autoplay}
+            aria-label="Autoplay"
+            title={autoplay ? "Autoplay is on" : "Autoplay is off"}
+          >
+            <Repeat aria-hidden="true" size={15} />
+          </button>
+        ) : null}
+        {soundOn && canSpeak ? (
+          <button
+            type="button"
+            className={`${styles.control} ${narratorOn ? styles.on : ""}`}
+            onClick={() => setTrailerVoice(!narratorOn)}
+            aria-pressed={narratorOn}
+            aria-label={narratorOn ? "Mute narrator" : "Unmute narrator"}
+            title={narratorOn ? "Mute narrator" : "Unmute narrator"}
+          >
+            {narratorOn ? <Mic aria-hidden="true" size={15} /> : <MicOff aria-hidden="true" size={15} />}
+          </button>
+        ) : null}
         <button
           type="button"
-          className={`${styles.autoplay} ${autoplay ? styles.on : ""}`}
-          onClick={() => setAutoplay(!autoplay)}
-          aria-pressed={autoplay}
-          aria-label="Autoplay"
-          title={autoplay ? "Autoplay is on" : "Autoplay is off"}
+          className={`${styles.control} ${soundOn ? styles.on : ""}`}
+          onClick={() => setTrailerSound(!soundOn)}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? "Turn trailer sound off" : "Turn trailer sound on"}
         >
-          <Repeat aria-hidden="true" size={15} />
+          {soundOn ? <Volume2 aria-hidden="true" size={15} /> : <VolumeX aria-hidden="true" size={15} />}
         </button>
-      ) : null}
+      </div>
     </section>
   );
 }

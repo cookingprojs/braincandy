@@ -147,9 +147,12 @@ function Section({ title }: { title: string }) {
 export function ReaderSettingsPanel({
   onClose,
   hasAudiobook = false,
+  translation,
 }: {
   onClose: () => void;
   hasAudiobook?: boolean;
+  /** Translation on or off, the same switch as in the menu. */
+  translation?: { on: boolean; toggle: () => void };
 }) {
   const settings = useReaderSettings();
   const fullscreen = useFullscreen();
@@ -294,9 +297,21 @@ export function ReaderSettingsPanel({
             limits={LIMITS.narrationVolume}
             onChange={(narrationVolume) => updateSettings({ narrationVolume })}
           />
+          {canSpeak ? (
+            <Stepper
+              label="Narration speed"
+              value={settings.narrationRate}
+              display={`${settings.narrationRate.toFixed(1)}×`}
+              limits={LIMITS.narrationRate}
+              onChange={(narrationRate) => updateSettings({ narrationRate })}
+            />
+          ) : null}
         </>
       ) : null}
       <Section title="Translation" />
+      {canTranslate && translation ? (
+        <Toggle label="Translate" on={translation.on} onChange={translation.toggle} />
+      ) : null}
       {canTranslate ? (
         <label className={styles.field}>
           <span className={styles.label}>Translate into</span>
@@ -333,9 +348,14 @@ export function ReaderSettingsPanel({
         onChange={(soundVolume) => updateSettings({ soundVolume })}
       />
       {fullscreen.supported ? <Toggle label="Full screen" on={fullscreen.active} onChange={fullscreen.toggle} /> : null}
+      <Toggle
+        label="Opening sting"
+        on={settings.openingSting}
+        onChange={(openingSting) => updateSettings({ openingSting })}
+      />
       <p className={styles.credits}>
-        Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Thunder and the opening impact by Gregor Quendel, CC BY
-        4.0. Opening music from “Adventure Intro Title” by nene, CC0. Other sounds are CC0.
+        Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Thunder and the opening sting by Gregor Quendel, CC BY 4.0.
+        Other sounds are CC0.
       </p>
       <button
         type="button"

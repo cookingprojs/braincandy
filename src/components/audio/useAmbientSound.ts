@@ -15,6 +15,9 @@ const engine = () => (shared ??= new AmbientEngine());
 /** Plays a cue if sound is on (including the moment it is turned on); otherwise nothing. */
 export const playCue = (sting: Sting) => engine().cue(sting);
 
+/** Holds the scene sound back while the opening sting plays alone. */
+export const holdSceneSound = (seconds: number) => engine().holdFor(seconds);
+
 interface SoundRequest {
   texture: TextureId;
   music: Track | null;

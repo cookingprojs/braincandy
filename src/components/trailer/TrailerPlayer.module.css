@@ -106,6 +106,13 @@
   font-size: clamp(1.2rem, 1.9vw, 1.7rem);
 }
 
+/* On a phone the hero is short: long lines stay smaller, clear of the controls. */
+@media (max-width: 600px) {
+  .hero .line {
+    font-size: 1.02rem;
+  }
+}
+
 .titleCard {
   display: flex;
   flex-direction: column;
@@ -155,26 +162,53 @@
   outline-offset: -4px;
 }
 
-.autoplay {
+/*
+  The trailer's small controls, together in the bottom-right corner, without borders: the
+  autoplay switch (only while paused or finished), the narrator, and the sound.
+*/
+.controls {
   position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
+  right: var(--space-2);
+  bottom: var(--space-2);
   z-index: 5;
+  display: flex;
+  gap: 2px;
+  border-radius: 999px;
+  /* A soft shade, no border, so the icons read over any line or scene. */
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
+}
+
+.control {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 0;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
   cursor: pointer;
 }
 
+.control:hover {
+  color: #fff;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
 .on {
-  border-color: var(--trailer-accent);
   color: var(--trailer-accent);
+}
+
+/* The narrator speaks first; its line follows a moment later. */
+.voiced .line,
+.voiced .readers {
+  animation-delay: var(--voice-lead);
 }
 
 @keyframes pop {
@@ -311,29 +345,6 @@
 
 .paused .readers {
   animation-play-state: paused;
-}
-
-/* The sound switch, always reachable in the top-right corner. */
-.sound {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  cursor: pointer;
-}
-
-.sound.on {
-  border-color: var(--trailer-accent);
-  color: var(--trailer-accent);
 }
 
 /* A cut to the next shot: a quick fade, as between shots in a film trailer. */
