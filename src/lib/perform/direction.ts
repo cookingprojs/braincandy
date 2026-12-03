@@ -91,7 +91,7 @@ export function directShot(text: string, frame: SceneFrame | null, seed = 0): Sh
   // Cartoon marks.
   const cues = new Set<Cue>();
   if (action === "talk" || action === "gather") cues.add("speech");
-  if (action === "sleep") cues.add("zzz");
+  // Sleep's "z" marks come with its set piece (the pillow), so they are not added here.
   switch (performance.emotion) {
     case "love":
       cues.add("hearts");
