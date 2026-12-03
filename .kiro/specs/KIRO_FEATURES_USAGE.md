@@ -356,6 +356,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: on real books, the first version picked lines from scanned pages with split words ("excite-ment") and loose punctuation, half-quoted dialogue, contents lines in capitals, and two-word exclamations. Those are now skipped, and a beat with nothing good is left out instead of filled.
 - Verified: unit tests for beat order, exact quoting, the opening-only rule, the lead character, and the Popular thresholds. A run over the 14 most popular cached books was read by hand. In the browser, Frankenstein played 7 lines, then "Popular: 214K downloads on Project Gutenberg in the last 30 days", then "Readers say: That opening letter gave me chills."
 
+**2026-12-03, scored sound.**
+
+- Built: an original BrainCandy opening sting ("ta-dum": two timpani strokes, a low boom, a brass-like chord swelling open, and candy bells) as the Candy curtains part. Music now follows the mood of each passage instead of one track per chapter, falls silent at scene breaks, and comes back with the next scene. Rare cues mark turns in the story (tension, intimacy, revelation, reflection), a closing score plays at the end of the book, and music and atmosphere step back while a voice reads.
+- Challenge: the sounds could not be heard in the sandbox, so each one was rendered offline in headless Chromium and measured. The first chord died away in under a second and the tension cue sat above the music. The envelopes got a hold stage and the levels were rebalanced against the measured music (about -36 dB average, -15 dB peaks). On Dracula, the journal's many entry headings cut the music every few paragraphs, so silences are now spaced at least 12 blocks apart.
+- Verified: unit tests for full coverage, silences, the tension cue, and no flicker. Offline renders: opening peak 0.38 before the cue level, with no clipping or invalid samples. A spectrogram showed the energy between 150 and 500 Hz with a soft top. In the browser, switching to Candy with sound on started the sting 2.18 seconds later as the curtains parted (2.2 seconds), and nothing played with sound off.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

@@ -5,16 +5,22 @@ import type { Track } from "@/lib/audio/library";
 import type { FoleyId } from "@/lib/audio/textures";
 import type { TextureId } from "@/lib/scene/mapping";
 import { AmbientEngine } from "./AmbientEngine";
+import type { Sting } from "./cues";
 
 /** One engine for the whole page, so two soundscapes can never play over each other. */
 let shared: AmbientEngine | null = null;
 const engine = () => (shared ??= new AmbientEngine());
+
+/** Plays a cue if sound is on (including the moment it is turned on); otherwise nothing. */
+export const playCue = (sting: Sting) => engine().cue(sting);
 
 interface SoundRequest {
   texture: TextureId;
   music: Track | null;
   foley: FoleyId | null;
   volumes: { sounds: number; music: number };
+  /** True while a voice is reading aloud: music and atmosphere step back. */
+  ducked: boolean;
 }
 
 /**
@@ -23,7 +29,7 @@ interface SoundRequest {
  * when the reader leaves. Being on is not remembered between visits, so a book never opens
  * with sound playing.
  */
-export function useAmbientSound({ texture, music, foley, volumes }: SoundRequest) {
+export function useAmbientSound({ texture, music, foley, volumes, ducked }: SoundRequest) {
   const [on, setOn] = useState(false);
 
   const toggle = useCallback(() => {
@@ -35,10 +41,15 @@ export function useAmbientSound({ texture, music, foley, volumes }: SoundRequest
       engine().setTexture(texture);
       engine().setMusic(music);
       engine().setFoley(foley);
+      engine().setDucked(ducked);
       void engine().start();
       setOn(true);
     }
-  }, [on, texture, music, foley, volumes]);
+  }, [on, texture, music, foley, volumes, ducked]);
+
+  useEffect(() => {
+    engine().setDucked(ducked);
+  }, [ducked]);
 
   useEffect(() => {
     if (on) engine().setTexture(texture);

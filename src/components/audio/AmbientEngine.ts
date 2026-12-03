@@ -1,6 +1,16 @@
 import { AMBIENCE, FOLEY_RECORDINGS, type Recording, type Track } from "@/lib/audio/library";
 import { CROSSFADE_SECONDS, FADE_IN_SECONDS, MUSIC_CROSSFADE_SECONDS, type FoleyId } from "@/lib/audio/textures";
 import type { TextureId } from "@/lib/scene/mapping";
+import { makeReverb, playSting, STING_SECONDS, type Sting } from "./cues";
+
+/** Emotional cues are rare: at most one in this many seconds, and none right after sound starts. */
+const CUE_GAP_SECONDS = 40;
+const CUE_QUIET_START_SECONDS = 8;
+/** Under narration, music and atmosphere step back to this share so the voice is clear. */
+const DUCK_LEVEL = 0.35;
+const DUCK_SECONDS = 0.8;
+/** Cues sit at this share of the music volume. */
+const CUE_LEVEL = 0.6;
 
 /** A playing recording and the gain that fades it. */
 interface Voice {
@@ -11,15 +21,24 @@ interface Voice {
 
 /**
  * The sound engine. One instance per page, so two soundscapes never play at once. It mixes
- * three layers, each with its own volume: the scene's atmosphere (rain, wind, fire), the
- * chapter's background music, and foley for what the figures are doing. Every change fades
- * slowly, and nothing plays until the reader turns sound on, which is also when the browser
- * allows audio.
+ * four layers, each with its own volume: the scene's atmosphere (rain, wind, fire), the
+ * passage's background music, foley for what the figures are doing, and short cues (the
+ * opening sting, emotional cues, the closing score). Music and atmosphere step back under
+ * narration, and a gentle compressor keeps the whole mix even. Every change fades slowly,
+ * and nothing plays until the reader turns sound on, which is also when the browser allows
+ * audio.
  */
 export class AmbientEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private layers: Record<"ambience" | "music" | "foley", GainNode> | null = null;
+  private duckBus: GainNode | null = null;
+  private cueBus: { level: GainNode; reverb: ConvolverNode } | null = null;
+  private ducked = false;
+  /** True from the reader turning sound on until they turn it off. */
+  private on = false;
+  private startedAt = 0;
+  private lastCueAt = -Infinity;
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   private voices: Record<"ambience" | "music" | "foley", Voice | null> = { ambience: null, music: null, foley: null };
   private volumes = { sounds: 0.6, music: 0.6 };
@@ -31,21 +50,37 @@ export class AmbientEngine {
 
   /** Starts audio. Must be called from the reader's tap or click. */
   async start(): Promise<void> {
+    this.on = true;
     if (!this.ctx) {
       this.ctx = new AudioContext();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0;
-      this.master.connect(this.ctx.destination);
-      const layer = () => {
+      // A gentle compressor evens out loud moments so no layer ever jumps out.
+      const glue = this.ctx.createDynamicsCompressor();
+      glue.threshold.value = -18;
+      glue.knee.value = 12;
+      glue.ratio.value = 3;
+      glue.attack.value = 0.02;
+      glue.release.value = 0.4;
+      this.master.connect(glue).connect(this.ctx.destination);
+      this.duckBus = this.ctx.createGain();
+      this.duckBus.connect(this.master);
+      const layer = (to: AudioNode) => {
         const g = this.ctx!.createGain();
-        g.connect(this.master!);
+        g.connect(to);
         return g;
       };
-      this.layers = { ambience: layer(), music: layer(), foley: layer() };
+      this.layers = { ambience: layer(this.duckBus), music: layer(this.duckBus), foley: layer(this.master) };
+      const level = this.ctx.createGain();
+      level.connect(this.master);
+      const reverb = makeReverb(this.ctx);
+      reverb.connect(level);
+      this.cueBus = { level, reverb };
       this.applyVolumes();
     }
     await this.ctx.resume();
     const now = this.ctx.currentTime;
+    this.startedAt = now;
     this.master!.gain.cancelScheduledValues(now);
     this.master!.gain.setValueAtTime(this.master!.gain.value, now);
     this.master!.gain.linearRampToValueAtTime(1, now + FADE_IN_SECONDS);
@@ -57,6 +92,7 @@ export class AmbientEngine {
 
   /** Fades out and suspends audio, keeping the engine ready to start again. */
   stop(): void {
+    this.on = false;
     if (!this.ctx || !this.master) return;
     const now = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
@@ -102,6 +138,44 @@ export class AmbientEngine {
     );
   }
 
+  /**
+   * Plays a short cue. The opening sting and the closing score always play; emotional cues
+   * are kept rare so they mean something.
+   */
+  cue(sting: Sting): void {
+    const ctx = this.ctx;
+    if (!this.on || !ctx || !this.cueBus || ctx.state === "closed") return;
+    // Sound was just turned on and the device is still waking: play once it is ready.
+    if (ctx.state !== "running") {
+      void ctx.resume().then(() => this.cue(sting));
+      return;
+    }
+    const now = ctx.currentTime;
+    const emotional = sting !== "opening" && sting !== "closing";
+    if (emotional && (now - this.lastCueAt < CUE_GAP_SECONDS || now - this.startedAt < CUE_QUIET_START_SECONDS)) return;
+    if (emotional) this.lastCueAt = now;
+    // Each cue gets its own input, released when it has rung out.
+    const input = ctx.createGain();
+    input.connect(this.cueBus.level);
+    const wet = ctx.createGain();
+    wet.connect(this.cueBus.reverb);
+    playSting(ctx, input, wet, sting);
+    setTimeout(
+      () => {
+        input.disconnect();
+        wet.disconnect();
+      },
+      (STING_SECONDS[sting] + 3) * 1000,
+    );
+  }
+
+  /** Music and atmosphere step back while a voice is reading, and return when it stops. */
+  setDucked(ducked: boolean): void {
+    this.ducked = ducked;
+    if (!this.ctx || !this.duckBus) return;
+    this.duckBus.gain.setTargetAtTime(ducked ? DUCK_LEVEL : 1, this.ctx.currentTime, DUCK_SECONDS / 3);
+  }
+
   /** Releases the audio device. */
   dispose(): void {
     for (const layer of ["ambience", "music", "foley"] as const) this.voices[layer]?.stop();
@@ -109,6 +183,8 @@ export class AmbientEngine {
     this.ctx = null;
     this.master = null;
     this.layers = null;
+    this.duckBus = null;
+    this.cueBus = null;
   }
 
   private applyVolumes(): void {
@@ -117,6 +193,8 @@ export class AmbientEngine {
     this.layers.ambience.gain.setTargetAtTime(this.volumes.sounds, t, 0.3);
     this.layers.foley.gain.setTargetAtTime(this.volumes.sounds, t, 0.3);
     this.layers.music.gain.setTargetAtTime(this.volumes.music, t, 0.3);
+    this.cueBus?.level.gain.setTargetAtTime(this.volumes.music * CUE_LEVEL, t, 0.3);
+    this.duckBus?.gain.setTargetAtTime(this.ducked ? DUCK_LEVEL : 1, t, 0.1);
   }
 
   private load(file: string): Promise<AudioBuffer | null> {
