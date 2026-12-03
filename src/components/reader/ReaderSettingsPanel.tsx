@@ -13,6 +13,7 @@ import {
 } from "@/lib/reading/settings";
 import { CandyIcon } from "@/components/brand/CandyIcon";
 import { PACE } from "@/lib/reading/pace";
+import { pickVoice, useSpeechSupported, useVoices } from "@/lib/audio/speech";
 import { ReaderSheet } from "./ReaderSheet";
 import { useFullscreen } from "./useFullscreen";
 import styles from "./ReaderSettingsPanel.module.css";
@@ -131,6 +132,9 @@ function Choice<T extends string>({
 export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
   const settings = useReaderSettings();
   const fullscreen = useFullscreen();
+  const canSpeak = useSpeechSupported();
+  const voices = useVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
+  const voice = pickVoice(voices, settings.narrationVoice);
 
   return (
     <ReaderSheet id="reader-settings" title="Reading settings" closeLabel="Close reading settings" onClose={onClose}>
@@ -196,6 +200,13 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
             limits={LIMITS.passagePause}
             onChange={(passagePause) => updateSettings({ passagePause })}
           />
+          {canSpeak ? (
+            <Toggle
+              label="Narration"
+              on={settings.candyNarration}
+              onChange={(candyNarration) => updateSettings({ candyNarration })}
+            />
+          ) : null}
           <Toggle
             label="Scenery"
             on={settings.performScenery}
@@ -205,6 +216,31 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
             label="Figures"
             on={settings.performFigures}
             onChange={(performFigures) => updateSettings({ performFigures })}
+          />
+        </>
+      ) : null}
+      {canSpeak && voices.length > 0 ? (
+        <>
+          <label className={styles.field}>
+            <span className={styles.label}>Narration voice</span>
+            <select
+              className={styles.select}
+              value={voice?.name ?? ""}
+              onChange={(e) => updateSettings({ narrationVoice: e.target.value })}
+            >
+              {voices.map((v) => (
+                <option key={v.name} value={v.name}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Stepper
+            label="Narration volume"
+            value={settings.narrationVolume}
+            display={`${Math.round(settings.narrationVolume * 100)}%`}
+            limits={LIMITS.narrationVolume}
+            onChange={(narrationVolume) => updateSettings({ narrationVolume })}
           />
         </>
       ) : null}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import { bookPassages, passageIndexAt, passageStart, passageText } from "@/lib/perform/passages";
+import { bookPassages, passageIndexAt, passageSentences, passageStart, passageText } from "@/lib/perform/passages";
+import { rateForPace, speakSentence, useSpeechSupported } from "@/lib/audio/speech";
 import { directShot, foleyFor } from "@/lib/perform/direction";
 import type { FoleyId } from "@/lib/audio/textures";
 import { curtainFrameWidth, passageCapacity, planStage } from "@/lib/perform/plan";
@@ -50,8 +51,8 @@ const RESERVE_TOP = 64;
 const RESERVE_BOTTOM = 28;
 /** Candy text is larger than in the other modes, since only one passage is on screen. */
 const CANDY_TEXT_SCALE = 1.3;
-/** Sound channels that exist so far. Music and narration join when they are built. */
-const RIGHT_CHANNELS: CandyRightControl[] = ["sounds"];
+/** Sound channels that exist so far. Narration joins when it is on; music when it is built. */
+const BASE_CHANNELS: CandyRightControl[] = ["sounds"];
 /** A long sentence that still overflows is shrunk, never below this share of the size. */
 const MIN_FIT = 0.75;
 /** Stage ink and the signature accent: light lines on the dark stage, one warm colour. */
@@ -192,10 +193,38 @@ export function PerformView({
   useTicker(phase === "curtains", reducedMotion ? CURTAIN_REDUCED_MS : CURTAIN_MS, "curtains", () => setPhase("title"));
   useTicker(phase === "title" && playing, TITLE_MS + settings.passagePause * 1000, "title", () => setPhase("passages"));
   // Each passage stays for its reading time at the reader's pace, plus the pause.
+  // With narration on, the voice reads each passage and the next one comes when it is spoken.
+  const canSpeak = useSpeechSupported();
+  const narrating = settings.candyNarration && canSpeak;
+  const advanceRef = useRef(forward);
+  useEffect(() => {
+    advanceRef.current = forward;
+  });
+  const sentences = useMemo(() => (passage && chapter ? passageSentences(passage, chapter) : []), [passage, chapter]);
+  useEffect(() => {
+    if (!narrating || phase !== "passages" || !playing || sentences.length === 0 || atEnd) return;
+    let stopCurrent = () => {};
+    let cancelled = false;
+    const speakFrom = (i: number) => {
+      if (cancelled) return;
+      if (i >= sentences.length) return advanceRef.current();
+      stopCurrent = speakSentence(
+        sentences[i]!,
+        { rate: rateForPace(settings.pace), volume: settings.narrationVolume, voiceName: settings.narrationVoice },
+        () => speakFrom(i + 1),
+      );
+    };
+    speakFrom(0);
+    return () => {
+      cancelled = true;
+      stopCurrent();
+    };
+  }, [narrating, phase, playing, sentences, atEnd, settings.pace, settings.narrationVolume, settings.narrationVoice]);
+
   const holdMs = passage
     ? readingTimeMs(passage.words, settings.pace, MIN_PASSAGE_MS) + settings.passagePause * 1000
     : 0;
-  useTicker(phase === "passages" && playing && passage !== null && !atEnd, holdMs, passageKey, forward);
+  useTicker(phase === "passages" && playing && passage !== null && !atEnd && !narrating, holdMs, passageKey, forward);
 
   const togglePlaying = useCallback(() => {
     setFlash((f) => ({ kind: playing ? "pause" : "play", id: (f?.id ?? 0) + 1 }));
@@ -205,9 +234,10 @@ export function PerformView({
   // While paused, the toolbar shows; while playing, the stage is all there is.
   useEffect(() => onChrome(!playing), [playing, onChrome]);
 
-  const rightControl: CandyRightControl = RIGHT_CHANNELS.includes(settings.candyRight)
+  const rightChannels: CandyRightControl[] = narrating ? [...BASE_CHANNELS, "narration"] : BASE_CHANNELS;
+  const rightControl: CandyRightControl = rightChannels.includes(settings.candyRight)
     ? settings.candyRight
-    : RIGHT_CHANNELS[0]!;
+    : rightChannels[0]!;
 
   /** A drag on one side changes its setting; a full screen height covers the whole range. */
   const adjust = (side: StageSide, delta: number) => {
@@ -217,13 +247,14 @@ export function PerformView({
       speed: { min: PACE.min, max: PACE.max, value: settings.pace },
       sounds: { ...LIMITS.soundVolume, value: settings.soundVolume },
       music: { ...LIMITS.soundVolume, value: settings.soundVolume },
-      narration: { ...LIMITS.soundVolume, value: settings.soundVolume },
+      narration: { ...LIMITS.narrationVolume, value: settings.narrationVolume },
     } as const;
     const r = ranges[control];
     const raw = Math.min(r.max, Math.max(r.min, (dragValue.current ?? r.value) + delta * (r.max - r.min)));
     dragValue.current = raw;
     if (control === "brightness") updateSettings({ candyBrightness: raw });
     else if (control === "speed") updateSettings({ pace: raw });
+    else if (control === "narration") updateSettings({ narrationVolume: raw });
     else updateSettings({ soundVolume: raw });
     const level = (raw - r.min) / (r.max - r.min);
     setAdjusting({
@@ -410,7 +441,7 @@ export function PerformView({
         showChoices={!playing && phase === "passages" && adjusting === null}
         left={settings.candyLeft}
         right={rightControl}
-        rightOptions={RIGHT_CHANNELS}
+        rightOptions={rightChannels}
         onLeft={(candyLeft) => updateSettings({ candyLeft })}
         onRight={(candyRight) => updateSettings({ candyRight })}
         adjusting={adjusting}

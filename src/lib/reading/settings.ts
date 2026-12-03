@@ -40,6 +40,10 @@ export interface ReaderSettings {
   candyBrightness: number;
   candyLeft: CandyLeftControl;
   candyRight: CandyRightControl;
+  /** Narration: the chosen device voice ("" picks the best one), its volume, and whether Candy narrates. */
+  narrationVoice: string;
+  narrationVolume: number;
+  candyNarration: boolean;
 }
 
 export type CandyLeftControl = "brightness" | "speed";
@@ -53,6 +57,7 @@ export const LIMITS = {
   passagePause: { min: 0, max: 6, step: 0.5 },
   soundVolume: { min: 0.1, max: 1, step: 0.1 },
   candyBrightness: { min: 0.4, max: 1.2, step: 0.05 },
+  narrationVolume: { min: 0.1, max: 1, step: 0.1 },
 } as const;
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
@@ -71,6 +76,9 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   candyBrightness: 1,
   candyLeft: "brightness",
   candyRight: "music",
+  narrationVoice: "",
+  narrationVolume: 1,
+  candyNarration: false,
 };
 
 const THEMES: ReaderTheme[] = ["dark", "light", "paper", "contrast"];
@@ -114,6 +122,9 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     candyBrightness: clampTo(v.candyBrightness, LIMITS.candyBrightness, DEFAULT_SETTINGS.candyBrightness),
     candyLeft: oneOf(v.candyLeft, CANDY_LEFT, DEFAULT_SETTINGS.candyLeft),
     candyRight: oneOf(v.candyRight, CANDY_RIGHT, DEFAULT_SETTINGS.candyRight),
+    narrationVoice: typeof v.narrationVoice === "string" ? v.narrationVoice.slice(0, 200) : "",
+    narrationVolume: clampTo(v.narrationVolume, LIMITS.narrationVolume, DEFAULT_SETTINGS.narrationVolume),
+    candyNarration: flag(v.candyNarration, DEFAULT_SETTINGS.candyNarration),
   };
 }
 

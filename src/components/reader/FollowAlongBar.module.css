@@ -61,3 +61,8 @@
 .stop {
   color: var(--ink-soft);
 }
+
+.bar .on {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}

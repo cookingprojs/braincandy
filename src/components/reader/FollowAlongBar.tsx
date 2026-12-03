@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Pause, Play, Plus, X } from "lucide-react";
+import { Headphones, Minus, Pause, Play, Plus, X } from "lucide-react";
 import { PACE } from "@/lib/reading/pace";
 import styles from "./FollowAlongBar.module.css";
 
@@ -11,10 +11,22 @@ interface FollowAlongBarProps {
   onPause: () => void;
   onPace: (wpm: number) => void;
   onStop: () => void;
+  narrating: boolean;
+  /** Turns reading aloud on or off; absent where the browser cannot speak. */
+  onNarrate?: (on: boolean) => void;
 }
 
 /** Controls for follow-along reading: play or pause, reading speed, and stop. */
-export function FollowAlongBar({ playing, pace, onPlay, onPause, onPace, onStop }: FollowAlongBarProps) {
+export function FollowAlongBar({
+  playing,
+  pace,
+  onPlay,
+  onPause,
+  onPace,
+  onStop,
+  narrating,
+  onNarrate,
+}: FollowAlongBarProps) {
   return (
     <div
       className={styles.bar}
@@ -42,6 +54,18 @@ export function FollowAlongBar({ playing, pace, onPlay, onPause, onPace, onStop 
           <Plus aria-hidden="true" size={18} />
         </button>
       </div>
+      {onNarrate ? (
+        <button
+          type="button"
+          className={narrating ? styles.on : undefined}
+          onClick={() => onNarrate(!narrating)}
+          aria-pressed={narrating}
+          aria-label="Read aloud"
+          title={narrating ? "Stop reading aloud" : "Read aloud"}
+        >
+          <Headphones aria-hidden="true" size={18} />
+        </button>
+      ) : null}
       <button type="button" className={styles.stop} onClick={onStop} aria-label="Stop following along">
         <X aria-hidden="true" size={20} />
       </button>

@@ -115,6 +115,14 @@ export function bookPassages(chapters: Chapter[], maxWords = MAX_PASSAGE_WORDS):
   return [...chapters].sort((a, b) => a.index - b.index).flatMap((c) => chapterPassages(c, maxWords));
 }
 
+/** The sentences a passage shows, in order, for narration. */
+export function passageSentences(passage: Passage, chapter: Chapter): string[] {
+  return passage.parts.flatMap((part) => {
+    const block = chapter.blocks[part.block];
+    return block ? sentencesOf(block.text).slice(part.first, part.last + 1) : [];
+  });
+}
+
 /** The words a passage shows, joined, for scene analysis. */
 export function passageText(passage: Passage, chapter: Chapter): string {
   return passage.parts
