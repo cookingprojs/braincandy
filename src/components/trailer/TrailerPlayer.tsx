@@ -11,7 +11,7 @@ import type { ThemeLook } from "@/lib/themes/themes";
 import { hashString } from "@/lib/scene/seed";
 import { beatSeconds } from "@/lib/trailers/beats";
 import { TRAILER_STYLES } from "@/lib/trailers/style";
-import { playTrailerSound, setTrailerSound, stopTrailerSound, trailerSting, useTrailerSoundOn } from "./trailerSound";
+import { playTrailerSound, setTrailerSound, stopTrailerSound, trailerMounted, useTrailerSoundOn } from "./trailerSound";
 import { useTrailer } from "./useTrailer";
 import styles from "./TrailerPlayer.module.css";
 
@@ -111,11 +111,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded }: TrailerP
     playTrailerSound(book.id, { atmosphere, style: styleId });
   }, [soundOn, playing, atmosphere, styleId, book.id]);
   useEffect(() => () => stopTrailerSound(book.id), [book.id]);
-  // The BrainCandy sting lands with the title card.
-  const onTitle = phase.kind === "title";
-  useEffect(() => {
-    if (onTitle && playing) trailerSting(book.id);
-  }, [onTitle, playing, book.id]);
+  useEffect(() => trailerMounted(), []);
 
   // The shot on screen: the current line's scene, or the opening scene for the title and readers.
   const bookSeed = hashString(book.id);

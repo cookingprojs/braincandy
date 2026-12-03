@@ -49,7 +49,7 @@ The book is the central content. Every immersive layer is optional, individually
 ## Audio rules
 
 - ASMR and environmental textures come from a curated open-source library with documented licensing. They are not uploaded or assigned by authors or the community, and they are separate from chapter playlists.
-- Sound never starts without user consent, never startles, and transitions are gentle.
+- Sound never startles and transitions are gentle. Reading sound is on by default in the reader and the reader's choice is remembered (owner decision, 2026-12-03); trailer sound stays off until the reader turns it on. Sound pauses whenever the page is hidden or left.
 - Core features never depend on Spotify or other third-party services.
 
 ## Content and catalog

@@ -38,6 +38,8 @@ export interface ReaderSettings {
   performScenery: boolean;
   /** Scene sound volume, 0 to 1. Whether sound is on is never saved. */
   soundVolume: number;
+  /** Scene sound and music in the reader: on by default, and the reader's choice is remembered. */
+  sceneSound: boolean;
   /** Background music volume, 0 to 1. */
   musicVolume: number;
   /** Candy: stage brightness, and what the left and right vertical swipes adjust. */
@@ -80,6 +82,7 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   performFigures: true,
   performScenery: true,
   soundVolume: 0.6,
+  sceneSound: true,
   musicVolume: 0.6,
   candyBrightness: 1,
   candyLeft: "brightness",
@@ -130,6 +133,7 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     performFigures: flag(v.performFigures, DEFAULT_SETTINGS.performFigures),
     performScenery: flag(v.performScenery, DEFAULT_SETTINGS.performScenery),
     soundVolume: clampTo(v.soundVolume, LIMITS.soundVolume, DEFAULT_SETTINGS.soundVolume),
+    sceneSound: flag(v.sceneSound, DEFAULT_SETTINGS.sceneSound),
     musicVolume: clampTo(v.musicVolume, LIMITS.musicVolume, DEFAULT_SETTINGS.musicVolume),
     candyBrightness: clampTo(v.candyBrightness, LIMITS.candyBrightness, DEFAULT_SETTINGS.candyBrightness),
     candyLeft: oneOf(v.candyLeft, CANDY_LEFT, DEFAULT_SETTINGS.candyLeft),

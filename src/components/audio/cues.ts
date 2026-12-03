@@ -192,9 +192,82 @@ function drone(out: Out, at: number, level: number, seconds: number) {
   send(out, amp, 0.5);
 }
 
+/**
+ * Suspense before the hit: air and tremolo strings rising over a low drone, getting louder
+ * and brighter, cut off just before the "ta".
+ */
+function riser(out: Out, at: number, seconds: number) {
+  const end = at + seconds;
+  const air = out.ctx.createBiquadFilter();
+  air.type = "bandpass";
+  air.Q.value = 1.4;
+  air.frequency.setValueAtTime(220, at);
+  air.frequency.exponentialRampToValueAtTime(3600, end);
+  const airLevel = out.ctx.createGain();
+  airLevel.gain.setValueAtTime(0.0001, at);
+  airLevel.gain.exponentialRampToValueAtTime(0.32, end - 0.04);
+  airLevel.gain.linearRampToValueAtTime(0, end);
+  noise(out, at, seconds + 0.05)
+    .connect(air)
+    .connect(airLevel);
+  send(out, airLevel, 0.4);
+
+  // Strings: a tight, uneasy cluster (D and E flat) with a fast tremolo, rising in pitch.
+  const strings = out.ctx.createGain();
+  strings.gain.setValueAtTime(0.0001, at);
+  strings.gain.exponentialRampToValueAtTime(0.22, end - 0.04);
+  strings.gain.linearRampToValueAtTime(0, end);
+  const tremolo = out.ctx.createGain();
+  tremolo.gain.value = 0.5;
+  const lfo = oscillator(out, "sine", 11, at, seconds);
+  const depth = out.ctx.createGain();
+  depth.gain.value = 0.5;
+  lfo.connect(depth).connect(tremolo.gain);
+  const tone = out.ctx.createBiquadFilter();
+  tone.type = "lowpass";
+  tone.frequency.setValueAtTime(900, at);
+  tone.frequency.exponentialRampToValueAtTime(4200, end);
+  for (const f of [D3, note(-18), D4]) {
+    const osc = oscillator(out, "sawtooth", f, at, seconds, 0);
+    osc.frequency.exponentialRampToValueAtTime(f * 1.06, end);
+    osc.connect(tone);
+  }
+  tone.connect(tremolo).connect(strings);
+  send(out, strings, 0.35);
+
+  // The drone underneath, tightening.
+  const drone = out.ctx.createGain();
+  drone.gain.setValueAtTime(0.0001, at);
+  drone.gain.exponentialRampToValueAtTime(0.4, end - 0.04);
+  drone.gain.linearRampToValueAtTime(0, end);
+  const sub = oscillator(out, "sine", D2 / 2, at, seconds);
+  sub.frequency.exponentialRampToValueAtTime(D2 * 0.6, end);
+  sub.connect(drone);
+  send(out, drone, 0.1);
+}
+
+/** The low boom under the big hit: a deep sine that drops in pitch. */
+function boom(out: Out, at: number, level: number) {
+  const amp = envelope(out, at, level, 0.005, 2.2);
+  const osc = oscillator(out, "sine", 64, at, 2.3);
+  osc.frequency.exponentialRampToValueAtTime(36, at + 0.5);
+  osc.connect(amp);
+  send(out, amp, 0.15);
+}
+
+/** A soft cymbal wash: bright noise that blooms and fades. */
+function crash(out: Out, at: number, level: number) {
+  const high = out.ctx.createBiquadFilter();
+  high.type = "highpass";
+  high.frequency.value = 5200;
+  const amp = envelope(out, at, level, 0.01, 1.8);
+  noise(out, at, 2).connect(high).connect(amp);
+  send(out, amp, 0.6);
+}
+
 /** How long each sound rings, so its nodes can be released afterwards. */
 export const STING_SECONDS: Record<Sting, number> = {
-  opening: 5,
+  opening: 6.5,
   closing: 7,
   tension: 5,
   intimacy: 5,
@@ -213,14 +286,22 @@ export function playSting(
   const out: Out = { ctx, dry, wet };
   const t = start + 0.05;
   switch (sting) {
-    case "opening":
-      // "ta" … "DUM": a light stroke, then the big one with the chord opening above it.
-      timpani(out, t, D2 * 2, 0.3, 0.5);
-      timpani(out, t + 0.3, D2, 0.6, 1.9);
-      brass(out, t + 0.3, [D3, A3, D4, Fs3 * 2], 0.26, 2.8);
-      brass(out, t + 0.3, [D2, A2], 0.16, 2.4, 900);
-      [D5, Fs5, A5].forEach((f, i) => bell(out, t + 0.62 + i * 0.09, f, 0.05, 1.4));
+    case "opening": {
+      // Suspense rising, a breath of silence, then "ta" … "DUM" with the chord blooming
+      // open over a deep boom, and the candy bells on top.
+      riser(out, t, 1.3);
+      const ta = t + 1.38;
+      const dum = ta + 0.27;
+      timpani(out, ta, D2 * 2, 0.42, 0.45);
+      brass(out, ta, [D3, A3], 0.12, 0.25, 1800);
+      timpani(out, dum, D2, 0.5, 2.1);
+      boom(out, dum, 0.42);
+      crash(out, dum, 0.12);
+      brass(out, dum, [D3, A3, D4, Fs3 * 2, A4], 0.24, 3.2, 3200);
+      brass(out, dum, [D2, A2], 0.14, 2.8, 900);
+      [D5, Fs5, A5, D5 * 2].forEach((f, i) => bell(out, dum + 0.5 + i * 0.09, f, 0.06, 1.6));
       break;
+    }
     case "closing":
       timpani(out, t, D2, 0.3, 1.6);
       brass(out, t + 0.05, [D3, A3, D4, Fs3 * 2], 0.2, 4.5, 1800);

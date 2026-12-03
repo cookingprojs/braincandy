@@ -143,6 +143,16 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   // A reading voice in any mode: music and atmosphere step back under it.
   const voiceReading = (follow.active && follow.narrating) || (performing && settings.candyNarration && canListen);
   const sound = useAmbientSound({ texture, music, foley: performing ? foley : null, volumes, ducked: voiceReading });
+  // A voice reading aloud pauses with the page (another app, a locked screen) and resumes after.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (typeof speechSynthesis === "undefined") return;
+      if (document.visibilityState === "hidden") speechSynthesis.pause();
+      else speechSynthesis.resume();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
   // The opening sting: as the curtains part, or when sound is turned on while they part.
   const curtainsOpenedAt = useRef(0);
   const onCurtainsOpen = useCallback(() => {

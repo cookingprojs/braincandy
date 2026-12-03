@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
+import { updateSettings, useReaderSettings } from "@/lib/reading/settings";
 import type { Track } from "@/lib/audio/library";
 import type { FoleyId } from "@/lib/audio/textures";
 import type { TextureId } from "@/lib/scene/mapping";
@@ -24,32 +25,43 @@ interface SoundRequest {
 }
 
 /**
- * Scene sound and music for the reader. It is off until the reader turns it on (that tap is
- * also what lets the browser play audio), follows the scene with slow crossfades, and stops
- * when the reader leaves. Being on is not remembered between visits, so a book never opens
- * with sound playing.
+ * Scene sound and music for the reader. On by default; turning it off (or on) is remembered.
+ * It is separate from trailer sound. Browsers allow sound only after the reader has touched
+ * the page, so when a book is opened directly the sound starts with the first tap. It
+ * pauses when the page is hidden and stops when the reader leaves the book.
  */
 export function useAmbientSound({ texture, music, foley, volumes, ducked }: SoundRequest) {
-  const [on, setOn] = useState(false);
+  const on = useReaderSettings().sceneSound;
 
   const toggle = useCallback(() => {
     if (on) {
       engine().stop();
-      setOn(false);
+      updateSettings({ sceneSound: false });
     } else {
+      updateSettings({ sceneSound: true });
       engine().setVolumes(volumes);
       engine().setTexture(texture);
       engine().setMusic(music);
       engine().setFoley(foley);
       engine().setDucked(ducked);
       void engine().start();
-      setOn(true);
     }
   }, [on, texture, music, foley, volumes, ducked]);
 
+  // On by default: start as the book opens, or with the first tap if the browser waits for one.
   useEffect(() => {
-    engine().setDucked(ducked);
-  }, [ducked]);
+    if (!on) return;
+    void engine().start();
+    const wake = () => {
+      if (!engine().running) void engine().start();
+    };
+    document.addEventListener("pointerdown", wake, { capture: true });
+    document.addEventListener("keydown", wake, { capture: true });
+    return () => {
+      document.removeEventListener("pointerdown", wake, { capture: true });
+      document.removeEventListener("keydown", wake, { capture: true });
+    };
+  }, [on]);
 
   useEffect(() => {
     if (on) engine().setTexture(texture);
