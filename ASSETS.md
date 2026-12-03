@@ -80,6 +80,10 @@ Used only where the browser has no built-in translator, and only after the reade
 | ONNX Runtime Web (loaded by Transformers.js)                                                                                                                                                                                                                               | jsDelivr                 | MIT                                                                                                                                                        |
 | OPUS-MT English to Spanish, French, German, Italian, Russian, Chinese, Arabic, Hindi, Dutch, Swedish, Ukrainian, Vietnamese, Indonesian (`Xenova/opus-mt-en-*`, ONNX conversions of `Helsinki-NLP/opus-mt-en-*`), pinned revisions in `src/lib/translate/device-models.ts` | Hugging Face             | Apache-2.0 (Helsinki-NLP model cards). Credit: OPUS-MT, Language Technology Research Group at the University of Helsinki (Tiedemann and Thottingal, 2020). |
 
+## Embedded players (optional, chosen by the reader)
+
+When a reader links their own playlist to a book, the service's official embedded player loads inside the reader, only after they open it: Spotify (`open.spotify.com/embed`), Apple Music (`embed.music.apple.com`), YouTube (`youtube-nocookie.com`), or SoundCloud (`w.soundcloud.com`). Any other link opens in a new tab. No account, key, or API is used, nothing is stored on our servers, and every BrainCandy feature works without them. Audiobook files a reader attaches stay in their browser (IndexedDB) and are never uploaded.
+
 ## Sound library (`public/audio`)
 
 The opening sting, the emotional cues, and the closing score are original, synthesized in the browser by `src/components/audio/cues.ts` (MIT, no audio files).

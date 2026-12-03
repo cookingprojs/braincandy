@@ -114,6 +114,6 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 12.5 Shelf rows show covers; the book a reader scrolls to or taps plays its trailer in place, one at a time
 - [x] 12.6 Kids section for both looks
 - [ ] 12.7 More scenery and more varied acting on the stage and in trailers
-- [ ] 12.8 Your own books: attach your own audiobook file, and link a playlist (Spotify, Apple Music, YouTube, or any link)
+- [x] 12.8 Your own books: attach your own audiobook file, and link a playlist (Spotify, Apple Music, YouTube, or any link)
 - [ ] 12.9 AI covers and AI trailer lines with Cloudflare Workers AI, within the free daily allowance (needs the owner's account ID and token)
 

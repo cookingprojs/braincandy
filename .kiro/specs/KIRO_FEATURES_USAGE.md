@@ -390,6 +390,11 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Built: shelf rows stay calm rows of covers. The book a reader scrolls to (or points at with a mouse) opens wider and plays its trailer in place. Only one trailer plays on the page; the featured trailer pauses meanwhile, and a shelf scrolled off screen stops.
 - Verified at 390x844 (touch) and 1440x900 (mouse): after a sideways scroll or a hover, 1 trailer played in the shelf and the hero showed paused; after scrolling the page away, 0 trailers played in the shelf.
 
+**2026-12-03, your own audiobook and playlist.**
+
+- Built: readers can attach the audiobook they own to their own book and listen while they read, picking up where they stopped. Any book can have a playlist link: Spotify, Apple Music, YouTube, and SoundCloud play in a small player docked under the page, and other links open in a new tab. BrainCandy's own music steps aside while it plays.
+- Verified in a 390x844 browser: a text book and a 20-second MP3 were added; the audiobook played (2.9 s after 3 s), resumed at 3.1 s after closing and reopening, and a Spotify playlist link opened `open.spotify.com/embed/playlist/…` in the dock. Unit tests cover the link rules (known services, other https links, and refused `http:` and `javascript:` links).
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
