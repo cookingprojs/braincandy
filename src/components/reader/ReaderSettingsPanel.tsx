@@ -14,6 +14,8 @@ import {
 import { CandyIcon } from "@/components/brand/CandyIcon";
 import { PACE } from "@/lib/reading/pace";
 import { pickVoice, useSpeechSupported, useVoices } from "@/lib/audio/speech";
+import { defaultTarget, LANGUAGES } from "@/lib/translate/translator";
+import { useTranslationUsable } from "@/components/translate/useTranslationUsable";
 import { ReaderSheet } from "./ReaderSheet";
 import { useFullscreen } from "./useFullscreen";
 import styles from "./ReaderSettingsPanel.module.css";
@@ -133,6 +135,7 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
   const settings = useReaderSettings();
   const fullscreen = useFullscreen();
   const canSpeak = useSpeechSupported();
+  const canTranslate = useTranslationUsable();
   const voices = useVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
   const voice = pickVoice(voices, settings.narrationVoice);
 
@@ -244,6 +247,24 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
           />
         </>
       ) : null}
+      {canTranslate ? (
+        <label className={styles.field}>
+          <span className={styles.label}>Translate into</span>
+          <select
+            className={styles.select}
+            value={settings.translateTo || defaultTarget()}
+            onChange={(e) => updateSettings({ translateTo: e.target.value })}
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <p className={styles.credits}>Translation works in Chrome or Edge on a computer, on your device.</p>
+      )}
       <Stepper
         label="Music volume"
         value={settings.musicVolume}

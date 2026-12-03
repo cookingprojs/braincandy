@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAmbientSound } from "@/components/audio/useAmbientSound";
 import { useSpeechSupported } from "@/lib/audio/speech";
+import { TranslationContext } from "@/components/translate/TranslationContext";
+import { defaultTarget, prepareTranslation } from "@/lib/translate/translator";
+import { useTranslationUsable } from "@/components/translate/useTranslationUsable";
 import type { FoleyId } from "@/lib/audio/textures";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import { chapterMood, pickMusic } from "@/lib/audio/library";
@@ -48,6 +51,15 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const view = useRef<ReaderViewHandle | null>(null);
   const follow = useFollowAlong(chapters, view, finished);
   const canListen = useSpeechSupported();
+  const canTranslate = useTranslationUsable();
+  const [translating, setTranslating] = useState(false);
+  const translateTo = settings.translateTo || (canTranslate ? defaultTarget() : "es");
+  const translation = useMemo(() => ({ on: translating, target: translateTo }), [translating, translateTo]);
+  const toggleTranslation = () => {
+    // The browser downloads a language once, and only after the reader's tap.
+    if (!translating) void prepareTranslation(translateTo);
+    setTranslating(!translating);
+  };
   const milestone = useTreatCredit({ id: bookId, title, author }, chapters, current, contents.length);
   // The scene at the reader's place chooses the sound texture, in every reading mode.
   const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
@@ -129,81 +141,86 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   };
 
   return (
-    <div
-      className={`${styles.reader} ${styles[settings.width]} ${paged || performing ? styles.fixed : ""}`}
-      data-reader-theme={settings.theme}
-      data-following={follow.active || undefined}
-      style={readingStyle}
-      onClick={onPageTap}
-    >
-      <ReaderToolbar
-        title={title}
-        chapterTitle={contents.find((c) => c.index === current.chapter)?.title}
-        hidden={hidden}
-        marked={marked}
-        ready={chapters.length > 0}
-        following={follow.active}
-        canFollow={!performing}
-        soundOn={sound.on}
-        canListen={canListen}
-        listening={follow.active && follow.narrating}
-        onListen={follow.active && follow.narrating ? follow.stop : follow.listen}
-        onSound={sound.toggle}
-        onContents={() => setPanel("contents")}
-        onBookmark={toggleBookmark}
-        onFollow={follow.active ? follow.stop : follow.start}
-        onSettings={() => setPanel("settings")}
-      />
+    <TranslationContext.Provider value={translation}>
+      <div
+        className={`${styles.reader} ${styles[settings.width]} ${paged || performing ? styles.fixed : ""}`}
+        data-reader-theme={settings.theme}
+        data-following={follow.active || undefined}
+        style={readingStyle}
+        onClick={onPageTap}
+      >
+        <ReaderToolbar
+          title={title}
+          chapterTitle={contents.find((c) => c.index === current.chapter)?.title}
+          hidden={hidden}
+          marked={marked}
+          ready={chapters.length > 0}
+          following={follow.active}
+          canFollow={!performing}
+          soundOn={sound.on}
+          canListen={canListen}
+          canTranslate={canTranslate}
+          translating={translating}
+          onTranslate={toggleTranslation}
+          listening={follow.active && follow.narrating}
+          onListen={follow.active && follow.narrating ? follow.stop : follow.listen}
+          onSound={sound.toggle}
+          onContents={() => setPanel("contents")}
+          onBookmark={toggleBookmark}
+          onFollow={follow.active ? follow.stop : follow.start}
+          onSettings={() => setPanel("settings")}
+        />
 
-      {chapters.length === 0 ? (
-        <div className={styles.status} role="status">
-          {state === "error" ? "This book is unavailable right now. Please try again shortly." : `Opening ${title}…`}
-        </div>
-      ) : performing ? (
-        <PerformView
-          {...viewProps}
-          onChrome={setVisible}
-          storyStart={storyStart}
-          openChapter={openAt}
-          appendNext={appendNext}
-          onFoley={setFoley}
-        />
-      ) : paged ? (
-        <PageView
-          {...viewProps}
-          chapterCount={contents.length}
-          openChapter={openAt}
-          layoutKey={`${settings.fontSize}|${settings.font}|${settings.lineHeight}|${settings.paragraphSpacing}|${settings.width}`}
-        />
-      ) : (
-        <ScrollView {...viewProps} loadingMore={state === "loading"} appendNext={appendNext} />
-      )}
+        {chapters.length === 0 ? (
+          <div className={styles.status} role="status">
+            {state === "error" ? "This book is unavailable right now. Please try again shortly." : `Opening ${title}…`}
+          </div>
+        ) : performing ? (
+          <PerformView
+            {...viewProps}
+            onChrome={setVisible}
+            storyStart={storyStart}
+            openChapter={openAt}
+            appendNext={appendNext}
+            onFoley={setFoley}
+          />
+        ) : paged ? (
+          <PageView
+            {...viewProps}
+            chapterCount={contents.length}
+            openChapter={openAt}
+            layoutKey={`${translating ? translateTo : "-"}|${settings.fontSize}|${settings.font}|${settings.lineHeight}|${settings.paragraphSpacing}|${settings.width}`}
+          />
+        ) : (
+          <ScrollView {...viewProps} loadingMore={state === "loading"} appendNext={appendNext} />
+        )}
 
-      {follow.active ? (
-        <FollowAlongBar
-          playing={follow.playing}
-          pace={follow.pace}
-          onPlay={follow.play}
-          onPause={follow.pause}
-          onPace={follow.setPace}
-          onStop={follow.stop}
-          narrating={follow.narrating}
-          onNarrate={canListen ? follow.setNarrating : undefined}
-        />
-      ) : null}
-      <MilestoneChip milestone={milestone} />
-      {panel === "settings" ? <ReaderSettingsPanel onClose={() => setPanel(null)} /> : null}
-      {panel === "contents" ? (
-        <ContentsPanel
-          book={{ id: bookId, title, author }}
-          contents={contents}
-          bookmarks={bookmarks}
-          currentChapter={current.chapter}
-          onOpen={openPlace}
-          onRemoveBookmark={removeBookmark}
-          onClose={() => setPanel(null)}
-        />
-      ) : null}
-    </div>
+        {follow.active ? (
+          <FollowAlongBar
+            playing={follow.playing}
+            pace={follow.pace}
+            onPlay={follow.play}
+            onPause={follow.pause}
+            onPace={follow.setPace}
+            onStop={follow.stop}
+            narrating={follow.narrating}
+            onNarrate={canListen ? follow.setNarrating : undefined}
+          />
+        ) : null}
+        <MilestoneChip milestone={milestone} />
+        {panel === "settings" ? <ReaderSettingsPanel onClose={() => setPanel(null)} /> : null}
+        {panel === "contents" ? (
+          <ContentsPanel
+            book={{ id: bookId, title, author }}
+            contents={contents}
+            bookmarks={bookmarks}
+            currentChapter={current.chapter}
+            onOpen={openPlace}
+            onRemoveBookmark={removeBookmark}
+            onClose={() => setPanel(null)}
+          />
+        ) : null}
+      </div>
+    </TranslationContext.Provider>
   );
 }

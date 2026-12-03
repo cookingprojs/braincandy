@@ -1,0 +1,22 @@
+/* A translation sits under its paragraph, clearly set apart from the book's own words. */
+.translation {
+  margin: calc(var(--reading-gap, 1em) * -0.5) 0 var(--reading-gap, 1em);
+  padding-left: var(--space-3);
+  border-left: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: calc(var(--reading-size, 19px) * 0.85);
+  line-height: 1.6;
+}
+
+.label {
+  color: var(--accent);
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pending {
+  opacity: 0.6;
+}
