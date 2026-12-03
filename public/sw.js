@@ -8,7 +8,7 @@
  * - Pages load from the network, and fall back to a cached copy when offline.
  * Only same-origin GET requests are handled; everything else goes straight to the network.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const BOOKS = "braincandy-books";
 const STATIC = `braincandy-static-${VERSION}`;
 const PAGES = `braincandy-pages-${VERSION}`;

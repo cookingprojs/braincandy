@@ -32,7 +32,8 @@ function Village({ accent, snow = false }: { accent: string; snow?: boolean }) {
   return (
     <>
       <path className={styles.far} fill="#161b33" d="M0 70c15-6 25 2 40-2s30-8 45-3 15 4 15 4V100H0z" />
-      <g className={styles.mid} fill="#0e1226">
+      {/* Buildings stand out from the sky, so their lit windows never seem to float. */}
+      <g className={styles.mid} fill="#1f2650" stroke="#3a4380" strokeWidth="0.35">
         <path d="M6 82v-9l6-5 6 5v9zM20 82v-12l7-6 7 6v12zM40 82V60l3-10 3 10v22zM52 82v-8l5-4 5 4v8zM66 82v-11l7-6 7 6v11zM84 82v-8l5-5 5 5v8z" />
         <rect x="0" y="82" width="100" height="18" />
       </g>
@@ -64,7 +65,9 @@ function Castle({ accent, y = 52 }: { accent: string; y?: number }) {
   return (
     <g className={styles.far}>
       <path
-        fill="#141832"
+        fill="#262d58"
+        stroke="#414a86"
+        strokeWidth="0.4"
         d={`M30 ${y + 30}V${y + 8}h4v-4h3v4h4V${y}l4-6 4 6v${12}h5V${y + 4}l3-5 3 5v${18}h4v-6h3v6h4v${16}z`}
       />
       <rect x="45" y={y + 6} width="2" height="3" fill={accent} opacity="0.9" />
@@ -132,7 +135,7 @@ export function VariantLayers({
     case "storm":
       return (
         <>
-          <g className={styles.mid} fill="#141a26">
+          <g className={styles.mid} fill="#242c3e" stroke="#39445c" strokeWidth="0.35">
             <path d="M0 80V52l8-7 8 7v28zM18 80V46l10-8 10 8v34zM40 80V56l7-6 7 6v24zM56 80V48l9-8 9 8v32zM76 80V54l8-7 8 7v26zM92 80V50l8-6v30z" />
             <rect x="0" y="80" width="100" height="20" />
           </g>
@@ -164,7 +167,7 @@ export function VariantLayers({
             ))}
           </g>
           <g className={styles.mid}>
-            <path fill="#120c08" d="M38 78V64l12-9 12 9v14z" />
+            <path fill="#2a1c12" stroke="#4a3322" strokeWidth="0.4" d="M38 78V64l12-9 12 9v14z" />
             <path fill="#120c08" d="M54 58v-6h4v9z" />
             <rect x="46" y="67" width="4" height="4" fill={accent} opacity="0.9" />
             <path fill="none" stroke="#3a3f4a" strokeWidth="1.4" opacity="0.5" d="M56 51c-2-4 2-6 0-10s2-6 1-9" />
@@ -196,7 +199,7 @@ export function VariantLayers({
       return (
         <>
           <Moon accent={accent} x={22} y={16} />
-          <g className={styles.far} fill="#16122a">
+          <g className={styles.far} fill="#2a2246" stroke="#40366a" strokeWidth="0.4">
             <path d="M52 76V52l10-10 10 10v24z" />
             <path d="M60 42V26l2-5 2 5v16z" />
             <path d="M61 22v-3h2v3zM59.5 20.5h5" stroke="#16122a" strokeWidth="0.8" />
@@ -221,7 +224,7 @@ export function VariantLayers({
           <path className={styles.far} fill="#3a4866" d="M0 66l14-18 10 10 18-30 16 22 12-12 30 28v34H0z" />
           <path className={styles.mid} fill="#273452" d="M0 80l24-14 16 8 22-14 20 12 18-6v34H0z" />
           <g className={styles.mid}>
-            <path fill="#141832" d="M55 64v-7h2v-2h2v2h2v-5l2.5-4 2.5 4v12z" />
+            <path fill="#262d58" stroke="#414a86" strokeWidth="0.4" d="M55 64v-7h2v-2h2v2h2v-5l2.5-4 2.5 4v12z" />
             <rect x="62.8" y="54" width="1.6" height="2.2" fill={accent} />
           </g>
         </>

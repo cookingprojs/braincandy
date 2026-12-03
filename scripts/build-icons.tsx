@@ -35,15 +35,15 @@ function iconSvg(scale: number): string {
 const icon = iconSvg(0.86);
 // Maskable icons are cropped to a circle by some phones, so the ghost sits inside the safe zone.
 const maskable = iconSvg(0.68).replace('rx="112"', 'rx="0"');
-writeFileSync("public/icons/icon.svg", icon);
+writeFileSync("public/icons/ghost-icon.svg", icon);
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const [file, svg, size] of [
-  ["icon-192.png", icon, 192],
-  ["icon-512.png", icon, 512],
-  ["apple-touch-icon.png", maskable, 180],
-  ["icon-maskable-512.png", maskable, 512],
+  ["ghost-192.png", icon, 192],
+  ["ghost-512.png", icon, 512],
+  ["ghost-apple-touch.png", maskable, 180],
+  ["ghost-maskable-512.png", maskable, 512],
 ] as const) {
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(
