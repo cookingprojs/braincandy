@@ -1,0 +1,199 @@
+/* The whole animation is CSS on a timeline of about 2.6 seconds; the overlay then fades and
+   stops catching taps, so the app underneath is usable even if scripts never run. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  background: radial-gradient(60% 45% at 50% 45%, #2a1f4a, #0d0f1a 75%);
+  cursor: pointer;
+  animation: leave 0.5s ease-in 2.3s forwards;
+}
+
+:global(html[data-intro="seen"]) .splash {
+  display: none;
+}
+
+.stage {
+  position: relative;
+}
+
+.ghost {
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgba(201, 167, 255, 0.35));
+  animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.head {
+  transform-box: view-box;
+  transform-origin: 80px 120px;
+  animation: shake 0.8s ease-in-out 0.5s both;
+}
+
+/* Mouth open ("boo") while shaking, then the smile comes back. */
+.mouth {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mouth 0.85s ease-in-out 0.45s both;
+}
+
+.smile {
+  animation: smile 0.85s ease-in-out 0.45s both;
+}
+
+.candy {
+  transform-box: view-box;
+  transform-origin: 80px 104px;
+  animation: candy 0.55s cubic-bezier(0.3, 1.8, 0.5, 1) 1.35s both;
+}
+
+/* The letters tumble out of the mouth and fall away, one after another. */
+.boo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  pointer-events: none;
+}
+
+.boo span {
+  position: absolute;
+  color: #ff9a3d;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  -webkit-text-stroke: 1.5px #2b1650;
+  paint-order: stroke fill;
+  text-shadow: 0 0 10px rgba(255, 154, 61, 0.55);
+  opacity: 0;
+  animation: tumble 0.9s ease-in calc(0.55s + var(--i) * 0.11s) both;
+  --dir: calc((var(--i) - 2) * 1);
+}
+
+.name {
+  margin: 0;
+  color: #f7f3ff;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  animation: appear 0.4s ease-out 1.5s both;
+}
+
+.name span {
+  color: #ff9a3d;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) translateY(20px);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(-10deg);
+  }
+  35% {
+    transform: rotate(9deg);
+  }
+  55% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes mouth {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  15%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes smile {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  15%,
+  80% {
+    opacity: 0;
+  }
+}
+
+@keyframes candy {
+  from {
+    opacity: 0;
+    transform: scale(0.2) translateY(-30px);
+  }
+}
+
+@keyframes tumble {
+  0% {
+    opacity: 0;
+    transform: translate(-0.4em, -0.5em) scale(0.3);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(calc(var(--dir) * 0.6em - 0.4em), 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dir) * 1.6em - 0.4em), 5em) rotate(calc(var(--dir) * 50deg)) scale(0.9);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost,
+  .head,
+  .mouth,
+  .smile,
+  .candy,
+  .boo span,
+  .name {
+    animation: none;
+  }
+
+  .mouth,
+  .boo span {
+    opacity: 0;
+  }
+
+  .splash {
+    animation: leave 0.4s ease-in 0.8s forwards;
+  }
+}

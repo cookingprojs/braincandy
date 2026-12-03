@@ -131,7 +131,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 
 - [x] 14.1 Narration and translation work on phones: the voice is unlocked by the reader's tap, sentences are not dropped after a cancel, a blocked voice says "Tap to start the voice", a failed built-in translator falls back to the model on the device, and no paragraph waits forever
 - [x] 14.2 Trailers play with sound by default, only the one being watched is heard, the featured trailer pauses when tapped or scrolled away, and each trailer has a voice-over of its lines
-- [ ] 14.3 Opening animation: the ghost logo shakes its head, "boo" letters tumble out, then it smiles holding the candy
+- [x] 14.3 Opening animation: the ghost logo shakes its head, "boo" letters tumble out, then it smiles holding the candy
 - [ ] 14.4 Halloween decorations on headings in the Kiroween look, each different, and more variety in the icons' details
 - [ ] 14.5 Later, once everything else is done: brainstorm a richer stage (scenery, acting, props), more accurate sound, haptics (thunder in heavy rain), and holidays from more cultures (Christmas and others)
 
