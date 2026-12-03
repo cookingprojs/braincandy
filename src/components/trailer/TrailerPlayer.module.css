@@ -134,18 +134,6 @@
   outline-offset: -4px;
 }
 
-.centerIcon {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  backdrop-filter: blur(4px);
-  animation: pop 220ms var(--ease-soft);
-}
-
 .autoplay {
   position: absolute;
   right: var(--space-3);

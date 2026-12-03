@@ -51,8 +51,12 @@ describe("buildTrailer", () => {
       { index: 0, title: "Opening", blocks: paragraphs(["CONTENTS", "Chapter 1"]) },
       { index: 1, title: "Chapter 1", blocks: opening },
     ];
-    const trailer = buildTrailer({ id: "b1", title: "The House", subjects: ["Ghost stories"] }, chapters);
+    const trailer = buildTrailer(
+      { id: "b1", title: "The House", subjects: ["Ghost stories"], description: "" },
+      chapters,
+    );
     expect(trailer.style).toBe("dread");
+    expect(trailer.hook.at(-1)).toMatch(/^A ghost story /);
     expect(trailer.lines).toHaveLength(3);
     expect(["rain", "night", "graveyard", "fog"]).toContain(trailer.atmosphere);
   });
