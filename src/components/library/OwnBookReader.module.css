@@ -1,0 +1,9 @@
+.status {
+  display: grid;
+  gap: var(--space-4);
+  place-content: center;
+  min-height: 100dvh;
+  padding: var(--space-6);
+  color: var(--ink-soft);
+  text-align: center;
+}

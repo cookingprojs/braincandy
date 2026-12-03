@@ -86,7 +86,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 10.2 Trailer hooks and no visible play button [R20]
 - [x] 10.3 Curated sound library and background music by chapter, separate volumes [R16]
 - [x] 10.4 Narration with device voices and highlight [R4d]
-- [ ] 10.5 Your own books: text and EPUB, stored on the device [R13]
+- [x] 10.5 Your own books: text and EPUB, stored on the device [R13]
 - [ ] 10.6 Installable app and offline downloads [R14]
 - [ ] 10.7 Translation on the device [R15]
 - [x] 10.8 Trick or Treat treats and shareable profile [R17]

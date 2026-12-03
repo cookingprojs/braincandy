@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { BookCover } from "@/components/covers/BookCover";
 import { useSavedBooks } from "@/lib/library/saved";
+import { isOwnBook } from "@/lib/library/own-books";
 import { progressSnapshot, type ReadingProgress } from "@/lib/reading/progress";
 import type { ThemeLook } from "@/lib/themes/themes";
+import { OwnBooksShelf } from "./OwnBooksShelf";
 import styles from "./LibraryView.module.css";
 
 type InProgress = ReadingProgress & { bookId: string };
@@ -40,7 +42,10 @@ export function LibraryView({ look }: { look: ThemeLook }) {
       <Shelf title="Continue reading" empty="Books you start reading appear here.">
         {reading.map((p) => (
           <li key={p.bookId}>
-            <Link href={`/read/${encodeURIComponent(p.bookId)}`} className={styles.book}>
+            <Link
+              href={`/${isOwnBook(p.bookId) ? "mine" : "read"}/${encodeURIComponent(p.bookId)}`}
+              className={styles.book}
+            >
               <BookCover bookId={p.bookId} title={p.title ?? ""} author={p.author ?? ""} theme={theme} size="small" />
               <span className={styles.bookTitle}>{p.title?.split(/[;:]/)[0]}</span>
               <span className={styles.bookMeta}>Chapter {p.chapter + 1}</span>
@@ -59,6 +64,7 @@ export function LibraryView({ look }: { look: ThemeLook }) {
           </li>
         ))}
       </Shelf>
+      <OwnBooksShelf theme={theme} />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { Chapter } from "@/lib/content/types";
+import { isOwnBook, ownChapter } from "@/lib/library/own-books";
 import { chapterUrl, prefetchChapter } from "@/lib/reading/prefetch";
 
 export interface ContentsEntry {
@@ -35,13 +36,21 @@ export function useBookChapters(bookId: string) {
       pending.current.add(index);
       setState("loading");
       try {
-        const response = await fetch(chapterUrl(bookId, index));
-        if (!response.ok) throw new Error(String(response.status));
-        const data = (await response.json()) as ChapterResponse;
+        // The reader's own books come from this device; catalog books from the server.
+        let data: ChapterResponse;
+        if (isOwnBook(bookId)) {
+          const own = await ownChapter(bookId, index);
+          if (!own) throw new Error("missing");
+          data = own;
+        } else {
+          const response = await fetch(chapterUrl(bookId, index));
+          if (!response.ok) throw new Error(String(response.status));
+          data = (await response.json()) as ChapterResponse;
+        }
         setContents(data.contents);
         setStoryStart(data.startIndex);
         setState("idle");
-        if (index + 1 < data.contents.length) prefetchChapter(bookId, index + 1);
+        if (index + 1 < data.contents.length && !isOwnBook(bookId)) prefetchChapter(bookId, index + 1);
         return data;
       } catch {
         setState("error");

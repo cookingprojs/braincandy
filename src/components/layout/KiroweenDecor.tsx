@@ -65,7 +65,8 @@ function Cobweb({ className }: { className?: string }) {
  */
 export function KiroweenDecor() {
   const pathname = usePathname();
-  if (pathname.startsWith("/read")) return null;
+  // Never over a book: catalog books (/read) or the reader's own (/mine).
+  if (pathname.startsWith("/read") || pathname.startsWith("/mine")) return null;
   return (
     <div className={styles.decor} aria-hidden="true">
       <Cobweb className={styles.cobweb} />
