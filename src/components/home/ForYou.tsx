@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TasteBox } from "@/components/discover/TasteBox";
 import type { FeedBook, FeedResponse } from "@/components/discover/types";
 import { feedUrl, useTaste } from "@/lib/recommend/taste-store";
 import type { ThemeLook } from "@/lib/themes/themes";
 import { ShelfRow } from "./ShelfRow";
-import styles from "./ForYou.module.css";
 
 const ROW = 24;
 
 /**
- * The desktop home's "What would you like to read?" box and, once the reader has said, a
- * "Picked for you" row with the books that fit best.
+ * Once the reader has said what they would like on their feed (in the Library), the
+ * desktop home shows a "Picked for you" row with the books that fit best.
  */
 export function ForYou({ look }: { look: ThemeLook }) {
   const taste = useTaste();
@@ -29,12 +27,5 @@ export function ForYou({ look }: { look: ThemeLook }) {
     };
   }, [taste]);
   const books = taste && picked?.taste === taste ? picked.books : [];
-  return (
-    <>
-      <div className={styles.box}>
-        <TasteBox />
-      </div>
-      {books.length ? <ShelfRow key={taste} index={0} title="Picked for you" books={books} look={look} /> : null}
-    </>
-  );
+  return books.length ? <ShelfRow key={taste} index={0} title="Picked for you" books={books} look={look} /> : null;
 }

@@ -7,7 +7,6 @@ import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
 import { loadTrailer } from "@/components/trailer/useTrailer";
 import { AddOwnBookButton } from "@/components/library/AddOwnBookButton";
 import { HalloweenCreature } from "./HalloweenCreature";
-import { TasteBox } from "./TasteBox";
 import { feedUrl, useTaste } from "@/lib/recommend/taste-store";
 import { prefetchOpening } from "@/lib/reading/prefetch";
 import type { ThemeLook } from "@/lib/themes/themes";
@@ -23,8 +22,6 @@ const OPENINGS_AHEAD = 2;
 const RETRY_MS = 4_000;
 /** The "Add your own book" card comes after this many books. */
 const OWN_BOOK_AFTER = 3;
-/** The "What would you like to read?" card comes after this many books. */
-const TASTE_AFTER = 1;
 
 const SOURCE_NAMES: Record<string, string> = {
   gutenberg: "Project Gutenberg",
@@ -144,13 +141,6 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
       {books.map((book, index) => (
         <Fragment key={book.id}>
           {index === OWN_BOOK_AFTER ? <OwnBookCard /> : null}
-          {index === TASTE_AFTER ? (
-            <li className={`${styles.card} ${styles.ownCard}`}>
-              <div className={styles.details}>
-                <TasteBox compact />
-              </div>
-            </li>
-          ) : null}
           <li className={styles.card} data-index={index}>
             {look === "kiroween" ? <HalloweenCreature index={index} /> : null}
             <TrailerPlayer
