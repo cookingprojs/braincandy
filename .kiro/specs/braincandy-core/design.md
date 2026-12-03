@@ -50,6 +50,25 @@ Content sources ──► Ingestion ──► Book model (chapters, blocks)
 - **Database.** libSQL. Local development uses a file. Production uses a hosted libSQL database set by environment variables.
 - **Commerce.** Authors keep 100% of their price. Buyer price = author price + print cost share + shipping share. The demo provider records orders without taking money and is labeled on screen.
 
+## Trailers (R20)
+
+```
+opening (first story chapters, about 4,000 words) ──► whole sentences ──► role scores
+  hook: strangeness, contrast, stakes; a specific subject; 40 to 150 characters
+  world: scene-engine atmosphere score
+  who: the most named character (or the narrator's "I") in a describing sentence
+  complication: conflict and danger words, after the hook
+  tension: short sentences (under about 80 characters) with tension words
+  question: a question the text itself asks
+beats in guide order (at most 7, each sentence once) ──► stored trailer (version 3)
+trailer API adds, per request: "Readers say" (most-liked spoiler-free comment) and Popular
+```
+
+- **Pure and explainable.** `src/lib/trailers/beats.ts` is a pure function from blocks to beats. Each role is a small weighted word list plus length rules, the same for every book. Tests check order, exact quoting, and that nothing past the opening is used.
+- **Timing.** Each beat stays on screen for a reading time from its length (short tension lines cut faster). A trailer runs about 25 to 35 seconds.
+- **Readers say and Popular.** Read at request time with one indexed query on `comments(book_id)` and the book row, so they stay current; the trailer response is cached for an hour at the edge. Popular uses the library's own numbers: Project Gutenberg downloads in the last 30 days (20,000 or more), or Internet Archive downloads in total (50,000 or more).
+- **Later.** When the Workers AI token is set, an AI writer may add framing lines from the opening only, within a daily budget, cached per book.
+
 ## Perform mode (R4b)
 
 Perform is a third reading view behind the same `ReaderViewHandle` as scroll and page mode, so the reader shell, saved position, bookmarks, and settings work unchanged.

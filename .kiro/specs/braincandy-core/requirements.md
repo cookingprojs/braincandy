@@ -150,6 +150,9 @@ A third reading mode next to scroll and pages. The screen is a stage: the book i
 ## R20. Trailers
 - R20.1 Each trailer opens with a spoiler-free hook about what the book is about, then the title and the author.
 - R20.2 No play button is shown on trailers; tap pauses and resumes.
+- R20.3 Each trailer follows the trailer guide, in this order: an intriguing first line (a specific situation, character, strange fact, contradiction, or dilemma; never a generic rhetorical question), the world and the person we follow, the complication without explaining it, short tense lines, an unanswered question, then the title and author.
+- R20.4 Trailer lines are the book's own sentences, quoted exactly, taken only from the opening, so a trailer never reveals the resolution. A beat with no suitable sentence is left out rather than filled with generic text.
+- R20.5 After the title card, "Readers say" shows a liked, spoiler-free reader comment when one exists. A book that many people read shows a Popular mark with the real figure from its library.
 
 ## R12. Book covers
 - R12.1 Every book shows a finished-looking cover in every view: feed, listings, library, store, and physical books.

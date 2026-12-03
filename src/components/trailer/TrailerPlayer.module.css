@@ -229,3 +229,68 @@
     animation: none !important;
   }
 }
+
+.popular {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35em;
+  margin-top: var(--space-2);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.popular strong {
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: var(--trailer-accent);
+  color: #120a02;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* "Readers say": a reader's own words, after the title card. */
+.readers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 26rem;
+  margin: 0;
+  animation: lineFade ease-in-out both;
+}
+
+.readersLabel {
+  color: var(--trailer-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.readersQuote {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  line-height: 1.45;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  text-wrap: balance;
+}
+
+.readersQuote::before {
+  content: "“";
+}
+
+.readersQuote::after {
+  content: "”";
+}
+
+.readersName {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+}
+
+.paused .readers {
+  animation-play-state: paused;
+}

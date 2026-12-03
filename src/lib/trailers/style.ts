@@ -6,8 +6,6 @@ export type TrailerStyleId = "dread" | "adventure" | "romance" | "wonder" | "mys
 
 export interface TrailerStyle {
   id: TrailerStyleId;
-  /** Seconds each line stays on screen. */
-  lineSeconds: number;
   /** How lines arrive: fade in slowly, slide in, or appear letter by letter. */
   textMotion: "fade" | "slide" | "type";
   /** How the scene moves: slow push in, sideways pan, or gentle drift. */
@@ -19,7 +17,6 @@ export interface TrailerStyle {
 export const TRAILER_STYLES: Record<TrailerStyleId, TrailerStyle> = {
   dread: {
     id: "dread",
-    lineSeconds: 3.4,
     textMotion: "fade",
     cameraMotion: "push",
     accent: "#ff6b4a",
@@ -27,7 +24,6 @@ export const TRAILER_STYLES: Record<TrailerStyleId, TrailerStyle> = {
   },
   adventure: {
     id: "adventure",
-    lineSeconds: 2.6,
     textMotion: "slide",
     cameraMotion: "pan",
     accent: "#ffb347",
@@ -35,7 +31,6 @@ export const TRAILER_STYLES: Record<TrailerStyleId, TrailerStyle> = {
   },
   romance: {
     id: "romance",
-    lineSeconds: 3.2,
     textMotion: "fade",
     cameraMotion: "drift",
     accent: "#ff8fab",
@@ -43,7 +38,6 @@ export const TRAILER_STYLES: Record<TrailerStyleId, TrailerStyle> = {
   },
   wonder: {
     id: "wonder",
-    lineSeconds: 3,
     textMotion: "fade",
     cameraMotion: "drift",
     accent: "#c9a7ff",
@@ -51,7 +45,6 @@ export const TRAILER_STYLES: Record<TrailerStyleId, TrailerStyle> = {
   },
   mystery: {
     id: "mystery",
-    lineSeconds: 3,
     textMotion: "type",
     cameraMotion: "push",
     accent: "#7fc4c9",
@@ -59,7 +52,6 @@ export const TRAILER_STYLES: Record<TrailerStyleId, TrailerStyle> = {
   },
   classic: {
     id: "classic",
-    lineSeconds: 3,
     textMotion: "fade",
     cameraMotion: "drift",
     accent: "#e8a54b",
