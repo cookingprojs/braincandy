@@ -425,6 +425,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: in Candy the director places figures around a centre of 0, but the side props were clamped to the trailer stage's 0 to 100, so a bare tree landed beside the table. Props now take the stage's bounds from whoever draws them.
 - Verified: unit tests for the lexicon (most mentioned first, at most two, "a sweet smile" is not candy). In Candy, a short story about a kitchen showed bread and a steaming cup, then an apple and flowers on the table, with the tree on the other side.
 
+**2026-12-03, trailers that are heard one at a time.**
+
+- Built: trailers now play with sound from the start, with a voice-over reading each line, and only the trailer being watched is heard.
+- Challenge: on a phone, the featured trailer's music played on under the shelves. Counting the looping sounds in the browser showed a music track that never stopped: restarting the engine replayed the last track without its owner, creating a second copy. Trailer stops also used the 6-second musical fade, so a pause sounded like no pause.
+- Verified on a 390x844 touch screen with the looping sounds counted: 2 loops (scene and music) while the featured trailer played, 0 with it half off screen, 2 back in view, and 0 after a tap paused it; the first line was spoken after the first tap.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
