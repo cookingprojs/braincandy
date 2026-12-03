@@ -1,20 +1,19 @@
 import { getChapters } from "@/lib/catalog/service";
 import { getCatalogBook } from "@/lib/catalog/store";
 import { db } from "@/lib/db/client";
-import { buildTrailer, type TrailerData } from "./build";
+import { buildTrailer, TRAILER_VERSION, type TrailerData } from "./build";
 
 /**
  * Trailers are built once per book and stored (one row each), so later views cost one
  * indexed read. A stored trailer is rebuilt only when the trailer format version changes.
  */
-const VERSION = 1;
 
 export async function getTrailer(bookId: string): Promise<TrailerData | null> {
   const client = await db();
   const row = (await client.execute({ sql: `SELECT data FROM trailers WHERE book_id = ?`, args: [bookId] })).rows[0];
   if (row) {
     const stored = JSON.parse(String(row.data)) as TrailerData;
-    if (stored.version === VERSION) return stored;
+    if (stored.version === TRAILER_VERSION) return stored;
   }
 
   const book = await getCatalogBook(bookId);
