@@ -82,7 +82,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 9.4 License flip (see main-rules.md reminders)
 
 ## 10. Owner backlog (2026-11-27)
-- [ ] 10.1 Candy: rename from Perform, candy icon, gestures, full screen after the curtains, larger text, no scrolling passages [R4c]
+- [x] 10.1 Candy: rename from Perform, candy icon, gestures, full screen after the curtains, larger text, no scrolling passages [R4c]
 - [ ] 10.2 Trailer hooks and no visible play button [R20]
 - [ ] 10.3 Curated sound library and background music by chapter, separate volumes [R16]
 - [ ] 10.4 Narration with device voices and highlight [R4d]
