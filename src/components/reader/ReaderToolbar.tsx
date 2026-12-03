@@ -3,6 +3,7 @@ import {
   Bookmark,
   BookmarkCheck,
   ChevronLeft,
+  Headphones,
   Highlighter,
   TableOfContents,
   Type,
@@ -23,6 +24,10 @@ interface ReaderToolbarProps {
   /** Perform mode moves through the book by itself, so follow-along is not offered there. */
   canFollow: boolean;
   soundOn: boolean;
+  /** Narration with device voices, offered where the browser can speak. */
+  canListen: boolean;
+  listening: boolean;
+  onListen: () => void;
   onContents: () => void;
   onBookmark: () => void;
   onFollow: () => void;
@@ -40,6 +45,9 @@ export function ReaderToolbar({
   following,
   canFollow,
   soundOn,
+  canListen,
+  listening,
+  onListen,
   onContents,
   onBookmark,
   onFollow,
@@ -75,6 +83,19 @@ export function ReaderToolbar({
       >
         {marked ? <BookmarkCheck aria-hidden="true" size={20} /> : <Bookmark aria-hidden="true" size={20} />}
       </button>
+      {canFollow && canListen ? (
+        <button
+          type="button"
+          className={styles.toolButton}
+          onClick={onListen}
+          disabled={!ready}
+          aria-pressed={listening}
+          aria-label="Listen"
+          title={listening ? "Stop listening" : "Listen: read aloud with highlighting"}
+        >
+          <Headphones aria-hidden="true" size={20} />
+        </button>
+      ) : null}
       {canFollow ? (
         <button
           type="button"

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAmbientSound } from "@/components/audio/useAmbientSound";
+import { useSpeechSupported } from "@/lib/audio/speech";
 import type { FoleyId } from "@/lib/audio/textures";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
@@ -43,6 +44,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const [shownLayout, setShownLayout] = useState(settings.layout);
   const view = useRef<ReaderViewHandle | null>(null);
   const follow = useFollowAlong(chapters, view, finished);
+  const canListen = useSpeechSupported();
   // The scene at the reader's place chooses the sound texture, in every reading mode.
   const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
   const texture = sceneAt(scenes, current)?.outputs.texture ?? "none";
@@ -129,6 +131,9 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         following={follow.active}
         canFollow={!performing}
         soundOn={sound.on}
+        canListen={canListen}
+        listening={follow.active && follow.narrating}
+        onListen={follow.active && follow.narrating ? follow.stop : follow.listen}
         onSound={sound.toggle}
         onContents={() => setPanel("contents")}
         onBookmark={toggleBookmark}
@@ -168,6 +173,8 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           onPause={follow.pause}
           onPace={follow.setPace}
           onStop={follow.stop}
+          narrating={follow.narrating}
+          onNarrate={canListen ? follow.setNarrating : undefined}
         />
       ) : null}
       {panel === "settings" ? <ReaderSettingsPanel onClose={() => setPanel(null)} /> : null}
