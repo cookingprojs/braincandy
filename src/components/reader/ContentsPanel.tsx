@@ -5,9 +5,11 @@ import type { Bookmark } from "@/lib/reading/bookmarks";
 import { closeSheet, ReaderSheet } from "./ReaderSheet";
 import type { BlockPosition } from "./readerView";
 import type { ContentsEntry } from "./useBookChapters";
+import { OfflineControl } from "./OfflineControl";
 import styles from "./ContentsPanel.module.css";
 
 interface ContentsPanelProps {
+  book: { id: string; title: string; author: string };
   contents: ContentsEntry[];
   bookmarks: Bookmark[];
   currentChapter: number;
@@ -18,6 +20,7 @@ interface ContentsPanelProps {
 
 /** The book's bookmarks and chapters. Choosing one opens the book there. */
 export function ContentsPanel({
+  book,
   contents,
   bookmarks,
   currentChapter,
@@ -33,6 +36,12 @@ export function ContentsPanel({
 
   return (
     <ReaderSheet id="reader-contents" title="Contents" closeLabel="Close contents" onClose={onClose}>
+      <section aria-labelledby="offline-heading">
+        <h3 id="offline-heading" className={styles.heading}>
+          Offline
+        </h3>
+        <OfflineControl book={{ ...book, chapterCount: contents.length }} />
+      </section>
       <section aria-labelledby="bookmarks-heading">
         <h3 id="bookmarks-heading" className={styles.heading}>
           Bookmarks
