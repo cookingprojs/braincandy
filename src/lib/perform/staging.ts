@@ -42,7 +42,7 @@ const IDLE: Record<AtmosphereId, Array<PerformanceSpec["action"]>> = {
   snow: ["walk", "gaze", "wait"],
   fog: ["walk", "wait", "gaze"],
   forest: ["walk", "gaze", "sit"],
-  ocean: ["gaze", "walk", "sail"],
+  ocean: ["gaze", "walk", "wait"],
   mountains: ["climb", "gaze", "walk"],
   hearth: ["warm", "read", "sit", "write"],
   graveyard: ["mourn", "stargaze", "kneel", "walk"],
