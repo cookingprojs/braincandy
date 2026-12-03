@@ -1,5 +1,6 @@
 "use client";
 
+import type { BookCharacter } from "@/lib/scene/character";
 import { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { TranslationContext } from "@/components/translate/TranslationContext";
 import { bookPassages, passageIndexAt, passageSentences, passageStart, passageText } from "@/lib/perform/passages";
@@ -41,6 +42,8 @@ interface PerformViewProps extends ReaderViewProps {
   onFoley(foley: FoleyId | null): void;
   /** Called as the curtains part, for the opening sting. */
   onCurtainsOpen(): void;
+  /** What kind of book this is, so the stage fits it. */
+  character: BookCharacter;
 }
 
 type Phase = "curtains" | "title" | "passages";
@@ -87,6 +90,7 @@ export function PerformView({
   appendNext,
   onFoley,
   onCurtainsOpen,
+  character,
 }: PerformViewProps) {
   const settings = useReaderSettings();
   const reducedMotion = useReducedMotion();
@@ -127,7 +131,7 @@ export function PerformView({
     return translating ? Math.max(12, Math.floor(fits / 2)) : fits;
   }, [size.width, size.height, settings.performFigures, settings.lineHeight, fontPx, translating]);
   const passages = useMemo(() => bookPassages(chapters, capacity), [chapters, capacity]);
-  const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
+  const scenes = useMemo(() => chapterScenes(chapters, character), [chapters, character]);
 
   // A new place to open at (contents, bookmark, or a switch from another mode).
   if (target && applied !== target.key && chapters.some((c) => c.index === target.chapter)) {
@@ -371,12 +375,16 @@ export function PerformView({
   const frame = passage && lastPart ? sceneAt(scenes, { chapter: passage.chapter, block: lastPart.block }) : null;
   const shot = useMemo(
     () =>
-      passage && chapter && passage.kind === "text" ? directShot(passageText(passage, chapter), frame, index) : null,
-    [passage, chapter, frame, index],
+      passage && chapter && passage.kind === "text"
+        ? directShot(passageText(passage, chapter), frame, index, character)
+        : null,
+    [passage, chapter, frame, index, character],
   );
   // The passage's own setting when it names one, otherwise the scene's; an empty stage is night.
   const setting = shot?.atmosphere ?? frame?.outputs.atmosphere ?? "none";
-  const atmosphere: AtmosphereId = setting !== "none" ? setting : "night";
+  // With no setting named, a story plays under the night sky; a book that talks to the
+  // reader sits in a warm study.
+  const atmosphere: AtmosphereId = setting !== "none" ? setting : character.expository ? "hearth" : "night";
   // Which of the setting's places this book shows: fixed per book and chapter, so the stage
   // does not change on every passage but each book (and each chapter) has its own look.
   const scenePlace = hashString(`${title}|${chapter?.index ?? 0}`);

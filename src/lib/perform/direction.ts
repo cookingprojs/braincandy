@@ -1,3 +1,4 @@
+import { NEUTRAL_CHARACTER, type BookCharacter } from "@/lib/scene/character";
 import type { FoleyId } from "@/lib/audio/textures";
 import type { PerformanceAction } from "@/lib/scene/mapping";
 import { scoreText, type SignalHit } from "@/lib/scene/scoring";
@@ -45,8 +46,13 @@ const count = (text: string, mark: string) => text.split(mark).length - 1;
  * Directs one passage.
  * @param seed the passage's position, so journeys alternate direction from one passage to the next.
  */
-export function directShot(text: string, frame: SceneFrame | null, seed = 0): Shot {
-  const staging = stagePassage(text, frame, seed);
+export function directShot(
+  text: string,
+  frame: SceneFrame | null,
+  seed = 0,
+  character: BookCharacter = NEUTRAL_CHARACTER,
+): Shot {
+  const staging = stagePassage(text, frame, seed, character);
   const hits = scoreText(text);
   const reasons: SceneReason[] = [...staging.reasons];
   const note = (hit: SignalHit | null) => {

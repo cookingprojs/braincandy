@@ -407,6 +407,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: a quick off-and-on left a delayed stop that silenced the restarted sound, and the trailer engine kept its audio device after the reader left the home page. The engine now cancels pending stops and listens to the page's visibility.
 - Verified: in a 390x844 browser with the audio contexts tracked, home with trailer sound on was running, hidden was suspended, and visible was running again; after opening a book the trailer engine was suspended and the reader's was running with sound on by default; hiding the reader suspended both. The new sting rendered offline peaked at 0.82 with no invalid samples, the rise peaking just before the hit at 1.4 s.
 
+**2026-12-03, music that fits the book.**
+
+- Built: BrainCandy now reads what kind of book it is from its own words (a story, a dark tale, or a book that talks to the reader) and fits the stage, sound, and music to it. A self-help book sits in a warm study with calm piano; only dark books fall back to the mystery score.
+- Challenge: the first dark threshold called Maid Marian dark. Measuring every cached book showed the ghost and horror titles at 2.5 to 20 dread words per 1,000 and almost everything else under 1.5, so the line moved to 2.5. A self-help text that says "fear" in every paragraph still counted as dark, so books that talk to the reader are never dark.
+- Verified: unit tests for the measures and the score. In the browser, a self-help text added as an own book loaded `room.mp3` and `gymnopedie-no-1.mp3` in scroll and Candy, and Candy showed the study with a fire.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

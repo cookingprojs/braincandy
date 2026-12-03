@@ -1,3 +1,4 @@
+import { NEUTRAL_CHARACTER, type BookCharacter } from "@/lib/scene/character";
 import { pickBy } from "@/lib/scene/seed";
 import {
   emotionOf,
@@ -70,7 +71,12 @@ function moodPerformance(state: SceneState, atmosphere: AtmosphereId, seed: numb
 }
 
 /** `seed` (the passage index, say) varies the quiet staging between passages; same seed, same staging. */
-export function stagePassage(text: string, frame: SceneFrame | null, seed = 0): Staging {
+export function stagePassage(
+  text: string,
+  frame: SceneFrame | null,
+  seed = 0,
+  character: BookCharacter = NEUTRAL_CHARACTER,
+): Staging {
   const hits = scoreText(text);
   const action = strongest(hits, "action");
   const mood = strongest(hits, "mood");
@@ -83,7 +89,8 @@ export function stagePassage(text: string, frame: SceneFrame | null, seed = 0): 
   const place = strongest(hits, "environment");
   const weather = strongest(hits, "weather");
   let atmosphere: AtmosphereId = frame?.outputs.atmosphere ?? "none";
-  if (place || weather) {
+  // A book that talks to the reader stays in its calm room (see chapter-scenes.ts).
+  if ((place || weather) && !character.expository) {
     atmosphere = pickAtmosphere({
       ...base,
       environment: place?.signal ?? base.environment,
@@ -95,7 +102,10 @@ export function stagePassage(text: string, frame: SceneFrame | null, seed = 0): 
     ...base,
     // What happens in this passage wins; the scene's ongoing action fills in otherwise.
     action: action?.signal ?? base.action,
-    mood: mood?.signal ?? base.mood,
+    mood:
+      character.expository && (mood?.signal === "dread" || mood?.signal === "anger")
+        ? "calm"
+        : (mood?.signal ?? base.mood),
     cast: crowd ? 4 : speakers >= 2 ? 2 : Math.max(1, base.cast),
   };
 

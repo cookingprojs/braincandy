@@ -1,5 +1,6 @@
 "use client";
 
+import { bookCharacter } from "@/lib/scene/character";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages } from "@/components/brand/icons";
 import { playCue, useAmbientSound } from "@/components/audio/useAmbientSound";
@@ -126,13 +127,16 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   }, [translateTo, translating, turnTranslationOn]);
   const milestone = useTreatCredit({ id: bookId, title, author }, chapters, current, contents.length);
   // The scene at the reader's place chooses the sound texture, in every reading mode.
-  const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
+  // What kind of book this is (a story, a dark tale, or one that talks to the reader), from
+  // its opening, so the stage, sound, and music fit it.
+  const character = useMemo(() => bookCharacter(chapters.slice(0, 3)), [chapters]);
+  const scenes = useMemo(() => chapterScenes(chapters, character), [chapters, character]);
   const texture = sceneAt(scenes, current)?.outputs.texture ?? "none";
   const performing = settings.layout === "perform";
   // In Perform, the shot on stage adds the sound of what the figures are doing.
   const [foley, setFoley] = useState<FoleyId | null>(null);
   // Music follows the mood of the passage, falls silent at scene breaks, and marks turns.
-  const { music } = useScore({ chapters, scenes, current, lastChapter: contents.length - 1, cue: playCue });
+  const { music } = useScore({ chapters, scenes, current, lastChapter: contents.length - 1, cue: playCue, character });
   // The reader's own audiobook or playlist; while it is open, BrainCandy's music steps aside.
   const bookAudio = useBookAudio(bookId, isOwnBook(bookId));
   const [dock, setDock] = useState<DockKind | null>(null);
@@ -272,6 +276,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
             appendNext={appendNext}
             onFoley={setFoley}
             onCurtainsOpen={onCurtainsOpen}
+            character={character}
           />
         ) : paged ? (
           <PageView

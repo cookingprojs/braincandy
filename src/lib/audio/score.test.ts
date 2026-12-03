@@ -47,4 +47,14 @@ describe("scoreChapter", () => {
   it("gives an empty chapter no score", () => {
     expect(scoreChapter([], [])).toEqual([]);
   });
+
+  it("fits the music to the book: no dark score for a book that talks to the reader", () => {
+    const dreadBlocks = indexed(Array(14).fill(para(dread)));
+    const frames = buildTimeline(dreadBlocks);
+    const story = scoreChapter(frames, dreadBlocks).map((s) => s.mood);
+    const guide = scoreChapter(frames, dreadBlocks, { expository: true, dark: false }).map((s) => s.mood);
+    expect(story).toContain("dread");
+    expect(guide).not.toContain("dread");
+    expect(guide.filter(Boolean).every((m) => m === "calm")).toBe(true);
+  });
 });
