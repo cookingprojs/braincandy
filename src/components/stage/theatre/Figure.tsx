@@ -92,6 +92,26 @@ function Face({ emotion, asleep }: { emotion: Emotion; asleep: boolean }) {
   );
 }
 
+/**
+ * The old cartoon traveller's bundle: a stick resting on the shoulder, held in front, with
+ * a red polka-dot handkerchief knotted at the far end, bobbing as they walk.
+ */
+function Bundle() {
+  return (
+    <g className={styles.bundle}>
+      <path d={`M3.6 ${SHOULDER + 5}L-8 ${SHOULDER - 6}`} stroke="#9a6a3a" strokeWidth="0.9" strokeLinecap="round" />
+      <g transform={`translate(-8.6 ${SHOULDER - 4})`}>
+        <path d="M0 -2.6q-3 .2-3.2 2.8q0 2.6 3.2 2.6q3.2 0 3.2-2.6q-.2-2.6-3.2-2.8z" fill="#d9332b" />
+        <path d="M-.8 -2.6l.8-1.4.8 1.4" fill="#b8261f" />
+        <circle cx="-1.3" cy="0" r="0.45" fill="#fff" />
+        <circle cx="1" cy="-0.9" r="0.4" fill="#fff" />
+        <circle cx="0.9" cy="1.3" r="0.45" fill="#fff" />
+        <circle cx="-0.6" cy="1.9" r="0.35" fill="#fff" />
+      </g>
+    </g>
+  );
+}
+
 interface FigureProps {
   x: number;
   /** 1 faces right, -1 faces left. */
@@ -104,9 +124,11 @@ interface FigureProps {
   ground?: number;
   /** Size relative to an ordinary figure: a giant is about 2, a child about 0.6. */
   scale?: number;
+  /** Leaving home, cartoon style: a polka-dot bundle tied to a stick over the shoulder. */
+  bundle?: boolean;
 }
 
-export function Figure({ x, facing, action, emotion, delay, ground = 40, scale = 1 }: FigureProps) {
+export function Figure({ x, facing, action, emotion, delay, ground = 40, scale = 1, bundle = false }: FigureProps) {
   return (
     <g transform={`translate(${x} ${ground}) scale(${facing * scale} ${scale})`}>
       <g
@@ -123,6 +145,7 @@ export function Figure({ x, facing, action, emotion, delay, ground = 40, scale =
               <Limb upper="thighBack" lower="shinBack" upperLength={THIGH} lowerLength={SHIN} back />
             </g>
             <path className={styles.limb} d={`M0 ${HIP}V${NECK}`} />
+            {bundle ? <Bundle /> : null}
             <g transform={`translate(0 ${HIP})`}>
               <Limb upper="thighFront" lower="shinFront" upperLength={THIGH} lowerLength={SHIN} />
             </g>

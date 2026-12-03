@@ -1701,3 +1701,19 @@
     animation: none;
   }
 }
+
+/* The traveller's bundle sways a little on its stick as they walk. */
+.bundle {
+  transform-box: view-box;
+  transform-origin: 3.6px -13px;
+  animation: bundleSway 1s ease-in-out infinite alternate;
+}
+
+@keyframes bundleSway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}

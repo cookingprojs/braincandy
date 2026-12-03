@@ -65,7 +65,15 @@ export function StickFigures({
   const cast = Array.from({ length: count }, (_, i) => {
     const facing: 1 | -1 = FACE_TO_FACE.has(action) && i % 2 === 1 ? -1 : 1;
     return (
-      <Figure key={i} x={start + i * spacing} facing={facing} action={action} emotion={emotion} delay={i * 0.37} />
+      <Figure
+        key={i}
+        x={start + i * spacing}
+        facing={facing}
+        action={action}
+        emotion={emotion}
+        delay={i * 0.37}
+        bundle={i === 0 && performance.bundle === true}
+      />
     );
   });
 

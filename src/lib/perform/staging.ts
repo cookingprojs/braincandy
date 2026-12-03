@@ -1,5 +1,9 @@
 import { pickItems } from "./items";
 import { pickPet } from "./pets";
+
+/** Words for leaving home or setting off on a journey. */
+const LEAVING =
+  /\b(?:left (?:home|the house|the village|the town|for)|leaving home|set (?:off|out|forth)|departed|depart(?:ure)?|bade (?:\w+ )?farewell|bid (?:\w+ )?farewell|packed (?:up|his|her|their)|ran away|run away|went away|journeyed|took (?:his|her|their) leave|on (?:the|his|her|their) way)\b/i;
 import { NEUTRAL_CHARACTER, type BookCharacter } from "@/lib/scene/character";
 import { pickBy } from "@/lib/scene/seed";
 import {
@@ -134,6 +138,10 @@ export function stagePassage(
   // An animal the passage has comes along with the cast.
   const pet = pickPet(text);
   if (pet) reasons.push({ signal: `pet:${pet.pet}`, terms: pet.terms, fromBlock: 0 });
-  const performance = pet ? { ...withItems, pet: pet.pet } : withItems;
+  const withPet = pet ? { ...withItems, pet: pet.pet } : withItems;
+  // Setting off from home, cartoon style: the walker carries a bundle on a stick.
+  const leaving = withPet.action === "walk" || withPet.action === "run" ? text.match(LEAVING) : null;
+  if (leaving) reasons.push({ signal: "bundle", terms: [leaving[0].toLowerCase()], fromBlock: 0 });
+  const performance = leaving ? { ...withPet, bundle: true } : withPet;
   return { performance, atmosphere, reasons };
 }
