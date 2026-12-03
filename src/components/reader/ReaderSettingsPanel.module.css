@@ -144,3 +144,36 @@ fieldset.field {
   padding-top: 0;
   border-top: 0;
 }
+
+/*
+  In the Kiroween look the setting names drip: a few drops hang from the bottom of the
+  letters (slime, candle wax, or potion in turn, each row at its own place), with no line,
+  so a name never looks like a link.
+*/
+:global(:root[data-look="kiroween"]) .label {
+  position: relative;
+}
+
+:global(:root[data-look="kiroween"]) .label::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 3px);
+  left: 0;
+  width: min(100%, 8em);
+  height: 7px;
+  background: var(--drip-color, #8bff6b);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 8'%3E%3Cpath d='M12 0h2.4q0 2.6.4 4.4a1.6 1.6 0 01-3.2 0Q12 2.6 12 0zM40 0h1.6q0 1.6.3 2.6a1.1 1.1 0 01-2.2 0Q40 1.6 40 0z'/%3E%3C/svg%3E")
+    repeat-x var(--drip-at, 0) top / auto 100%;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+:global(:root[data-look="kiroween"]) .field:nth-of-type(3n + 1) > .label {
+  --drip-color: #ff9a3d;
+  --drip-at: 20px;
+}
+
+:global(:root[data-look="kiroween"]) .field:nth-of-type(3n + 2) > .label {
+  --drip-color: #b58cff;
+  --drip-at: 38px;
+}

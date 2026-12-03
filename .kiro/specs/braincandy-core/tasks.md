@@ -141,9 +141,9 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 15.2 Narration at a normal pace with its own "Narration speed" setting (no longer tied to reading speed), sentences queued with no gaps in every mode, and narration volume down to zero
 - [x] 15.3 Translate switch in Reading settings (the menu's Translate stays)
 - [x] 15.4 Trailer controls: small borderless buttons together in the bottom-right corner (autoplay only while paused, a narrator mute, sound); the narrator speaks first and the line follows
-- [ ] 15.5 About this book: decorated headings and a "Download for offline" button
-- [ ] 15.6 Search inside the book from the reader
+- [x] 15.5 About this book: decorated headings and a "Download for offline" button
+- [x] 15.6 Search inside the book from the reader
 - [ ] 15.7 Pets on stage when the passage has them; a gentleman in a top hat walks in and bows at the end of the book
-- [ ] 15.8 Haunted Reading settings panel, with decorations that hang from or sit on its headings
+- [x] 15.8 Haunted Reading settings panel, with decorations that hang from or sit on its headings
 - [ ] 15.9 An optional natural voice that runs on the device, downloaded only with the reader's consent; Amharic where the device can translate it
 

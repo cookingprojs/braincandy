@@ -443,6 +443,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the owner heard the layered orchestral sting as too much for seven seconds, and narration had slowed because it followed the reading speed. The sting was rebuilt from one impact, measured in ffmpeg for length and peak, and the voice got its own speed setting.
 - Verified: in headless Chromium with scene sound off, opening Candy played `opening.mp3` once; with the sting switched off, nothing played. A 390x844 screenshot shows the paused featured trailer with autoplay, narrator and sound icons in the bottom-right corner, clear of the line text.
 
+**2026-12-03, search in the book and a haunted settings panel.**
+
+- Built: search inside the book (Menu on phones, a toolbar button on wide screens), the offline download and decorated headings on the About this book page, and a haunted Reading settings panel where the creatures live on the headings.
+- Challenge: the first drips were a line under each setting name, which read as links; they became drops hanging off the letters, at a different place on each row. Dark creatures disappeared on dark pages and the white ghost on paper, so each got a faint outline.
+- Verified: searching "Elizabeth" in Frankenstein found places in the open chapters at once, then 80 across the book while the rest loaded; picking a result put that paragraph on screen at 390x844 and 1440x900. Screenshots of the settings panel in the paper and dark themes.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

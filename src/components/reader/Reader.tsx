@@ -3,7 +3,7 @@
 import { diagnose } from "@/lib/diagnostics";
 import { bookCharacter } from "@/lib/scene/character";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages } from "@/components/brand/icons";
+import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages, Search } from "@/components/brand/icons";
 import { holdSceneSound, playCue, useAmbientSound } from "@/components/audio/useAmbientSound";
 import { playOpeningSting, preloadOpeningSting, STING_SECONDS } from "@/components/audio/openingSting";
 import { useScore } from "@/components/audio/useScore";
@@ -19,6 +19,7 @@ import { loadProgress } from "@/lib/reading/progress";
 import { AUDIOBOOK_NARRATOR, NO_NARRATOR, useReaderSettings } from "@/lib/reading/settings";
 import { BookAudioSection, MediaDock, useBookAudio, type DockKind } from "./BookAudio";
 import { ContentsPanel } from "./ContentsPanel";
+import { SearchPanel } from "./SearchPanel";
 import { isOwnBook } from "@/lib/library/own-books";
 import { FollowAlongBar } from "./FollowAlongBar";
 import { PageView } from "./PageView";
@@ -50,7 +51,9 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const { chapters, contents, state, storyStart, openAt, openAtStart, appendNext, finished } = useBookChapters(bookId);
   const settings = useReaderSettings();
   const { hidden, onPageTap, setVisible } = useAutoHide();
-  const [panel, setPanel] = useState<"settings" | "contents" | null>(null);
+  const [panel, setPanel] = useState<"settings" | "contents" | "search" | null>(null);
+  // A sheet closing clears the panel only if it is still the one shown (a Menu tool may open another).
+  const closePanel = (which: "settings" | "contents" | "search") => setPanel((p) => (p === which ? null : p));
   const { bookmarks, add: addBookmark, remove: removeBookmark } = useBookmarks(bookId);
   const { current, onPosition } = useReadingProgress(bookId, { title, author });
   const [target, setTarget] = useState<OpenTarget | null>(null);
@@ -280,6 +283,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
           onListen={listen}
           onSound={toggleSound}
           onContents={() => setPanel("contents")}
+          onSearch={() => setPanel("search")}
           onBookmark={toggleBookmark}
           onFollow={follow.active ? follow.stop : follow.start}
           onSettings={() => setPanel("settings")}
@@ -327,7 +331,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         <MilestoneChip milestone={milestone} />
         {panel === "settings" ? (
           <ReaderSettingsPanel
-            onClose={() => setPanel(null)}
+            onClose={() => closePanel("settings")}
             hasAudiobook={Boolean(bookAudio.audio)}
             translation={{ on: translating, toggle: toggleTranslation }}
           />
@@ -344,6 +348,12 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         {panel === "contents" ? (
           <ContentsPanel
             tools={[
+              {
+                label: "Search",
+                icon: <Search aria-hidden="true" size={20} />,
+                pressed: false,
+                onClick: () => setPanel("search"),
+              },
               {
                 label: marked ? "Bookmarked" : "Bookmark",
                 icon: marked ? (
@@ -391,8 +401,17 @@ export function Reader({ bookId, title, author }: ReaderProps) {
             currentChapter={current.chapter}
             onOpen={openPlace}
             onRemoveBookmark={removeBookmark}
-            onClose={() => setPanel(null)}
+            onClose={() => closePanel("contents")}
             audio={<BookAudioSection state={bookAudio} onOpen={setDock} />}
+          />
+        ) : null}
+        {panel === "search" ? (
+          <SearchPanel
+            bookId={bookId}
+            chapters={chapters}
+            contents={contents}
+            onOpen={openPlace}
+            onClose={() => closePanel("search")}
           />
         ) : null}
         {dock ? <MediaDock kind={dock} bookId={bookId} state={bookAudio} onClose={() => setDock(null)} /> : null}

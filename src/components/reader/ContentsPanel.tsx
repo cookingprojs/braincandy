@@ -49,7 +49,7 @@ export function ContentsPanel({
   };
 
   return (
-    <ReaderSheet id="reader-contents" title="Menu" closeLabel="Close menu" onClose={onClose}>
+    <ReaderSheet id="reader-contents" title="Menu" closeLabel="Close menu" onClose={onClose} haunt="cat">
       {tools.length ? (
         <div className={styles.tools} role="group" aria-label="Reading tools">
           {tools.map((t) => (
