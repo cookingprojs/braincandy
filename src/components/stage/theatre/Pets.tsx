@@ -132,6 +132,9 @@ const NO_PERCH = new Set<PerformanceAction>([
   "dance",
   "fight",
   "embrace",
+  "jump",
+  "hide",
+  "eat",
 ]);
 
 /**

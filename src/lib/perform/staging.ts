@@ -53,6 +53,10 @@ const IDLE: Record<AtmosphereId, Array<PerformanceSpec["action"]>> = {
   mountains: ["climb", "gaze", "walk"],
   hearth: ["warm", "read", "sit", "write"],
   graveyard: ["mourn", "stargaze", "kneel", "walk"],
+  church: ["kneel", "sit", "wait", "gaze"],
+  street: ["walk", "wait", "point", "knock"],
+  castle: ["walk", "wait", "gaze", "point"],
+  market: ["walk", "talk", "point", "eat"],
 };
 
 /** Default staging when the passage and scene name no action: the cast shows the mood. */

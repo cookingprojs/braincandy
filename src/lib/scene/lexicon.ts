@@ -63,7 +63,7 @@ export const SIGNALS: SignalDef[] = [
     category: "environment",
     weight: 0.6,
     terms: words(
-      "room chamber chambers hall parlour parlor library candle candles candlelight staircase corridor corridors castle house kitchen pantry bedroom study cottage inn tavern attic cellar",
+      "room chamber chambers parlour parlor library candle candles candlelight staircase corridor corridors house kitchen pantry bedroom study cottage inn tavern attic cellar",
     ),
   },
   {
@@ -78,7 +78,39 @@ export const SIGNALS: SignalDef[] = [
     id: "city",
     category: "environment",
     weight: 0.8,
-    terms: words("street streets city town london paris lamp-post lamp-posts carriage carriages cab"),
+    terms: words("city town london paris carriage carriages cab"),
+  },
+  {
+    id: "church",
+    category: "environment",
+    weight: 1.1,
+    terms: words(
+      "church churches chapel chapels cathedral abbey altar pew pews nave steeple belfry vestry aisle sermon congregation",
+    ),
+  },
+  {
+    id: "street",
+    category: "environment",
+    weight: 1,
+    terms: words(
+      "street streets lane lanes alley alleys avenue pavement cobbles lamp-post lamp-posts doorstep shopfront",
+    ),
+  },
+  {
+    id: "castle",
+    category: "environment",
+    weight: 1.1,
+    terms: words(
+      "castle castles fortress battlements turret turrets drawbridge rampart ramparts throne dungeon dungeons banquet-hall great-hall",
+    ),
+  },
+  {
+    id: "market",
+    category: "environment",
+    weight: 1.1,
+    terms: words(
+      "market markets marketplace market-place bazaar fair stall stalls merchant merchants vendor vendors pedlar",
+    ),
   },
   // Weather
   {
@@ -279,6 +311,55 @@ export const SIGNALS: SignalDef[] = [
     category: "action",
     weight: 1.3,
     terms: words("fly flew flying flown soar soared soaring hovered"),
+  },
+  {
+    id: "cry",
+    category: "action",
+    weight: 1.2,
+    // "cried" is left out: in old books it is usually speech ("cried he").
+    terms: words("sobbed sobbing sobs wept weeping weep"),
+  },
+  {
+    id: "laugh",
+    category: "action",
+    weight: 1.1,
+    terms: words("laughed laughing laugh laughter giggled giggling chuckled"),
+  },
+  {
+    id: "point",
+    category: "action",
+    weight: 1.1,
+    terms: words("pointed pointing"),
+  },
+  {
+    id: "knock",
+    category: "action",
+    weight: 1.3,
+    terms: words("knock knocked knocking rapped rapping"),
+  },
+  {
+    id: "eat",
+    category: "action",
+    weight: 0.9,
+    terms: words("ate eat eating eaten dined feasted"),
+  },
+  {
+    id: "jump",
+    category: "action",
+    weight: 1.2,
+    terms: words("jump jumped jumping leapt leaped sprang skipped hopped"),
+  },
+  {
+    id: "hide",
+    category: "action",
+    weight: 1.1,
+    terms: words("hid hide hiding crouched crouching lurked lurking"),
+  },
+  {
+    id: "shiver",
+    category: "action",
+    weight: 1.2,
+    terms: words("shiver shivered shivering chilled"),
   },
   // Vehicles: how the cast travels.
   {

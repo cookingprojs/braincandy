@@ -96,6 +96,33 @@ export function SetPiece({
       );
     case "umbrella":
       return <path className={styles.set} d={`M${start - 6} 40.5h5M${end + 2} 40.8h7`} opacity="0.6" />;
+    // A door just ahead of the one who knocks, with a knocker.
+    case "knock":
+      return (
+        <g>
+          <path className={styles.set} d={`M${end + 4.5} 40V19h8v21`} />
+          <path className={styles.set} d={`M${end + 6} 21.5h5v16h-5z`} opacity="0.6" />
+          <circle className={`${styles.accent}`} cx={end + 6.6} cy="30" r="0.8" />
+        </g>
+      );
+    // A bench, and a table ahead with a plate on it.
+    case "eat":
+      return (
+        <g>
+          <path className={styles.set} d={`M${start - 5} 35h${end - start + 10}M${start - 3} 35v5M${end + 3} 35v5`} />
+          <path className={styles.set} d={`M${end + 2} 30.5h10M${end + 3.5} 30.5v9.5M${end + 10.5} 30.5v9.5`} />
+          <path className={styles.paper} d={`M${end + 4.5} 30.2q2.5 1.4 5 0`} />
+        </g>
+      );
+    // A bush to hide behind, in front of the crouching figure.
+    case "hide":
+      return (
+        <path
+          fill="#2f5a3a"
+          opacity="0.92"
+          d={`M${start - 4} 40.5c-1-4 1-6 3-6 0-3 3-4 5-3 1-2 4-2 5 0 3-1 5 2 4 5 2 1 2 3 1 4z`}
+        />
+      );
     default:
       return null;
   }

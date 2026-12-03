@@ -23,6 +23,10 @@ export const RECIPES: Record<AtmosphereId, Recipe> = {
   mountains: { clouds: 0.8, fog: 0.45, stars: 0.5, snow: 0.25 },
   hearth: { embers: 1 },
   graveyard: { fog: 0.8, moon: 1, stars: 0.6 },
+  church: { embers: 0.3, fog: 0.25 },
+  street: { clouds: 0.5, stars: 0.3 },
+  castle: { embers: 0.5 },
+  market: { clouds: 0.4, leaves: 0.3 },
 };
 
 /** Seconds for an element to come in fully, and to fade out when the scene changes. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { isIndoors } from "@/lib/scene/mapping";
 import { coverThemeFor } from "@/lib/covers/palette";
 import { Mic, MicOff, Repeat, Volume2, VolumeX } from "@/components/brand/icons";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -286,7 +287,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
             playing={playing}
             ink={ink}
             accentColor={style.accent}
-            outdoors={shot.atmosphere !== "hearth" && shot.atmosphere !== "none"}
+            outdoors={!isIndoors(shot.atmosphere)}
           />
         </div>
       ) : null}
