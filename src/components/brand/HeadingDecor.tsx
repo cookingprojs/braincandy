@@ -168,6 +168,7 @@ const CHOSEN: Record<string, Design> = {
   Milestones: "hat",
   "Your books": "lollipop",
   Menu: "pumpkin",
+  "Search in book": "eyeball",
   "Your audio": "cauldron",
   Offline: "tombstone",
   Bookmarks: "bones",

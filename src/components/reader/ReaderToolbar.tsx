@@ -6,6 +6,7 @@ import {
   Headphones,
   Languages,
   Highlighter,
+  Search,
   TableOfContents,
   Type,
   Volume2,
@@ -34,6 +35,7 @@ interface ReaderToolbarProps {
   translating: boolean;
   onTranslate: () => void;
   onContents: () => void;
+  onSearch: () => void;
   onBookmark: () => void;
   onFollow: () => void;
   onSound: () => void;
@@ -42,7 +44,7 @@ interface ReaderToolbarProps {
 
 /**
  * The reader's top bar: back, book and chapter title, and the reading tools. On phones the
- * less used tools (bookmark, listen, follow along, translate) move into the Menu panel.
+ * less used tools (search, bookmark, listen, follow along, translate) move into the Menu panel.
  */
 export function ReaderToolbar({
   title,
@@ -60,6 +62,7 @@ export function ReaderToolbar({
   translating,
   onTranslate,
   onContents,
+  onSearch,
   onBookmark,
   onFollow,
   onSound,
@@ -82,6 +85,16 @@ export function ReaderToolbar({
         title="Menu: contents, bookmarks, and reading tools"
       >
         <TableOfContents aria-hidden="true" size={20} />
+      </button>
+      <button
+        type="button"
+        className={`${styles.toolButton} ${styles.secondary}`}
+        onClick={onSearch}
+        disabled={!ready}
+        aria-label="Search in book"
+        title="Search in book"
+      >
+        <Search aria-hidden="true" size={20} />
       </button>
       <button
         type="button"
