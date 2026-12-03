@@ -13,7 +13,7 @@ import { trailerStyleFor, type TrailerStyleId } from "./style";
  * 25 to 35 second animated trailer.
  */
 /** Bumped whenever the trailer format changes; stored and cached trailers are then rebuilt. */
-export const TRAILER_VERSION = 5;
+export const TRAILER_VERSION = 6;
 
 export interface TrailerData {
   version: typeof TRAILER_VERSION;

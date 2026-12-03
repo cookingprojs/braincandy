@@ -1,3 +1,4 @@
+import { pickItems } from "./items";
 import { NEUTRAL_CHARACTER, type BookCharacter } from "@/lib/scene/character";
 import { pickBy } from "@/lib/scene/seed";
 import {
@@ -122,6 +123,12 @@ export function stagePassage(
 
   const emotion = emotionOf(state.mood);
   const chosen = state.action ? pickPerformance(state, atmosphere) : null;
-  const performance = chosen ? { ...chosen, emotion } : moodPerformance(state, atmosphere, seed);
+  const staged = chosen ? { ...chosen, emotion } : moodPerformance(state, atmosphere, seed);
+  // The things the passage names, beside the cast; reading and writing already have theirs.
+  const items = pickItems(text).filter(
+    (h) => !((staged.action === "read" || staged.action === "write") && h.item === "letter"),
+  );
+  for (const h of items) reasons.push({ signal: `item:${h.item}`, terms: h.terms, fromBlock: 0 });
+  const performance = items.length ? { ...staged, items: items.map((h) => h.item) } : staged;
   return { performance, atmosphere, reasons };
 }

@@ -1,3 +1,4 @@
+import type { ItemId } from "@/lib/perform/items";
 import type { AccentId, PerformanceAction } from "@/lib/scene/mapping";
 import styles from "./theatre.module.css";
 
@@ -8,7 +9,18 @@ import styles from "./theatre.module.css";
  */
 
 /** The piece of set an action needs, placed under or beside the cast. */
-export function SetPiece({ action, start, end }: { action: PerformanceAction; start: number; end: number }) {
+export function SetPiece({
+  action,
+  start,
+  end,
+  bounds = [4, 96],
+}: {
+  action: PerformanceAction;
+  start: number;
+  end: number;
+  /** The stage's left and right limits for side props. The director's cast is centred on 0 and has none. */
+  bounds?: [number, number];
+}) {
   switch (action) {
     case "read":
       return (
@@ -58,7 +70,7 @@ export function SetPiece({ action, start, end }: { action: PerformanceAction; st
     // Quiet scenes get a little place to happen in, beside the cast, never in front of it.
     case "stand":
     case "wait": {
-      const x = Math.min(96, end + 9);
+      const x = Math.min(bounds[1], end + 9);
       return (
         <g>
           <path className={styles.set} d={`M${x} 40V20M${x - 2.5} 20h5`} />
@@ -68,7 +80,7 @@ export function SetPiece({ action, start, end }: { action: PerformanceAction; st
     }
     case "gaze":
     case "stargaze": {
-      const x = Math.max(4, start - 10);
+      const x = Math.max(bounds[0], start - 10);
       return <path className={styles.set} d={`M${x} 40V26m0 5l-4-4m4 1l4-5m-4 11l-3-2M${x - 6} 40h12`} />;
     }
     case "talk":
@@ -140,4 +152,225 @@ export function Accent({ accent, x, action }: { accent: AccentId; x: number; act
     case "moon":
       return <circle className={`${styles.accent} ${styles.glow}`} cx={x + 18} cy="6" r="2.6" />;
   }
+}
+
+/** One thing on the table, drawn small with one colour detail, its base on the tabletop at y. */
+function Item({ item, x, y }: { item: ItemId; x: number; y: number }) {
+  const line = styles.itemLine;
+  switch (item) {
+    case "apple":
+      return (
+        <g>
+          <circle cx={x} cy={y - 1.8} r="1.8" fill="#e0453a" />
+          <path className={line} d={`M${x} ${y - 3.5}l.5-1`} />
+          <path d={`M${x + 0.4} ${y - 4.2}q1.2-.4 1.4.4q-1 .3-1.4-.4z`} fill="#5fae4a" />
+        </g>
+      );
+    case "bread":
+      return <path d={`M${x - 2.6} ${y}q0-3 2.6-3t2.6 3z`} fill="#d29452" stroke="#8a5a2b" strokeWidth="0.4" />;
+    case "cake":
+      return (
+        <g>
+          <path d={`M${x - 2.4} ${y}v-2.6h4.8v2.6z`} fill="#f2c7d6" />
+          <path d={`M${x - 2.4} ${y - 2.6}h4.8`} stroke="#fff4f8" strokeWidth="0.8" />
+          <circle cx={x} cy={y - 3.3} r="0.6" fill="#e0453a" />
+        </g>
+      );
+    case "cup":
+      return (
+        <g>
+          <path className={line} d={`M${x - 1.6} ${y - 2.8}h3.2l-.4 2.8h-2.4z`} />
+          <path className={line} d={`M${x + 1.5} ${y - 2.2}q1.2.2.8 1.3`} />
+          <path className={styles.steam} d={`M${x - 0.4} ${y - 3.6}q.6-.8 0-1.6M${x + 0.6} ${y - 3.6}q.6-.8 0-1.6`} />
+        </g>
+      );
+    case "bottle":
+      return (
+        <path d={`M${x - 1} ${y}v-3.2l.5-.8v-1.4h1v1.4l.5.8v3.2z`} fill="#3f8a5a" stroke="#1f4a2e" strokeWidth="0.3" />
+      );
+    case "basket":
+      return (
+        <g>
+          <path d={`M${x - 2.6} ${y - 2}h5.2l-.7 2h-3.8z`} fill="#b07a3e" />
+          <path className={line} d={`M${x - 2} ${y - 2}q2-3 4 0`} />
+          <circle cx={x - 0.8} cy={y - 2.4} r="0.7" fill="#e0453a" />
+        </g>
+      );
+    case "flowers":
+      return (
+        <g>
+          <path className={line} d={`M${x} ${y}v-3M${x - 1} ${y}l-.6-2.4M${x + 1} ${y}l.6-2.4`} />
+          <circle cx={x} cy={y - 3.6} r="0.9" fill="#ff7fa8" />
+          <circle cx={x - 1.7} cy={y - 2.8} r="0.8" fill="#ffd36b" />
+          <circle cx={x + 1.7} cy={y - 2.8} r="0.8" fill="#c08bff" />
+        </g>
+      );
+    case "letter":
+      return (
+        <g>
+          <path d={`M${x - 2.2} ${y}v-2.6h4.4v2.6z`} fill="#f7f1e3" />
+          <path d={`M${x - 2.2} ${y - 2.6}l2.2 1.5 2.2-1.5`} fill="none" stroke="#b9a98a" strokeWidth="0.35" />
+          <circle cx={x} cy={y - 0.9} r="0.45" fill="#c23a3a" />
+        </g>
+      );
+    case "key":
+      return (
+        <g>
+          <circle cx={x - 1.4} cy={y - 0.8} r="0.8" fill="none" stroke="#e8b84a" strokeWidth="0.55" />
+          <path
+            d={`M${x - 0.6} ${y - 0.8}h2.6M${x + 1.4} ${y - 0.8}v.8M${x + 0.7} ${y - 0.8}v.6`}
+            stroke="#e8b84a"
+            strokeWidth="0.55"
+          />
+        </g>
+      );
+    case "candle":
+      return (
+        <g>
+          <path d={`M${x - 0.6} ${y}v-2.8h1.2v2.8z`} fill="#f7f1e3" />
+          <path className={styles.flicker} d={`M${x} ${y - 4.4}q.8 .8 0 1.4q-.8-.6 0-1.4z`} fill="#ffb84d" />
+        </g>
+      );
+    case "lantern":
+      return (
+        <g>
+          <path className={line} d={`M${x - 1.2} ${y}v-3h2.4v3zM${x - 0.5} ${y - 3}q.5-1 1 0`} />
+          <circle className={styles.flicker} cx={x} cy={y - 1.5} r="0.8" fill="#ffd36b" />
+        </g>
+      );
+    case "sword":
+      return (
+        <g>
+          <path d={`M${x - 3} ${y - 0.6}h4.6`} stroke="#c8d2e0" strokeWidth="0.6" />
+          <path d={`M${x + 1.6} ${y - 1.6}v2M${x + 1.6} ${y - 0.6}h1.4`} stroke="#b88a3a" strokeWidth="0.6" />
+        </g>
+      );
+    case "knife":
+      return (
+        <g>
+          <path d={`M${x - 2} ${y - 0.4}h2.6`} stroke="#c8d2e0" strokeWidth="0.5" />
+          <path d={`M${x + 0.6} ${y - 0.4}h1.6`} stroke="#6a4a2a" strokeWidth="0.7" />
+        </g>
+      );
+    case "hammer":
+      return (
+        <g>
+          <path d={`M${x - 2} ${y - 0.4}l3.2-2.2`} stroke="#8a5a2b" strokeWidth="0.6" />
+          <path d={`M${x + 0.4} ${y - 3.4}l1.6 2.2.8-.6-1.6-2.2z`} fill="#8b95a5" />
+        </g>
+      );
+    case "axe":
+      return (
+        <g>
+          <path d={`M${x - 2.2} ${y - 0.3}l3.6-2.8`} stroke="#8a5a2b" strokeWidth="0.6" />
+          <path d={`M${x + 0.8} ${y - 3.6}q2 0 1.8 2.2l-1.2-.4z`} fill="#8b95a5" />
+        </g>
+      );
+    case "pot":
+      return (
+        <g>
+          <path d={`M${x - 2.2} ${y - 2.6}h4.4l-.4 2.6h-3.6z`} fill="#3a3f4a" />
+          <path className={styles.steam} d={`M${x - 0.8} ${y - 3.4}q.6-.8 0-1.6M${x + 0.8} ${y - 3.4}q.6-.8 0-1.6`} />
+        </g>
+      );
+    case "fish":
+      return <path d={`M${x - 2.4} ${y - 1}q2.4-2 4.2 0q-1.8 2-4.2 0zm4.2 0l1-1v2z`} fill="#8fb6d8" />;
+    case "hat":
+      return (
+        <g>
+          <path d={`M${x - 2.6} ${y}h5.2`} stroke="#2a2a33" strokeWidth="0.8" />
+          <path d={`M${x - 1.4} ${y}v-2.6h2.8v2.6z`} fill="#2a2a33" />
+          <path d={`M${x - 1.4} ${y - 0.9}h2.8`} stroke="#c23a3a" strokeWidth="0.5" />
+        </g>
+      );
+    case "pumpkin":
+      return (
+        <g>
+          <ellipse cx={x} cy={y - 1.6} rx="2.2" ry="1.6" fill="#e86f12" />
+          <path d={`M${x} ${y - 3.2}v-.9`} stroke="#4a7a2a" strokeWidth="0.6" />
+        </g>
+      );
+    case "candy":
+      return (
+        <g>
+          <path d={`M${x - 2.4} ${y - 1.4}l1-.8v1.6zM${x + 2.4} ${y - 1.4}l-1-.8v1.6z`} fill="#7b3fe4" />
+          <ellipse cx={x} cy={y - 1.4} rx="1.5" ry="1.1" fill="#ff8a1f" />
+        </g>
+      );
+    case "coins":
+      return (
+        <g fill="#e8b84a" stroke="#a7801f" strokeWidth="0.25">
+          <ellipse cx={x - 0.9} cy={y - 0.4} rx="1.3" ry="0.5" />
+          <ellipse cx={x + 0.6} cy={y - 0.9} rx="1.3" ry="0.5" />
+          <ellipse cx={x - 0.2} cy={y - 1.5} rx="1.3" ry="0.5" />
+        </g>
+      );
+    case "ring":
+      return (
+        <g>
+          <circle cx={x} cy={y - 1.2} r="1" fill="none" stroke="#e8b84a" strokeWidth="0.5" />
+          <circle cx={x} cy={y - 2.3} r="0.45" fill="#9cdcff" />
+        </g>
+      );
+    case "map":
+      return (
+        <g>
+          <path d={`M${x - 2.6} ${y}v-2.4l1.7.4 1.8-.4 1.7.4v2.4l-1.7-.4-1.8.4z`} fill="#e9d9a8" />
+          <path
+            d={`M${x - 1.4} ${y - 1.2}l1 .4 1-.6`}
+            stroke="#c23a3a"
+            strokeWidth="0.35"
+            fill="none"
+            strokeDasharray="0.4 0.3"
+          />
+        </g>
+      );
+    case "skull":
+      return (
+        <g>
+          <path d={`M${x - 1.5} ${y - 0.5}a1.6 1.6 0 1 1 3 0v.5h-3z`} fill="#ece6d6" />
+          <circle cx={x - 0.6} cy={y - 1.3} r="0.35" fill="#2a2a33" />
+          <circle cx={x + 0.6} cy={y - 1.3} r="0.35" fill="#2a2a33" />
+        </g>
+      );
+  }
+}
+
+/** Actions with something already on their left (a tree, a slope), so the table goes on the right. */
+const TABLE_ON_RIGHT = new Set<PerformanceAction>(["gaze", "stargaze", "climb", "kneel", "mourn"]);
+
+/**
+ * The things the passage names, on a small table beside the cast (or on the ground for a
+ * journey), never in front of the figures. Drawn in the theatre's units, floor at 40.
+ */
+export function ItemTable({
+  items,
+  start,
+  end,
+  action,
+  bounds = [6, 94],
+}: {
+  items: ItemId[];
+  start: number;
+  end: number;
+  action: PerformanceAction;
+  /** The stage's left and right limits for the table. The director's cast is centred on 0 and has none. */
+  bounds?: [number, number];
+}) {
+  if (items.length === 0) return null;
+  const right = TABLE_ON_RIGHT.has(action);
+  const x = right ? Math.min(bounds[1], end + 11) : Math.max(bounds[0], start - 12);
+  const travelling = action === "walk" || action === "run" || action === "sail" || action === "fly";
+  const top = travelling ? 40 : 33.5;
+  const spots = items.length === 1 ? [x] : [x - 2.8, x + 2.8];
+  return (
+    <g className={styles.items}>
+      {travelling ? null : (
+        <path className={styles.set} d={`M${x - 6} ${top}h12M${x - 5} ${top}v6.5M${x + 5} ${top}v6.5`} />
+      )}
+      {items.map((item, i) => (
+        <Item key={item} item={item} x={spots[i]!} y={top - 0.4} />
+      ))}
+    </g>
+  );
 }

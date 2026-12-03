@@ -1,6 +1,6 @@
 import type { PerformanceSpec } from "@/lib/scene/mapping";
 import { Figure } from "./theatre/Figure";
-import { Accent, Boat, Fire, SetPiece } from "./theatre/Props";
+import { Accent, Boat, Fire, ItemTable, SetPiece } from "./theatre/Props";
 import styles from "./theatre/theatre.module.css";
 
 /**
@@ -73,6 +73,9 @@ export function StickFigures({
       aria-hidden="true"
     >
       <SetPiece action={action} start={start} end={end} />
+      {performance.items?.length ? (
+        <ItemTable items={performance.items} start={start} end={end} action={action} />
+      ) : null}
       <g className={`${styles.travel} ${styles[`travel-${action}`] ?? ""}`}>
         {action === "sail" ? (
           <g className={styles.rock}>
