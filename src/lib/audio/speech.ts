@@ -117,15 +117,30 @@ export interface SpeakOptions {
  * stops it.
  */
 /**
- * A natural voice the reader chose, if it is ready. One that was downloaded before starts
- * loading from the device; until it is ready, the device's own voice reads.
+ * A natural voice the reader chose: ready, or on the device and loading (from the device,
+ * never downloading), in which case reading waits a moment for it. One not downloaded yet
+ * leaves the device's own voice to read.
  */
 function readyNatural(voiceName: string) {
   const natural = naturalVoiceFor(voiceName);
-  if (!natural) return { natural: null, fallback: voiceName };
-  if (naturalReady(natural.id)) return { natural, fallback: voiceName };
-  if (naturalDownloaded(natural.id)) void prepareNaturalVoice(natural);
-  return { natural: null, fallback: "" };
+  if (!natural) return { natural: null, loading: false, fallback: voiceName };
+  if (naturalReady(natural.id)) return { natural, loading: false, fallback: voiceName };
+  if (naturalDownloaded(natural.id)) return { natural, loading: true, fallback: "" };
+  return { natural: null, loading: false, fallback: "" };
+}
+
+/** Waits for a natural voice on the device to load, then reads; the device voice reads if it cannot. */
+function afterLoading(voiceName: string, read: () => () => void, fallback: () => () => void): () => void {
+  const natural = naturalVoiceFor(voiceName)!;
+  let stop: (() => void) | null = null;
+  let cancelled = false;
+  void prepareNaturalVoice(natural).then((ok) => {
+    if (!cancelled) stop = ok ? read() : fallback();
+  });
+  return () => {
+    cancelled = true;
+    stop?.();
+  };
 }
 
 export function speakSentence(
@@ -134,7 +149,13 @@ export function speakSentence(
   onDone: () => void,
   onBlocked?: () => void,
 ): () => void {
-  const { natural, fallback } = readyNatural(options.voiceName);
+  const { natural, loading, fallback } = readyNatural(options.voiceName);
+  if (natural && loading)
+    return afterLoading(
+      options.voiceName,
+      () => speakNatural([text], options, () => {}, onDone, onBlocked),
+      () => speakSentence(text, { ...options, voiceName: "" }, onDone, onBlocked),
+    );
   if (natural) return speakNatural([text], options, () => {}, onDone, onBlocked);
   options = { ...options, voiceName: fallback };
   if (!speechSupported() || !text.trim()) {
@@ -202,7 +223,13 @@ export function speakSequence(
   onDone: () => void,
   onBlocked?: () => void,
 ): () => void {
-  const { natural, fallback } = readyNatural(options.voiceName);
+  const { natural, loading, fallback } = readyNatural(options.voiceName);
+  if (natural && loading && texts.length > 0)
+    return afterLoading(
+      options.voiceName,
+      () => speakNatural(texts, options, onSentence, onDone, onBlocked),
+      () => speakSequence(texts, { ...options, voiceName: "" }, onSentence, onDone, onBlocked),
+    );
   if (natural && texts.length > 0) return speakNatural(texts, options, onSentence, onDone, onBlocked);
   options = { ...options, voiceName: fallback };
   if (!speechSupported() || texts.length === 0) {

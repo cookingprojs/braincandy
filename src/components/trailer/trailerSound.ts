@@ -196,7 +196,7 @@ export function speakTrailerLine(player: string, text: string, style: TrailerSty
       rate: voice.rate,
       pitch: voice.pitch,
       volume: 1,
-      voiceName: natural && naturalReady(natural.id) ? `${NATURAL_PREFIX}${natural.id}` : "",
+      voiceName: natural ? `${NATURAL_PREFIX}${natural.id}` : "",
     },
     finish,
     finish,
@@ -243,9 +243,10 @@ export const VOICE_PACE = 1.1;
 let mounted = 0;
 export function trailerMounted(): () => void {
   mounted++;
-  // A natural voice downloaded in the reader loads for trailers too.
+  // A natural voice downloaded in the reader loads for trailers too, from the device, and
+  // only when the trailer narrator is on.
   const natural = trailerNaturalVoice(currentSettings().narrationVoice);
-  if (natural) void prepareNaturalVoice(natural);
+  if (natural && currentVoice()) void prepareNaturalVoice(natural);
   return () => {
     mounted--;
     if (mounted === 0) {
@@ -261,8 +262,9 @@ export function trailerMounted(): () => void {
  * without, the device voice (which sounds robotic) only says the title and author.
  */
 export function useTrailerNaturalVoice(): boolean {
-  const state = useNaturalState();
-  return state.kind === "ready";
+  // Re-checked whenever the voice's state changes (downloaded, loaded, let go).
+  useNaturalState();
+  return typeof window !== "undefined" && trailerNaturalVoice(currentSettings().narrationVoice) !== null;
 }
 
 // The voice-over stops when the page is hidden; phones do not pause a voice reliably.
