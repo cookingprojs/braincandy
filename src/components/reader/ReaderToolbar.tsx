@@ -4,6 +4,7 @@ import {
   BookmarkCheck,
   ChevronLeft,
   Headphones,
+  Languages,
   Highlighter,
   TableOfContents,
   Type,
@@ -28,6 +29,10 @@ interface ReaderToolbarProps {
   canListen: boolean;
   listening: boolean;
   onListen: () => void;
+  /** One-tap translation, offered where the browser can translate on the device. */
+  canTranslate: boolean;
+  translating: boolean;
+  onTranslate: () => void;
   onContents: () => void;
   onBookmark: () => void;
   onFollow: () => void;
@@ -48,6 +53,9 @@ export function ReaderToolbar({
   canListen,
   listening,
   onListen,
+  canTranslate,
+  translating,
+  onTranslate,
   onContents,
   onBookmark,
   onFollow,
@@ -107,6 +115,19 @@ export function ReaderToolbar({
           title="Follow along"
         >
           <Highlighter aria-hidden="true" size={20} />
+        </button>
+      ) : null}
+      {canTranslate ? (
+        <button
+          type="button"
+          className={styles.toolButton}
+          onClick={onTranslate}
+          disabled={!ready}
+          aria-pressed={translating}
+          aria-label="Translate"
+          title={translating ? "Hide translation" : "Translate"}
+        >
+          <Languages aria-hidden="true" size={20} />
         </button>
       ) : null}
       <button

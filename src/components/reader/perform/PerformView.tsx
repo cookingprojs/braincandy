@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { TranslationContext } from "@/components/translate/TranslationContext";
 import { bookPassages, passageIndexAt, passageSentences, passageStart, passageText } from "@/lib/perform/passages";
 import { rateForPace, speakSentence, useSpeechSupported } from "@/lib/audio/speech";
 import { directShot, foleyFor } from "@/lib/perform/direction";
@@ -100,14 +101,17 @@ export function PerformView({
 
   // Passages are sized to what fits on this screen at this text size, so none needs scrolling.
   const fontPx = settings.fontSize * CANDY_TEXT_SCALE;
+  // A translation under each passage takes about as much room again.
+  const translating = useContext(TranslationContext).on;
   const capacity = useMemo(() => {
     if (size.width === 0) return undefined;
     const base = { width: size.width, height: size.height, reserveTop: RESERVE_TOP, reserveBottom: RESERVE_BOTTOM };
     const boxes = [false, true].map(
       (tall) => planStage({ ...base, hasFigures: settings.performFigures, side: "left", words: 40, tall }).text,
     );
-    return Math.min(...boxes.map((b) => passageCapacity(b, fontPx, settings.lineHeight)));
-  }, [size.width, size.height, settings.performFigures, settings.lineHeight, fontPx]);
+    const fits = Math.min(...boxes.map((b) => passageCapacity(b, fontPx, settings.lineHeight)));
+    return translating ? Math.max(12, Math.floor(fits / 2)) : fits;
+  }, [size.width, size.height, settings.performFigures, settings.lineHeight, fontPx, translating]);
   const passages = useMemo(() => bookPassages(chapters, capacity), [chapters, capacity]);
   const scenes = useMemo(() => chapterScenes(chapters), [chapters]);
 

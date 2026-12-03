@@ -46,6 +46,8 @@ export interface ReaderSettings {
   narrationVoice: string;
   narrationVolume: number;
   candyNarration: boolean;
+  /** Translation target language code ("" means the reader's own language). */
+  translateTo: string;
 }
 
 export type CandyLeftControl = "brightness" | "speed";
@@ -83,6 +85,7 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   narrationVoice: "",
   narrationVolume: 1,
   candyNarration: false,
+  translateTo: "",
 };
 
 const THEMES: ReaderTheme[] = ["dark", "light", "paper", "contrast"];
@@ -130,6 +133,7 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     narrationVoice: typeof v.narrationVoice === "string" ? v.narrationVoice.slice(0, 200) : "",
     narrationVolume: clampTo(v.narrationVolume, LIMITS.narrationVolume, DEFAULT_SETTINGS.narrationVolume),
     candyNarration: flag(v.candyNarration, DEFAULT_SETTINGS.candyNarration),
+    translateTo: typeof v.translateTo === "string" && /^[a-z]{2}$/.test(v.translateTo) ? v.translateTo : "",
   };
 }
 

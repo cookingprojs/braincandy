@@ -1,6 +1,7 @@
 import type { Chapter } from "@/lib/content/types";
 import { InlineText } from "./InlineText";
 import { SentenceText } from "./SentenceText";
+import { TranslatedText } from "@/components/translate/TranslationContext";
 import { blockId, highlightIn, type SentencePosition } from "./readerView";
 import styles from "./ChapterBlocks.module.css";
 
@@ -23,9 +24,16 @@ export function ChapterBlocks({ chapter, highlight }: { chapter: Chapter; highli
           );
         if (block.kind === "break") return <hr key={id} id={id} className={styles.sceneBreak} {...data} />;
         return (
-          <p key={id} id={id} className={styles.paragraph} {...data}>
-            <SentenceText text={block.text} place={place} active={highlightIn(highlight, chapter.index, block.index)} />
-          </p>
+          <div key={id} className={styles.unit}>
+            <p id={id} className={styles.paragraph} {...data}>
+              <SentenceText
+                text={block.text}
+                place={place}
+                active={highlightIn(highlight, chapter.index, block.index)}
+              />
+            </p>
+            <TranslatedText text={block.text} />
+          </div>
         );
       })}
     </>

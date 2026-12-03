@@ -88,7 +88,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 10.4 Narration with device voices and highlight [R4d]
 - [x] 10.5 Your own books: text and EPUB, stored on the device [R13]
 - [x] 10.6 Installable app and offline downloads [R14]
-- [ ] 10.7 Translation on the device [R15]
+- [x] 10.7 Translation on the device [R15]
 - [x] 10.8 Trick or Treat treats and shareable profile [R17]
 - [ ] 10.9 Filters, interest buttons, taste box, dashboard [R18]
 - [ ] 10.10 Notes and highlights [R19]
