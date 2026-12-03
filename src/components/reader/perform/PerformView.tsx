@@ -4,6 +4,7 @@ import type { BookCharacter } from "@/lib/scene/character";
 import { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { TranslationContext } from "@/components/translate/TranslationContext";
 import { bookPassages, passageIndexAt, passageSentences, passageStart, passageText } from "@/lib/perform/passages";
+import { prepareAhead } from "@/lib/audio/natural";
 import { speakSequence, unlockSpeech, useSpeechSupported } from "@/lib/audio/speech";
 import { directShot, foleyFor } from "@/lib/perform/direction";
 import type { FoleyId } from "@/lib/audio/textures";
@@ -240,6 +241,13 @@ export function PerformView({
     advanceRef.current = forward;
   });
   const sentences = useMemo(() => (passage && chapter ? passageSentences(passage, chapter) : []), [passage, chapter]);
+  // A natural voice prepares the next passage's opening while it reads this one.
+  const upcoming = passages[index + 1] ?? null;
+  const upcomingChapter = upcoming ? (chapters.find((c) => c.index === upcoming.chapter) ?? null) : null;
+  const nextOpening = useMemo(
+    () => (upcoming && upcomingChapter ? passageSentences(upcoming, upcomingChapter).slice(0, 1) : []),
+    [upcoming, upcomingChapter],
+  );
   useEffect(() => {
     if (!narrating || phase !== "passages" || !playing || showingTutorial || sentences.length === 0 || atEnd) return;
     // The whole passage is queued with the voice at once, so there is no gap between sentences.
@@ -265,6 +273,11 @@ export function PerformView({
     settings.narrationVolume,
     settings.narrationVoice,
   ]);
+  // After this passage's sentences are asked for, the next passage's opening is prepared.
+  useEffect(() => {
+    if (narrating && phase === "passages" && playing)
+      prepareAhead(settings.narrationVoice, nextOpening, settings.narrationRate);
+  }, [narrating, phase, playing, nextOpening, settings.narrationVoice, settings.narrationRate]);
 
   const holdMs = passage
     ? readingTimeMs(passage.words, settings.pace, MIN_PASSAGE_MS) + settings.passagePause * 1000

@@ -3,7 +3,9 @@
 import { useSyncExternalStore } from "react";
 import { AmbientEngine } from "@/components/audio/AmbientEngine";
 import { MUSIC, type Track } from "@/lib/audio/library";
+import { naturalReady, naturalVoiceFor } from "@/lib/audio/natural";
 import { speakSentence, speechSupported, unlockSpeech } from "@/lib/audio/speech";
+import { currentSettings } from "@/lib/reading/settings";
 import { pickTexture, type AtmosphereId } from "@/lib/scene/mapping";
 import type { TrailerStyleId } from "@/lib/trailers/style";
 
@@ -179,9 +181,12 @@ export function speakTrailerLine(player: string, text: string, style: TrailerSty
     engine?.setDucked(false);
     onEnd();
   };
+  // The reader's natural voice reads trailers too, once it is on this device.
+  const narrator = currentSettings().narrationVoice;
+  const natural = naturalVoiceFor(narrator);
   const cancel = speakSentence(
     text,
-    { rate: voice.rate, pitch: voice.pitch, volume: 1, voiceName: "" },
+    { rate: voice.rate, pitch: voice.pitch, volume: 1, voiceName: natural && naturalReady(natural.id) ? narrator : "" },
     finish,
     finish,
   );

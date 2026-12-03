@@ -455,6 +455,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the stage pauses figures with a play-state rule that the pets' animation shorthands would have overridden, so the pets inherit the stage's play state. The gentleman's hand had to stay on his planted cane while his body bends, so the arm's two joint angles were solved for the standing and bowing poses. A running figure's legs covered the dog, so pets on the move go further ahead.
 - Verified: unit tests for the pet lexicon and its reason; screenshots of a dog trotting beside a runner, a cat walking along, a bird by a seated figure, and the curtain call frozen at nine moments from walking in to the hat back on.
 
+**2026-12-03, natural voices on the device.**
+
+- Built: three natural narrators (Kristin, Norman, Cori), trained on audiobook narration, that download once with the reader's consent and read in every mode and in trailers.
+- Challenge: the planned Kokoro voice could not ship. Its JavaScript library bundles a GPL phonemizer, and in the browser it ran slower than real time on a fast server core. Measuring both before building the interface saved a feature that would have stalled on phones. Piper voices were 4.5 times faster than real time on one thread, and our own dictionary-based phonemizer replaced the GPL one.
+- Verified: in headless Chromium the download showed its progress, then Kristin read scroll mode and Cori read Candy with 0 to 11 ms between sentences, including between passages once the next passage's opening was prepared ahead.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

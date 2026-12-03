@@ -18,6 +18,7 @@ import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
 import { loadProgress } from "@/lib/reading/progress";
 import { AUDIOBOOK_NARRATOR, NO_NARRATOR, useReaderSettings } from "@/lib/reading/settings";
 import { BookAudioSection, MediaDock, useBookAudio, type DockKind } from "./BookAudio";
+import { naturalDownloaded, naturalVoiceFor, prepareNaturalVoice } from "@/lib/audio/natural";
 import { ContentsPanel } from "./ContentsPanel";
 import { SearchPanel } from "./SearchPanel";
 import { isOwnBook } from "@/lib/library/own-books";
@@ -170,6 +171,11 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const voiceReading =
     (follow.active && follow.narrating) || (performing && settings.candyNarration && canSpeak && deviceNarrator);
   const sound = useAmbientSound({ texture, music, foley: performing ? foley : null, volumes, ducked: voiceReading });
+  // A natural voice already on this device loads in the background, so it is ready to read.
+  useEffect(() => {
+    const natural = naturalVoiceFor(narrator);
+    if (natural && naturalDownloaded(natural.id)) void prepareNaturalVoice(natural);
+  }, [narrator]);
   // A voice reading aloud pauses with the page (another app, a locked screen) and resumes after.
   useEffect(() => {
     const onVisibility = () => {

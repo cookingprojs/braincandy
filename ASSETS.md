@@ -80,6 +80,20 @@ Used only where the browser has no built-in translator, and only after the reade
 | ONNX Runtime Web (loaded by Transformers.js)                                                                                                                                                                                                                               | jsDelivr                 | MIT                                                                                                                                                        |
 | OPUS-MT English to Spanish, French, German, Italian, Russian, Chinese, Arabic, Hindi, Dutch, Swedish, Ukrainian, Vietnamese, Indonesian (`Xenova/opus-mt-en-*`, ONNX conversions of `Helsinki-NLP/opus-mt-en-*`), pinned revisions in `src/lib/translate/device-models.ts` | Hugging Face             | Apache-2.0 (Helsinki-NLP model cards). Credit: OPUS-MT, Language Technology Research Group at the University of Helsinki (Tiedemann and Thottingal, 2020). |
 
+## Loaded in the browser on request (natural voices)
+
+Downloaded only after the reader chooses a natural voice and agrees to the download; run on the device by `public/voice-worker.js` and kept by the browser. Pinned revisions in `src/lib/audio/natural.ts`.
+
+| Item                                                                                                   | Source                              | License                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ONNX Runtime Web 1.31.1 (`onnxruntime-web`)                                                            | jsDelivr, pinned version            | MIT                                                                                                                                                          |
+| Piper voices `en_US-kristin-medium`, `en_US-norman-medium` (`rhasspy/piper-voices`)                    | Hugging Face                        | MIT (models); trained on LibriVox recordings, public domain (model cards)                                                                                    |
+| Piper voice `en_GB-cori-medium`                                                                        | Hugging Face                        | MIT (model); trained on the Hi-Fi Multi-Speaker English TTS Dataset, CC BY 4.0. Credit: Bakhturina, Lavrukhin, Ginsburg and Zhang (NVIDIA), Interspeech 2021 |
+| misaki pronunciation dictionaries (`us_gold`, `us_silver`, `gb_gold`, `gb_silver`, hexgrad/misaki)     | jsDelivr from GitHub, pinned commit | Apache-2.0                                                                                                                                                   |
+| Text clean-up rules in `public/voice/g2p.js`, adapted from kokoro.js `normalize_text` (hexgrad/kokoro) | Copied and changed in this repo     | Apache-2.0                                                                                                                                                   |
+
+Not used: kokoro.js, because its `phonemizer` dependency bundles eSpeak NG, which is GPL-3.0.
+
 ## Embedded players (optional, chosen by the reader)
 
 When a reader links their own playlist to a book, the service's official embedded player loads inside the reader, only after they open it: Spotify (`open.spotify.com/embed`), Apple Music (`embed.music.apple.com`), YouTube (`youtube-nocookie.com`), or SoundCloud (`w.soundcloud.com`). Any other link opens in a new tab. No account, key, or API is used, nothing is stored on our servers, and every BrainCandy feature works without them. Audiobook files a reader attaches stay in their browser (IndexedDB) and are never uploaded.

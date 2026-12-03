@@ -145,5 +145,6 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 15.6 Search inside the book from the reader
 - [x] 15.7 Pets on stage when the passage has them; a gentleman in a top hat walks in and bows at the end of the book
 - [x] 15.8 Haunted Reading settings panel, with decorations that hang from or sit on its headings
-- [ ] 15.9 An optional natural voice that runs on the device, downloaded only with the reader's consent; Amharic where the device can translate it
+- [x] 15.9 Optional natural voices that run on the device (Piper voices trained on audiobook narration), downloaded only with the reader's consent, for reading and trailers
+- [ ] 15.10 Amharic translation (needs a model choice: see the decision log)
 

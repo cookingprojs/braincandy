@@ -182,6 +182,11 @@ function read(): ReaderSettings {
   return cache.value;
 }
 
+/** The settings now, for code outside React (the trailer voice). */
+export function currentSettings(): ReaderSettings {
+  return typeof window === "undefined" ? DEFAULT_SETTINGS : read();
+}
+
 export function updateSettings(change: Partial<ReaderSettings>): void {
   const chosen = "soundVolume" in change || "musicVolume" in change ? { volumesChosen: true } : {};
   const next = sanitizeSettings({ ...read(), ...change, ...chosen });
