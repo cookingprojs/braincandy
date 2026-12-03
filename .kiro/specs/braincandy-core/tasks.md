@@ -133,7 +133,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 14.2 Trailers play with sound by default, only the one being watched is heard, the featured trailer pauses when tapped or scrolled away, and each trailer has a voice-over of its lines
 - [x] 14.3 Opening animation: the ghost logo shakes its head, "boo" letters tumble out, then it smiles holding the candy
 - [x] 14.4 Halloween decorations on headings in the Kiroween look, each different, and more variety in the icons' details
-- [ ] 14.5 Later, once everything else is done: brainstorm a richer stage (scenery, acting, props), more accurate sound, haptics (thunder in heavy rain), and holidays from more cultures (Christmas and others)
+- [x] 14.5 Brainstorm a richer stage, more accurate sound, haptics, and holidays from more cultures (done 2026-12-03; built as round 10)
 
 ## Round 7 (owner review, 2026-12-03)
 
@@ -161,4 +161,11 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 17.1 Opening stings from recorded CC0 sounds (Big impact, Timpani, Logo reveal), chosen in Reading settings with a preview
 - [x] 17.2 Kids covers stay picture-book while a shelf trailer loads and on the About page; featured trailers change every visit
 - [x] 17.3 Scene sound switch moved out of the toolbar: under the Candy left controls and in Reading settings
+
+## Round 10 (from the brainstorm, 2026-12-03)
+
+- [x] 18.1 Haptics: thunder rumbles after lightning in heavy storms; knocking, a pounding heart, and slams are felt; Vibration switch in Reading settings
+- [ ] 18.2 Sound effects for what the passage names (doors, knocking, bells, clocks, horses, dogs, glass); rain that builds with the text
+- [ ] 18.3 Christmas and more holidays from other cultures, chosen from the holiday switch
+- [ ] 18.4 New places and more acting on the stage
 

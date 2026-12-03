@@ -5,6 +5,7 @@ import { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRe
 import { TranslationContext } from "@/components/translate/TranslationContext";
 import { bookPassages, passageIndexAt, passageSentences, passageStart, passageText } from "@/lib/perform/passages";
 import { prepareAhead } from "@/lib/audio/natural";
+import { feelText } from "@/lib/haptics";
 import { speakSequence, unlockSpeech, useSpeechSupported } from "@/lib/audio/speech";
 import { directShot, foleyFor } from "@/lib/perform/direction";
 import type { FoleyId } from "@/lib/audio/textures";
@@ -247,6 +248,10 @@ export function PerformView({
     advanceRef.current = forward;
   });
   const sentences = useMemo(() => (passage && chapter ? passageSentences(passage, chapter) : []), [passage, chapter]);
+  // A passage with knocking, a pounding heart, or a crash is felt as it appears.
+  useEffect(() => {
+    if (phase === "passages" && playing && !showingTutorial && sentences.length) feelText(sentences.join(" "));
+  }, [sentences, phase, playing, showingTutorial]);
   // A natural voice prepares the next passage's opening while it reads this one.
   const upcoming = passages[index + 1] ?? null;
   const upcomingChapter = upcoming ? (chapters.find((c) => c.index === upcoming.chapter) ?? null) : null;

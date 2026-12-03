@@ -29,6 +29,7 @@ import {
 } from "@/lib/audio/natural";
 import { languagesOffered } from "@/lib/translate/translator";
 import { onMobileData } from "@/lib/net/connection";
+import { hapticsSupported } from "@/lib/haptics";
 import { useTranslationUsable } from "@/components/translate/useTranslationUsable";
 import { ReaderSheet } from "./ReaderSheet";
 import { useFullscreen } from "./useFullscreen";
@@ -223,6 +224,7 @@ export function ReaderSettingsPanel({
   const voices = useVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
   const voice = pickVoice(voices, settings.narrationVoice);
   const canNatural = useSyncExternalStore(noSubscribe, naturalSupported, () => false);
+  const canVibrate = useSyncExternalStore(noSubscribe, hapticsSupported, () => false);
 
   return (
     <ReaderSheet
@@ -416,6 +418,16 @@ export function ReaderSettingsPanel({
       )}
       <Section title="Sound" />
       {sound ? <Toggle label="Scene sound and music" on={sound.on} onChange={sound.toggle} /> : null}
+      {canVibrate ? (
+        <Toggle
+          label="Vibration"
+          on={settings.haptics}
+          onChange={(haptics) => {
+            updateSettings({ haptics });
+            if (haptics) navigator.vibrate?.(40);
+          }}
+        />
+      ) : null}
       <Stepper
         label="Music volume"
         value={settings.musicVolume}

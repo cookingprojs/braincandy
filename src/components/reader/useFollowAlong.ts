@@ -4,6 +4,7 @@ import { diagnose } from "@/lib/diagnostics";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Chapter } from "@/lib/content/types";
 import { prepareAhead } from "@/lib/audio/natural";
+import { feelText } from "@/lib/haptics";
 import { speakSequence, unlockSpeech } from "@/lib/audio/speech";
 import { sentenceDurationMs } from "@/lib/reading/pace";
 import { firstSentenceFrom, nextSentence, sentenceAt, type SentencePosition } from "@/lib/reading/position";
@@ -85,6 +86,11 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
   // The key changes when the position moves or a chapter loads, which restarts the wait.
   const key = `${position?.chapter}:${position?.block}:${position?.sentence}|${chapters.map((c) => c.index).join(",")}`;
   useTicker(playing && position !== null && !narrating, delay, key, advance);
+
+  // The sentence being read is felt when it has knocking, a pounding heart, or a crash.
+  useEffect(() => {
+    if (playing && position) feelText(sentenceAt(chapters, position));
+  }, [playing, position, chapters]);
 
   // With narration, the voice sets the pace. Sentences are queued with the voice so it reads
   // without a pause between them; the highlight moves as each one starts. When the run
