@@ -1,6 +1,8 @@
 import { after } from "next/server";
 import { FeedView } from "@/components/discover/FeedView";
 import { HomeHero } from "@/components/home/HomeHero";
+import { HOME_LAYOUT_SCRIPT } from "@/components/home/HomeLayoutToggle";
+import { AddOwnBookButton } from "@/components/library/AddOwnBookButton";
 import { MoreToDiscover } from "@/components/home/MoreToDiscover";
 import { ShelfRow } from "@/components/home/ShelfRow";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -32,7 +34,8 @@ export default async function DiscoverPage() {
 
   return (
     <main>
-      <SiteHeader />
+      <SiteHeader home />
+      <script dangerouslySetInnerHTML={{ __html: HOME_LAYOUT_SCRIPT }} />
       <h1 className="visually-hidden">Discover books</h1>
       <div className={styles.phone}>
         <FeedView
@@ -47,6 +50,9 @@ export default async function DiscoverPage() {
       </div>
       <div className={styles.desktop} key={`desktop-${theme.id}`}>
         <HomeHero books={home.featured.map(toFeedBook)} look={theme.look} />
+        <div className={styles.addOwn}>
+          <AddOwnBookButton variant="button" />
+        </div>
         {home.shelves.map((shelf, index) => (
           <ShelfRow
             key={shelf.id}

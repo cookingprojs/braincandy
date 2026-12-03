@@ -1,0 +1,6 @@
+/* Wide screens always show the shelves, so the switch is for phones only. */
+@media (min-width: 900px) {
+  .phoneOnly {
+    display: none !important;
+  }
+}
