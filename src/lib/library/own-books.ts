@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { firstStoryChapter } from "@/lib/content/front-matter";
 import type { Chapter } from "@/lib/content/types";
 import type { ImportedBook } from "./import";
+import { removeOwnAudio } from "./own-audio";
 
 /**
  * The reader's own books, stored on this device in IndexedDB (books are too large for
@@ -63,6 +64,8 @@ export async function getOwnBook(id: string): Promise<OwnBook | null> {
 
 export async function removeOwnBook(id: string): Promise<void> {
   await run("readwrite", (s) => s.delete(id));
+  // Its audiobook goes with it.
+  await removeOwnAudio(id);
   changed();
 }
 

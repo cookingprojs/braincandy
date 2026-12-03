@@ -25,6 +25,8 @@ interface ContentsPanelProps {
   onOpen: (place: BlockPosition) => void;
   onRemoveBookmark: (place: BlockPosition) => void;
   onClose: () => void;
+  /** The reader's own audio for this book (audiobook and playlist). */
+  audio?: React.ReactNode;
 }
 
 /** The book's bookmarks and chapters. Choosing one opens the book there. */
@@ -37,6 +39,7 @@ export function ContentsPanel({
   onOpen,
   onRemoveBookmark,
   onClose,
+  audio,
 }: ContentsPanelProps) {
   const chapterTitle = (index: number) => contents.find((c) => c.index === index)?.title ?? "";
   const open = (place: BlockPosition) => (e: React.MouseEvent<HTMLElement>) => {
@@ -65,6 +68,7 @@ export function ContentsPanel({
           ))}
         </div>
       ) : null}
+      {audio}
       <section aria-labelledby="offline-heading">
         <h3 id="offline-heading" className={styles.heading}>
           Offline

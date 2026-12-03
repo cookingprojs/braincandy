@@ -14,7 +14,9 @@ import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
 import { excerptOf, useBookmarks } from "@/lib/reading/bookmarks";
 import { loadProgress } from "@/lib/reading/progress";
 import { useReaderSettings } from "@/lib/reading/settings";
+import { BookAudioSection, MediaDock, useBookAudio, type DockKind } from "./BookAudio";
 import { ContentsPanel } from "./ContentsPanel";
+import { isOwnBook } from "@/lib/library/own-books";
 import { FollowAlongBar } from "./FollowAlongBar";
 import { PageView } from "./PageView";
 import { PerformView } from "./perform/PerformView";
@@ -131,9 +133,12 @@ export function Reader({ bookId, title, author }: ReaderProps) {
   const [foley, setFoley] = useState<FoleyId | null>(null);
   // Music follows the mood of the passage, falls silent at scene breaks, and marks turns.
   const { music } = useScore({ chapters, scenes, current, lastChapter: contents.length - 1, cue: playCue });
+  // The reader's own audiobook or playlist; while it is open, BrainCandy's music steps aside.
+  const bookAudio = useBookAudio(bookId, isOwnBook(bookId));
+  const [dock, setDock] = useState<DockKind | null>(null);
   const volumes = useMemo(
-    () => ({ sounds: settings.soundVolume, music: settings.musicVolume }),
-    [settings.soundVolume, settings.musicVolume],
+    () => ({ sounds: settings.soundVolume, music: dock ? 0 : settings.musicVolume }),
+    [settings.soundVolume, settings.musicVolume, dock],
   );
   // A reading voice in any mode: music and atmosphere step back under it.
   const voiceReading = (follow.active && follow.narrating) || (performing && settings.candyNarration && canListen);
@@ -216,6 +221,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
       <div
         className={`${styles.reader} ${styles[settings.width]} ${paged || performing ? styles.fixed : ""}`}
         // Candy is a dark stage whatever the reading theme, so its toolbar stays dark too.
+        data-docked={dock ? "" : undefined}
         data-reader-theme={performing && settings.theme !== "contrast" ? "dark" : settings.theme}
         data-following={follow.active || undefined}
         style={readingStyle}
@@ -342,8 +348,10 @@ export function Reader({ bookId, title, author }: ReaderProps) {
             onOpen={openPlace}
             onRemoveBookmark={removeBookmark}
             onClose={() => setPanel(null)}
+            audio={<BookAudioSection state={bookAudio} onOpen={setDock} />}
           />
         ) : null}
+        {dock ? <MediaDock kind={dock} bookId={bookId} state={bookAudio} onClose={() => setDock(null)} /> : null}
       </div>
     </TranslationContext.Provider>
   );

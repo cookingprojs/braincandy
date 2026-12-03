@@ -162,3 +162,8 @@
     display: none;
   }
 }
+
+/* Room under the text for the reader's own audio player. */
+.reader[data-docked] {
+  padding-bottom: 96px;
+}
