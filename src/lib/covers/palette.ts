@@ -7,7 +7,7 @@ export interface CoverStyle {
   background: string;
   ink: string;
   accent: string;
-  motif: "moon" | "candle" | "raven" | "door" | "leaf" | "star";
+  motif: "moon" | "candle" | "raven" | "door" | "leaf" | "star" | "balloon" | "kite" | "sun";
 }
 
 const STANDARD: CoverStyle[] = [
@@ -27,6 +27,18 @@ const KIROWEEN: CoverStyle[] = [
   { background: "#16131f", ink: "#f2eefc", accent: "#ffcc4d", motif: "star" },
 ];
 
+/**
+ * Kids' covers: bright, friendly colours and playful motifs (a balloon, a kite, a smiling
+ * sun), with rounded type, so the kids' shelves look like picture books.
+ */
+const KIDS: CoverStyle[] = [
+  { background: "#ffd23f", ink: "#3a1f00", accent: "#ff5d8f", motif: "balloon" },
+  { background: "#5ec8f2", ink: "#0d2a45", accent: "#ffe066", motif: "kite" },
+  { background: "#8fe388", ink: "#173d12", accent: "#ff8c42", motif: "sun" },
+  { background: "#ff9f6b", ink: "#3b1405", accent: "#7b5cff", motif: "star" },
+  { background: "#c9a7ff", ink: "#2a1150", accent: "#ffd23f", motif: "moon" },
+];
+
 function hash(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
@@ -36,7 +48,7 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-export function coverStyle(bookId: string, theme: "standard" | "kiroween"): CoverStyle {
-  const set = theme === "kiroween" ? KIROWEEN : STANDARD;
+export function coverStyle(bookId: string, theme: "standard" | "kiroween" | "kids"): CoverStyle {
+  const set = theme === "kids" ? KIDS : theme === "kiroween" ? KIROWEEN : STANDARD;
   return set[hash(bookId) % set.length]!;
 }

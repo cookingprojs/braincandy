@@ -1,3 +1,4 @@
+import { rankByTaste } from "./taste";
 import { listReady, type CatalogBook } from "@/lib/catalog/store";
 import { SOURCES } from "@/lib/sources/registry";
 import { dedupeWorks } from "./dedupe";
@@ -41,8 +42,9 @@ export interface FeedPage {
   poolSize: number;
 }
 
-export async function feedPage(themeId: string, offset: number, limit: number): Promise<FeedPage> {
-  const ordered = await orderedFeed(themeId);
+export async function feedPage(themeId: string, offset: number, limit: number, like = ""): Promise<FeedPage> {
+  // The reader's own words about what they like reorder the cached pool (no extra reads).
+  const ordered = like ? rankByTaste(await orderedFeed(themeId), like) : await orderedFeed(themeId);
   const books = ordered.slice(offset, offset + limit);
   const next = offset + books.length;
   return { books, nextOffset: next < ordered.length ? next : null, poolSize: ordered.length };

@@ -7,6 +7,8 @@ import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
 import { loadTrailer } from "@/components/trailer/useTrailer";
 import { AddOwnBookButton } from "@/components/library/AddOwnBookButton";
 import { HalloweenCreature } from "./HalloweenCreature";
+import { TasteBox } from "./TasteBox";
+import { feedUrl, useTaste } from "@/lib/recommend/taste-store";
 import { prefetchOpening } from "@/lib/reading/prefetch";
 import type { ThemeLook } from "@/lib/themes/themes";
 import type { FeedBook, FeedResponse } from "./types";
@@ -21,6 +23,8 @@ const OPENINGS_AHEAD = 2;
 const RETRY_MS = 4_000;
 /** The "Add your own book" card comes after this many books. */
 const OWN_BOOK_AFTER = 3;
+/** The "What would you like to read?" card comes after this many books. */
+const TASTE_AFTER = 1;
 
 const SOURCE_NAMES: Record<string, string> = {
   gutenberg: "Project Gutenberg",
@@ -38,6 +42,27 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
   const [filling, setFilling] = useState(initial.filling);
   const [failed, setFailed] = useState(false);
   const loading = useRef(false);
+  const taste = useTaste();
+
+  // When the reader says what they like, the feed starts again with books that fit first.
+  const shownTaste = useRef("");
+  useEffect(() => {
+    if (taste === shownTaste.current) return;
+    shownTaste.current = taste;
+    let cancelled = false;
+    void fetch(feedUrl(0, PAGE_SIZE, taste))
+      .then((r) => (r.ok ? (r.json() as Promise<FeedResponse>) : null))
+      .then((page) => {
+        if (cancelled || !page) return;
+        setBooks(page.books);
+        setNextOffset(page.nextOffset);
+        setFilling(page.filling);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [taste]);
 
   const loadMore = useCallback(async () => {
     if (loading.current) return;
@@ -45,7 +70,7 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
     if (nextOffset === null && !filling) return;
     loading.current = true;
     try {
-      const response = await fetch(`/api/feed?offset=${offset}&limit=${PAGE_SIZE}`);
+      const response = await fetch(feedUrl(offset, PAGE_SIZE, taste));
       if (!response.ok) throw new Error(String(response.status));
       const page = (await response.json()) as FeedResponse;
       setBooks((current) => {
@@ -60,7 +85,7 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
     } finally {
       loading.current = false;
     }
-  }, [books.length, filling, nextOffset]);
+  }, [books.length, filling, nextOffset, taste]);
 
   // While the server is still gathering books, ask again every few seconds.
   useEffect(() => {
@@ -119,6 +144,13 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
       {books.map((book, index) => (
         <Fragment key={book.id}>
           {index === OWN_BOOK_AFTER ? <OwnBookCard /> : null}
+          {index === TASTE_AFTER ? (
+            <li className={`${styles.card} ${styles.ownCard}`}>
+              <div className={styles.details}>
+                <TasteBox compact />
+              </div>
+            </li>
+          ) : null}
           <li className={styles.card} data-index={index}>
             {look === "kiroween" ? <HalloweenCreature index={index} /> : null}
             <TrailerPlayer
