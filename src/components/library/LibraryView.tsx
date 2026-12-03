@@ -8,6 +8,7 @@ import { isOwnBook } from "@/lib/library/own-books";
 import { progressSnapshot, type ReadingProgress } from "@/lib/reading/progress";
 import type { ThemeLook } from "@/lib/themes/themes";
 import { OwnBooksShelf } from "./OwnBooksShelf";
+import { formatBytes, useDownloads } from "@/lib/library/downloads";
 import styles from "./LibraryView.module.css";
 
 type InProgress = ReadingProgress & { bookId: string };
@@ -33,6 +34,7 @@ function Shelf({ title, children, empty }: { title: string; children: React.Reac
  */
 export function LibraryView({ look }: { look: ThemeLook }) {
   const saved = useSavedBooks();
+  const downloads = Object.entries(useDownloads()).sort((a, b) => b[1].at - a[1].at);
   const reading = useSyncExternalStore(subscribeToStorage, progressSnapshot, () => NO_PROGRESS).filter((p) => p.title);
   const theme = look === "kiroween" ? "kiroween" : "standard";
 
@@ -60,6 +62,17 @@ export function LibraryView({ look }: { look: ThemeLook }) {
               <BookCover bookId={b.id} title={b.title} author={b.author} theme={theme} size="small" />
               <span className={styles.bookTitle}>{b.title.split(/[;:]/)[0]}</span>
               <span className={styles.bookMeta}>{b.author}</span>
+            </Link>
+          </li>
+        ))}
+      </Shelf>
+      <Shelf title="Downloaded" empty="Download a book from its Contents panel to read it without a connection.">
+        {downloads.map(([id, d]) => (
+          <li key={id}>
+            <Link href={`/read/${encodeURIComponent(id)}`} className={styles.book}>
+              <BookCover bookId={id} title={d.title} author={d.author} theme={theme} size="small" />
+              <span className={styles.bookTitle}>{d.title.split(/[;:]/)[0]}</span>
+              <span className={styles.bookMeta}>Offline · {formatBytes(d.bytes)}</span>
             </Link>
           </li>
         ))}

@@ -195,6 +195,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
       {panel === "settings" ? <ReaderSettingsPanel onClose={() => setPanel(null)} /> : null}
       {panel === "contents" ? (
         <ContentsPanel
+          book={{ id: bookId, title, author }}
           contents={contents}
           bookmarks={bookmarks}
           currentChapter={current.chapter}
