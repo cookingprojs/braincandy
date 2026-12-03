@@ -362,6 +362,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: the sounds could not be heard in the sandbox, so each one was rendered offline in headless Chromium and measured. The first chord died away in under a second and the tension cue sat above the music. The envelopes got a hold stage and the levels were rebalanced against the measured music (about -36 dB average, -15 dB peaks). On Dracula, the journal's many entry headings cut the music every few paragraphs, so silences are now spaced at least 12 blocks apart.
 - Verified: unit tests for full coverage, silences, the tension cue, and no flicker. Offline renders: opening peak 0.38 before the cue level, with no clipping or invalid samples. A spectrogram showed the energy between 150 and 500 Hz with a soft top. In the browser, switching to Candy with sound on started the sting 2.18 seconds later as the curtains parted (2.2 seconds), and nothing played with sound off.
 
+**2026-12-03, translation on phones.**
+
+- Built: phones now get the Translate button too. The first time, BrainCandy states the download size (about 119 MB for Spanish) and asks; the model then runs in a background worker on the phone and keeps working offline. The paragraph on screen is translated first, and the next ones are ready before the reader gets to them.
+- Challenge: in headless Chromium, the browser's own translator check never answered, so the button never appeared there (the same thing could happen on a real device). The check now gives up after 3 seconds and falls back to the device model. A probe first confirmed the model runs in a module worker: it loaded in 2.6 seconds and translated two long sentences in 1.1 seconds.
+- Verified: unit tests that phones offer only languages with a model, that no model is downloaded before the reader agrees, and that paragraphs are split into whole-sentence pieces. In a 390x844 browser: 0 requests to the model hosts before consent, the download finished, Spanish translations appeared under the paragraphs ("Os alegraréis al oír que ningún desastre…"), and after a reload translations came back without a prompt.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

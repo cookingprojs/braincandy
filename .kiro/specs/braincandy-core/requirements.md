@@ -128,6 +128,7 @@ A third reading mode next to scroll and pages. The screen is a stage: the book i
 
 ## R15. Translation
 - R15.1 One-tap translation of the current passage or page into the reader's language, done on the device where the browser supports it (Chrome and Edge built-in Translator API). Where it is not supported, the control is hidden or explains what is needed; it never appears as a dead button.
+- R15.3 Phones and other browsers without a built-in translator get the same button, backed by a translation model that runs on the device. The reader is told the download size and agrees first; the model is kept for offline use; the paragraph on screen is translated first and the following ones ahead of the reader.
 - R15.2 The original words remain the book; translation is shown as a reading aid beside or in place of the passage, clearly marked, and can be turned off.
 
 ## R16. Sound library and music

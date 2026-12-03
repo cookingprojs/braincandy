@@ -103,4 +103,4 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 11.6 Halloween touches on every icon in the Kiroween look
 - [x] 11.7 Trailers written to the trailer guide (intriguing opening, atmosphere, intrigue, tension, unanswered question, then title and author), "Readers say" from comments, and a Popular mark
 - [x] 11.8 Scored sound: an original opening sting with the curtains, music per scene with deliberate silences, emotional cues, transitions, a closing score, and music that ducks under narration
-- [ ] 11.9 Translation on phones with an on-device model, behind one translation interface
+- [x] 11.9 Translation on phones with an on-device model, behind one translation interface
