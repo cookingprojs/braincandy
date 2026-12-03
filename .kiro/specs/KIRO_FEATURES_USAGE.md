@@ -332,6 +332,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: the first offline test opened the book, but the Library loaded empty. Its script files had never been fetched, so the page could not start. The service worker now caches the Library when it installs, and downloading a book also loads the Library's files once.
 - Verified in a headless browser: the manifest was served, the page was controlled by the service worker, and The Turn of the Screw downloaded in 14 seconds (279 KB). With the network switched off, it opened, jumped to another chapter, and the Library listed it.
 
+**2026-12-03, translation.**
+
+- Built: a Translate button shows a translation under every paragraph, in scroll, pages, and Candy. It uses the browser's own on-device translator, so the text never leaves the device.
+- Challenge: headless Chromium has the Translator interface but no language models, so the button first appeared there and would have done nothing. The app now asks the browser whether it can translate before showing the button, which keeps the rule against dead controls.
+- Verified: unit tests with a stand-in translator (results are reused, and unavailable languages give no result). In the browser with the same stand-in, 13 paragraphs were translated in scroll and pages and the Candy passage kept 0 overflow with its translation. Without a working translator, no button was shown.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
