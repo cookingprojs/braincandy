@@ -326,6 +326,12 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: the first Candy screenshot of an imported EPUB showed its chapter title twice, as a heading and again inside the passage. EPUB headings like "The Storm" are not "Chapter 1", so the parser saw a paragraph. Each document's own heading is now marked as a heading. The Kiroween decorations also showed over own books, because only `/read` pages hid them; `/mine` now does too.
 - Verified: unit tests build a real EPUB in memory (reading order, the cover skipped, DRM refused, entities decoded). In the browser, an EPUB and a text file were added with 0 requests sending data to a server, read in scroll mode, and performed in Candy with the rain and a laughing pair of figures.
 
+**2026-12-03, offline and installable.**
+
+- Built: BrainCandy installs as an app, and "Download for offline reading" in a book's Contents stores all its chapters. Downloaded books, their chapter menus, narration with device voices, and the Library all work without a connection.
+- Challenge: the first offline test opened the book, but the Library loaded empty. Its script files had never been fetched, so the page could not start. The service worker now caches the Library when it installs, and downloading a book also loads the Library's files once.
+- Verified in a headless browser: the manifest was served, the page was controlled by the service worker, and The Turn of the Screw downloaded in 14 seconds (279 KB). With the network switched off, it opened, jumped to another chapter, and the Library listed it.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
