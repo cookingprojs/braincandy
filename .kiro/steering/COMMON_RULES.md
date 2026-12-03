@@ -10,7 +10,7 @@ inclusion: always
 2. **Use meaningful names** - Functions, variables, files should describe their purpose
 3. **Comment complex logic** - Explain why, not what
 4. **DRY principle** - Don't repeat yourself
-5. **KISS principle** - Keep it simple, stupid
+5. **KISS principle** - Keep it simple
 
 ### Project Structure
 1. **Modular design** - Break code into reusable components

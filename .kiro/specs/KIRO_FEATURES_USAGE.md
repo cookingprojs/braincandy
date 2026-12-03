@@ -159,7 +159,7 @@ Powers install globally, not per repository, so there is nothing to commit for t
 | Open source rules              | Documented compliance strategy                                                                                                                                   | `PROTECTION_STRATEGY.md`                                     |
 | Book sources                   | Researched which libraries allow automated access and how they mark public domain. Rejected uploader-set licence labels after finding a modern comic marked public domain. | Gutenberg and Internet Archive adapters                      |
 | Cover artwork                  | Compared free image models by license and free quota                                                                                                             | FLUX.1 schnell (Apache-2.0) chosen, requirement R12          |
-| Payments from Ethiopia         | Checked which payment providers work for the owner's country                                                                                                     | Demo checkout for the hackathon, provider interface for later |
+| Payments                       | Checked which payment providers are available across countries                                                                                                   | Demo checkout for the hackathon, provider interface for later |
 
 ### Most Impressive Code Generation
 
@@ -307,14 +307,15 @@ Powers install globally, not per repository, so there is nothing to commit for t
 
 ### Requirements (from Kiroween)
 
-- [x] Code repository with `.kiro` directory (private until the license flip, see `main-rules.md`)
+- [x] Code repository with `.kiro` directory
 - [x] Show how specs were used
 - [x] Show how hooks were used
 - [x] Show how steering was used
 - [x] Functional application URL
 - [ ] Repository made public with the MIT license detected by GitHub
 - [ ] 3-minute demonstration video, public on YouTube
-- [ ] Documentation of Kiro features used (this file, completed)
+- [x] Documentation of Kiro features used (this file)
+- [x] README (install, setup, usage, architecture, testing), MIT `LICENSE`, `ASSETS.md` audited by the `license-auditor` agent, repository checked with the `public-repo-safety` skill
 
 ### What We'll Submit
 
@@ -328,6 +329,25 @@ Powers install globally, not per repository, so there is nothing to commit for t
 3. **Functional URL:** https://braincandy-nine.vercel.app
 4. **Demo Video:** `[TO BE FILLED]`
 5. **This Documentation:** Complete usage of all Kiro features
+
+### Devpost summary (draft)
+
+**Tagline:** Brain candy, not brain rot: a reading app that uses the feed habits people already have to pull them into books.
+
+**What it does:** BrainCandy stitches TikTok, Netflix, Threads, Goodreads, Kindle, Audible, Spotify, and an old-fashioned theatre into one reading app. Public-domain books get generated trailers with spoiler-free hooks, shown in a TikTok-style swipe feed on phones and a Netflix-style home on desktop, with Threads-style comments. Readers choose scroll or page reading with follow-along highlighting and scene sound, or Candy, a theatrical page. In Candy the book is performed on a stage: curtains, a scene engine that reads each passage, and a stage director that has jointed stick figures act it out. They fall from cliffs, cross the stage by carriage or sledge, tower as giants, and show feelings with cartoon marks. The atmosphere emerges as you read.
+
+**How we built it:** Next.js, TypeScript, and libSQL on free plans only. It uses a deterministic, explainable scene engine, a pure stage director and planner with property tests, SVG and canvas drawn in code, and Web Audio sound with no audio files. Kiro specs, steering, hooks, custom agents, and skills drove every step; see the Build Timeline above.
+
+**Challenges:** making scenes act out the text rather than decorate it, never covering a word, keeping every service free forever, and real catalog data that rarely contained usable descriptions.
+
+### Demo video script (under 3 minutes)
+
+1. **0:00-0:15. Hook.** "People spend hours in feeds. What if the feed led to a finished chapter?" Show the phone swipe feed: a trailer plays its hook ("It begins in the frozen north. A dark tale of …"), then the title. Swipe to the next one.
+2. **0:15-0:35. Frankenstein stitching.** Desktop Netflix-style home: hero, shelf rows. Open comments on a trailer to show the Threads-style threads with a spoiler blur.
+3. **0:35-1:05. Reading.** Open Frankenstein in Scroll and turn on Follow along to show the moving highlight. Switch to Pages to show the two-page spread on the same paragraph. Turn on scene sound.
+4. **1:05-2:20. Candy.** Choose Candy and let the curtains part on the title card. Show passages with the walking figure, then the sailboat with a face full of wonder. Tap to pause and show the side choices. Drag on the left for brightness and swipe for the next passage. If time allows, show a passage with dialogue (speech bubbles) or a fall.
+5. **2:20-2:45. Kiro.** Show `.kiro/specs` (requirements, tasks, decision log), steering, hooks, and agents. Mention the spec-reviewer review that led to the cleanup before Candy.
+6. **2:45-3:00. Close.** "Free, open source, MIT. Brain candy, not brain rot." Show the live URL and the GitHub link.
 
 ---
 
