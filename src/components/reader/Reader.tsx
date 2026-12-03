@@ -4,7 +4,14 @@ import { diagnose } from "@/lib/diagnostics";
 import { bookCharacter } from "@/lib/scene/character";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages, Search } from "@/components/brand/icons";
-import { holdSceneSound, playCue, useAmbientSound } from "@/components/audio/useAmbientSound";
+import {
+  holdSceneSound,
+  playCue,
+  playSpot,
+  setWeatherLevel,
+  useAmbientSound,
+} from "@/components/audio/useAmbientSound";
+import { pickSpot, rainStrength, SPOT_FILES } from "@/lib/audio/spots";
 import { playOpeningSting, preloadOpeningSting, STING_SECONDS } from "@/components/audio/openingSting";
 import { useScore } from "@/components/audio/useScore";
 import { useSpeechSupported } from "@/lib/audio/speech";
@@ -51,6 +58,8 @@ interface ReaderProps {
  * (scroll or pages). Both modes share one reading position, which is saved in the browser
  * and restored on the next visit, so switching modes or coming back keeps the place.
  */
+/** Spot sounds are never closer together than this. */
+const SPOT_GAP_MS = 6000;
 /** Two taps this close together are a double tap. */
 const DOUBLE_TAP_MS = 320;
 /** Each double tap makes the text this many pixels larger. */
@@ -185,6 +194,29 @@ export function Reader({ bookId, title, author, kids = false }: ReaderProps) {
   const voiceReading =
     (follow.active && follow.narrating) || (performing && settings.candyNarration && canSpeak && deviceNarrator);
   const sound = useAmbientSound({ texture, music, foley: performing ? foley : null, volumes, ducked: voiceReading });
+
+  // The paragraph the reader reaches plays the sound it names (a knock, a bell), once, and
+  // the rain follows how hard the last few paragraphs say it is raining.
+  const placeChapter = chapters.find((c) => c.index === current.chapter);
+  const placeText = placeChapter?.blocks[current.block]?.text ?? "";
+  const recentRain = useMemo(
+    () => (placeChapter?.blocks.slice(Math.max(0, current.block - 4), current.block + 1) ?? []).map((b) => b.text),
+    [placeChapter, current.block],
+  );
+  const lastSpot = useRef({ key: "", at: 0 });
+  useEffect(() => {
+    if (!sound.on || !placeText) return;
+    const key = `${current.chapter}:${current.block}`;
+    if (key === lastSpot.current.key) return;
+    lastSpot.current.key = key;
+    const hit = pickSpot(placeText);
+    if (!hit || Date.now() - lastSpot.current.at < SPOT_GAP_MS) return;
+    lastSpot.current.at = Date.now();
+    playSpot(SPOT_FILES[hit.spot]);
+  }, [sound.on, placeText, current.chapter, current.block]);
+  useEffect(() => {
+    setWeatherLevel(texture === "rain" || texture === "storm" ? rainStrength(recentRain) : 1);
+  }, [texture, recentRain]);
   // A natural voice already on this device loads in the background, so it is ready to read.
   useEffect(() => {
     const natural = naturalVoiceFor(narrator);

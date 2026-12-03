@@ -131,6 +131,26 @@ Recordings were downloaded from each item's own page on the date checked, then t
 
 **Attribution (CC BY 4.0).** Music: "Ghost Story", "Gathering Darkness", "Hidden Agenda", "Heartbreaking", "Gymnopedie No 1", "Dreamer", "Fireflies and Stardust", "Celtic Impulse", "The Snow Queen", "Midnight Tale" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Trimmed and re-encoded. Thunder in `storm.mp3`: "Thunder / Lightning Ambience - Field Recording" by Gregor Quendel, CC BY 4.0, excerpted and mixed with rain. These credits are also shown in the app under Reading settings.
 
+### Spot sounds (`public/audio/spots`), checked 2026-12-03
+
+One-shot sounds played when a paragraph names them (`src/lib/audio/spots.ts`). Each was trimmed, faded, and levelled to -22 LUFS mono. Every one is CC0 on its own Freesound page.
+
+| File                | Source                                                                               | Author        | License |
+| ------------------- | ------------------------------------------------------------------------------------ | ------------- | ------- |
+| `spots/creak.mp3`   | [Door - Creak.wav](https://freesound.org/people/JarredGibb/sounds/219499/)           | JarredGibb    | CC0-1.0 |
+| `spots/knock.mp3`   | [door_knock.wav](https://freesound.org/people/wjtaylor/sounds/268500/)               | wjtaylor      | CC0-1.0 |
+| `spots/bell.mp3`    | [Old Church Bell.wav](https://freesound.org/people/dsp9000/sounds/76405/)            | dsp9000       | CC0-1.0 |
+| `spots/clock.mp3`   | [Church Clock Strikes 1.wav](https://freesound.org/people/JarredGibb/sounds/219047/) | JarredGibb    | CC0-1.0 |
+| `spots/dog.mp3`     | [Dog_Barking.wav](https://freesound.org/people/ken788/sounds/386766/)                | ken788        | CC0-1.0 |
+| `spots/glass.mp3`   | [Glass Break](https://freesound.org/people/avrahamy/sounds/141563/)                  | avrahamy      | CC0-1.0 |
+| `spots/owl.mp3`     | [Owl Hoot](https://freesound.org/people/Breviceps/sounds/465697/)                    | Breviceps     | CC0-1.0 |
+| `spots/wolf.mp3`    | [Howl of the night](https://freesound.org/people/kiwisarecool/sounds/203342/)        | kiwisarecool  | CC0-1.0 |
+| `spots/horse.mp3`   | [horse neigh shortened.wav](https://freesound.org/people/shadoWisp/sounds/269571/)   | shadoWisp     | CC0-1.0 |
+| `spots/crow.mp3`    | [crow.wav](https://freesound.org/people/nigelcoop/sounds/75162/)                     | nigelcoop     | CC0-1.0 |
+| `spots/slam.mp3`    | [door_close](https://freesound.org/people/wjtaylor/sounds/266682/)                   | wjtaylor      | CC0-1.0 |
+| `spots/cat.mp3`     | [cat meow](https://freesound.org/people/tuberatanka/sounds/110011/)                  | tuberatanka   | CC0-1.0 |
+| `spots/rooster.mp3` | [Rooster Crow 1](https://freesound.org/people/BenjaminNelan/sounds/435508/)          | BenjaminNelan | CC0-1.0 |
+
 ## Media
 
 No image, audio, video, or font files are stored in the repository (no `public/` directory). Everything below is original work made for this project and released under the project's MIT license.

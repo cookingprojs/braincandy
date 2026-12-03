@@ -14,6 +14,10 @@ const engine = () => (shared ??= new AmbientEngine());
 
 /** Plays a cue if sound is on (including the moment it is turned on); otherwise nothing. */
 export const playCue = (sting: Sting) => engine().cue(sting);
+/** A single sound the paragraph names; quiet when scene sound is off. */
+export const playSpot = (file: string) => engine().spot(file);
+/** How hard it rains in the text just read. */
+export const setWeatherLevel = (level: number) => engine().setWeatherLevel(level);
 
 /** Holds the scene sound back while the opening sting plays alone. */
 export const holdSceneSound = (seconds: number) => engine().holdFor(seconds);
