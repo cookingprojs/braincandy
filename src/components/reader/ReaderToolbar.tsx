@@ -12,6 +12,8 @@ import {
   Volume2,
   VolumeX,
 } from "@/components/brand/icons";
+import type { ReaderLayout } from "@/lib/reading/settings";
+import { ModeWheel } from "./ModeWheel";
 import styles from "./Reader.module.css";
 
 interface ReaderToolbarProps {
@@ -40,6 +42,8 @@ interface ReaderToolbarProps {
   onFollow: () => void;
   onSound: () => void;
   onSettings: () => void;
+  layout: ReaderLayout;
+  onLayout: (layout: ReaderLayout) => void;
 }
 
 /**
@@ -67,6 +71,8 @@ export function ReaderToolbar({
   onFollow,
   onSound,
   onSettings,
+  layout,
+  onLayout,
 }: ReaderToolbarProps) {
   return (
     <header className={`${styles.toolbar} ${hidden ? styles.toolbarHidden : ""}`}>
@@ -157,6 +163,7 @@ export function ReaderToolbar({
       >
         {soundOn ? <Volume2 aria-hidden="true" size={20} /> : <VolumeX aria-hidden="true" size={20} />}
       </button>
+      <ModeWheel layout={layout} onChange={onLayout} />
       <button
         type="button"
         className={styles.toolButton}

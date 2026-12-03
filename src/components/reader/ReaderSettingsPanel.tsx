@@ -426,7 +426,17 @@ export function ReaderSettingsPanel({
         limits={LIMITS.soundVolume}
         onChange={(soundVolume) => updateSettings({ soundVolume })}
       />
-      {fullscreen.supported ? <Toggle label="Full screen" on={fullscreen.active} onChange={fullscreen.toggle} /> : null}
+      {fullscreen.supported ? (
+        <Toggle
+          label="Full screen"
+          on={fullscreen.active}
+          onChange={(on) => {
+            // The choice is remembered: the reader opens in full screen next time, or not.
+            updateSettings({ fullScreen: on });
+            fullscreen.toggle();
+          }}
+        />
+      ) : null}
       <Toggle
         label="Opening sting"
         on={settings.openingSting}
