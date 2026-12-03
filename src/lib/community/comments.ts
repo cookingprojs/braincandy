@@ -10,6 +10,8 @@ export interface CommentView {
   id: string;
   parentId: string | null;
   name: string;
+  /** Reached the Candy Crown in Trick or Treat. */
+  crown: boolean;
   text: string;
   spoiler: boolean;
   createdAt: number;
@@ -51,6 +53,7 @@ export async function listComments(bookId: string, visitor: string | null): Prom
     id: String(r.id),
     parentId: r.parent_id ? String(r.parent_id) : null,
     name: String(r.display_name),
+    crown: Number(r.crown ?? 0) === 1,
     text: String(r.text),
     spoiler: Number(r.spoiler) === 1,
     createdAt: Number(r.created_at),
@@ -88,8 +91,8 @@ export async function addComment(bookId: string, visitor: string, input: Comment
   await client.batch(
     [
       {
-        sql: `INSERT INTO comments (id, book_id, parent_id, user_id, display_name, text, spoiler, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        args: [id, bookId, parentId, visitor, input.name, input.text, input.spoiler ? 1 : 0, now],
+        sql: `INSERT INTO comments (id, book_id, parent_id, user_id, display_name, crown, text, spoiler, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [id, bookId, parentId, visitor, input.name, input.crown ? 1 : 0, input.text, input.spoiler ? 1 : 0, now],
       },
       { sql: `UPDATE books SET comment_count = comment_count + 1 WHERE id = ?`, args: [bookId] },
     ],
@@ -101,6 +104,7 @@ export async function addComment(bookId: string, visitor: string, input: Comment
       id,
       parentId,
       name: input.name,
+      crown: input.crown,
       text: input.text,
       spoiler: input.spoiler,
       createdAt: now,

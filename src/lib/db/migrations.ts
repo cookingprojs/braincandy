@@ -21,4 +21,9 @@ export const MIGRATIONS: Migration[] = [
       `CREATE INDEX IF NOT EXISTS comments_thread ON comments(book_id, parent_id, created_at)`,
     ],
   },
+  {
+    id: "2026-12-03-comment-crown",
+    // Readers who reached the Candy Crown show a crown next to their name.
+    statements: [`ALTER TABLE comments ADD COLUMN crown INTEGER NOT NULL DEFAULT 0`],
+  },
 ];
