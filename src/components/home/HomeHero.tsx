@@ -1,24 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BookActions } from "@/components/community/BookActions";
 import { TrailerPlayer } from "@/components/trailer/TrailerPlayer";
 import { loadTrailer } from "@/components/trailer/useTrailer";
 import type { FeedBook } from "@/components/discover/types";
 import { prefetchOpening } from "@/lib/reading/prefetch";
 import type { ThemeLook } from "@/lib/themes/themes";
+import { useShelfFocus } from "./shelfFocus";
 import styles from "./HomeHero.module.css";
 
 /**
  * The featured area at the top of the desktop home. The featured book's trailer plays; when
  * it ends (and autoplay is on) the next featured book's trailer starts. The reader can pause,
- * turn autoplay off, or pick a book directly.
+ * turn autoplay off, or pick a book directly. It pauses while a shelf trailer plays or when
+ * it is scrolled out of view, so only one trailer plays (and is heard) at a time.
  */
 export function HomeHero({ books, look }: { books: FeedBook[]; look: ThemeLook }) {
   const [current, setCurrent] = useState(0);
   const book = books[current];
   const next = useCallback(() => setCurrent((i) => (books.length > 1 ? (i + 1) % books.length : i)), [books.length]);
+  const shelfPlaying = useShelfFocus() !== null;
+  const box = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(true);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)), {
+      threshold: 0.35,
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Every featured trailer loads up front, so switching between them never waits.
   useEffect(() => {
@@ -33,9 +47,16 @@ export function HomeHero({ books, look }: { books: FeedBook[]; look: ThemeLook }
   const title = book.title.split(/[;:]/)[0];
 
   return (
-    <section className={styles.hero} aria-roledescription="carousel" aria-label="Featured books">
+    <section ref={box} className={styles.hero} aria-roledescription="carousel" aria-label="Featured books">
       <div className={styles.media} key={book.id}>
-        <TrailerPlayer key={book.id} book={book} look={look} variant="hero" active onEnded={next} />
+        <TrailerPlayer
+          key={book.id}
+          book={book}
+          look={look}
+          variant="hero"
+          active={inView && !shelfPlaying}
+          onEnded={next}
+        />
       </div>
       <div className={styles.info} key={`${book.id}-info`} aria-live="polite">
         <p className={styles.eyebrow}>Featured</p>

@@ -22,7 +22,7 @@ interface TrailerPlayerProps {
    * key when it comes on screen, so each viewing starts from the beginning.
    */
   active: boolean;
-  variant: "card" | "hero";
+  variant: "card" | "hero" | "shelf";
   /** Called when the trailer finishes, so the feed or hero can move on. */
   onEnded?: () => void;
 }

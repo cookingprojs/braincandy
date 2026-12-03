@@ -385,6 +385,11 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Built: a speaker button on every trailer. Once the reader turns it on, each trailer plays its opening scene's atmosphere and music in its genre, and the BrainCandy sting lands with the title card. It stays on for the visit, and only the trailer on screen is heard.
 - Verified in a 1440x900 browser: 0 audio requests before the tap; after it, the hero trailer loaded `wind.mp3` and `ghost-story.mp3` and started both, and 66 synthesized voices of the sting started at the title card.
 
+**2026-12-03, trailers inside the shelf rows.**
+
+- Built: shelf rows stay calm rows of covers. The book a reader scrolls to (or points at with a mouse) opens wider and plays its trailer in place. Only one trailer plays on the page; the featured trailer pauses meanwhile, and a shelf scrolled off screen stops.
+- Verified at 390x844 (touch) and 1440x900 (mouse): after a sideways scroll or a hover, 1 trailer played in the shelf and the hero showed paused; after scrolling the page away, 0 trailers played in the shelf.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
