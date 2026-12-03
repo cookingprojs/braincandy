@@ -183,3 +183,8 @@ a {
     transform: translateY(0.5px) rotate(4deg);
   }
 }
+
+/* Holiday decorations on the stage show only in the Kiroween look. */
+:root:not([data-look="kiroween"]) .bc-holiday {
+  display: none;
+}

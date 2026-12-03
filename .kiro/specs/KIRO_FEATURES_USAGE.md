@@ -413,6 +413,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the first dark threshold called Maid Marian dark. Measuring every cached book showed the ghost and horror titles at 2.5 to 20 dread words per 1,000 and almost everything else under 1.5, so the line moved to 2.5. A self-help text that says "fear" in every paragraph still counted as dark, so books that talk to the reader are never dark.
 - Verified: unit tests for the measures and the score. In the browser, a self-help text added as an own book loaded `room.mp3` and `gymnopedie-no-1.mp3` in scroll and Candy, and Candy showed the study with a fire.
 
+**2026-12-03, scenes that let go, and the holiday on stage.**
+
+- Built: a scene now fades within a few paragraphs once the text stops supporting it, figures act each passage's own words (or a quiet action that fits the place) instead of repeating the last one, and the Kiroween stage gets glowing jack-o'-lanterns, bats, and a cobweb.
+- Challenge: the first decorations were drawn into the scene, which tall phone screens crop at the sides, so the pumpkins vanished in Candy. They now sit in their own layer pinned to the frame's corners.
+- Verified: atmosphere runs on real chapters before and after (Dracula: night 34 blocks became 17 and 4 with breaks; at sea 36 became 18); all unit tests pass; screenshots of Candy and a trailer show the decorations, and a passage about a late train put a train on stage.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

@@ -1,5 +1,6 @@
 import type { AtmosphereId } from "@/lib/scene/mapping";
 import { VARIANT_COUNT, VariantLayers } from "./BackdropVariants";
+import { HolidayDecor } from "./HolidayDecor";
 import styles from "./SceneBackdrop.module.css";
 
 /**
@@ -252,6 +253,7 @@ export function SceneBackdrop({ atmosphere, accent, camera, playing, sky = true,
         )}
       </svg>
       {sky ? <Weather atmosphere={atmosphere} /> : null}
+      <HolidayDecor />
     </div>
   );
 }

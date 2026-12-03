@@ -12,16 +12,22 @@ interface Track {
   evidence: Map<string, { terms: Set<string>; fromBlock: number; best: number }>;
 }
 
+/**
+ * How much of a value's score is left after each block without new evidence. A place or
+ * weather the text stops mentioning fades within about five to seven paragraphs.
+ */
 const DECAY: Record<TrackedCategory, number> = {
-  environment: 0.9,
-  weather: 0.85,
-  time: 0.9,
+  environment: 0.78,
+  weather: 0.72,
+  time: 0.82,
   mood: 0.7,
   action: 0.4,
   cast: 0.5,
 };
 /** A challenger must beat the current value by this factor to replace it. */
 const SWITCH_RATIO = 1.4;
+/** One long description cannot build a scene that lingers: scores stop at this many thresholds. */
+const MAX_SCORE_THRESHOLDS = 3;
 /** Evidence for a value is forgotten once its score decays below this. */
 const FORGET_BELOW = 0.05;
 /** Minimum accumulated score before a value is used at all. */
@@ -60,7 +66,10 @@ function stepTrack(track: Track, category: TrackedCategory, hits: SignalHit[], b
   decay(track, category);
   for (const hit of hits) {
     if (hit.category !== category) continue;
-    track.scores.set(hit.signal, (track.scores.get(hit.signal) ?? 0) + hit.score);
+    track.scores.set(
+      hit.signal,
+      Math.min(THRESHOLD[category] * MAX_SCORE_THRESHOLDS, (track.scores.get(hit.signal) ?? 0) + hit.score),
+    );
     const ev = track.evidence.get(hit.signal) ?? { terms: new Set<string>(), fromBlock: blockIndex, best: 0 };
     hit.terms.forEach((t) => ev.terms.add(t));
     if (hit.score >= ev.best) {
@@ -80,7 +89,8 @@ function stepTrack(track: Track, category: TrackedCategory, hits: SignalHit[], b
     }
   }
   const currentScore = track.current ? (track.scores.get(track.current) ?? 0) : 0;
-  if (track.current && currentScore < THRESHOLD[category] * 0.35) track.current = null;
+  // A value whose support has faded is let go, so the scene returns to neutral.
+  if (track.current && currentScore < THRESHOLD[category] * 0.5) track.current = null;
   if (leader && leaderScore >= THRESHOLD[category]) {
     if (!track.current || (leader !== track.current && leaderScore > currentScore * SWITCH_RATIO)) {
       track.current = leader;
