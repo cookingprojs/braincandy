@@ -1,0 +1,198 @@
+/* The heading's text carries the creature; it never moves the text or takes up room in the line. */
+.host {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+
+.haunt {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--ink-faint, rgba(255, 255, 255, 0.5));
+}
+
+/* Dark creatures carry a faint pale outline, so they show on dark pages and on paper. */
+.body {
+  stroke: rgba(225, 212, 250, 0.75);
+  stroke-width: 0.7;
+}
+
+/* On a thread from above the heading's end, down to about the middle of the letters. */
+.spider {
+  left: calc(100% + 0.2em);
+  top: -0.9em;
+  width: 0.8em;
+  height: 2.4em;
+}
+
+/* From a twig just under the heading's end. */
+.bat {
+  right: -0.4em;
+  top: 88%;
+  width: 2em;
+  height: 1.5em;
+}
+
+/* Peeking over the top of the last letters. */
+.cat {
+  right: 0.1em;
+  bottom: 82%;
+  width: 1.2em;
+  height: 0.8em;
+}
+
+/* Peeking out from behind the start of the heading. */
+.ghost {
+  right: calc(100% - 0.05em);
+  bottom: 0.1em;
+  z-index: -1;
+  width: 1em;
+  height: 1.25em;
+}
+
+/* Strung in the top corner past the heading's end. */
+.web {
+  left: calc(100% - 0.15em);
+  top: -0.45em;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* Sitting on top of the heading's start. */
+.pumpkin {
+  left: -0.1em;
+  bottom: 84%;
+  width: 0.85em;
+  height: 0.78em;
+}
+
+/* The spider climbs up its thread and lets itself down again, swinging a little. */
+.swing {
+  transform-box: view-box;
+  transform-origin: 10px 0;
+  animation: swing 5s ease-in-out infinite;
+}
+
+.drop {
+  animation: drop 9s ease-in-out infinite;
+}
+
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes drop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40%,
+  60% {
+    transform: translateY(-18px);
+  }
+}
+
+/* The bat sways on its twig and stretches its wings now and then. */
+.sway {
+  transform-box: view-box;
+  transform-origin: 20px 4px;
+  animation: swing 4s ease-in-out infinite;
+}
+
+.flap {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: flap 7s ease-in-out infinite;
+}
+
+@keyframes flap {
+  0%,
+  80%,
+  100% {
+    transform: scaleX(0.35);
+  }
+  86%,
+  94% {
+    transform: scaleX(1);
+  }
+}
+
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+.peek {
+  animation: peek 6s ease-in-out infinite;
+}
+
+@keyframes peek {
+  0%,
+  100% {
+    transform: translateX(6px);
+  }
+  30%,
+  70% {
+    transform: translateX(0);
+  }
+}
+
+.crawl {
+  animation: crawl 8s ease-in-out infinite;
+}
+
+@keyframes crawl {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-6px, -6px);
+  }
+}
+
+.glow {
+  animation: glow 2.6s ease-in-out infinite;
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swing,
+  .drop,
+  .sway,
+  .flap,
+  .blink,
+  .peek,
+  .crawl,
+  .glow {
+    animation: none;
+  }
+
+  .flap {
+    transform: scaleX(0.35);
+  }
+}

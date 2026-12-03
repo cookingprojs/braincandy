@@ -2,8 +2,10 @@ import { isPopular } from "@/lib/catalog/popularity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookActions } from "@/components/community/BookActions";
+import { HauntedHeading } from "@/components/brand/HauntedHeading";
 import { BookCover } from "@/components/covers/BookCover";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { OfflineControl } from "@/components/reader/OfflineControl";
 import { getCatalogBook } from "@/lib/catalog/store";
 import { currentTheme } from "@/lib/themes/current";
 import styles from "./page.module.css";
@@ -28,13 +30,23 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           popular={isPopular(book.source, book.popularity)}
         />
         <article className={styles.info}>
-          <h1 className={styles.title}>{title}</h1>
+          <h1 className={styles.title}>
+            <HauntedHeading text={title} haunt="pumpkin" />
+          </h1>
           <p className={styles.author}>{book.author}</p>
           {book.description ? <p className={styles.description}>{book.description}</p> : null}
           <BookActions book={{ id: book.id, title: book.title, author: book.author }} active />
           <Link className={styles.read} href={`/read/${encodeURIComponent(book.id)}`}>
             Start reading
           </Link>
+          <div className={styles.offline}>
+            <OfflineControl
+              book={{ id: book.id, title: book.title, author: book.author, chapterCount: book.chapterCount }}
+            />
+          </div>
+          <h2 className={styles.heading}>
+            <HauntedHeading text="Details" haunt="bat" />
+          </h2>
           <dl className={styles.facts}>
             <div>
               <dt>Length</dt>
