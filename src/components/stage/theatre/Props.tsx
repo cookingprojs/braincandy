@@ -55,6 +55,35 @@ export function SetPiece({ action, start, end }: { action: PerformanceAction; st
     case "kneel":
     case "mourn":
       return <path className={styles.set} d={`M${start - 6} 40h${end - start + 12}`} />;
+    // Quiet scenes get a little place to happen in, beside the cast, never in front of it.
+    case "stand":
+    case "wait": {
+      const x = Math.min(96, end + 9);
+      return (
+        <g>
+          <path className={styles.set} d={`M${x} 40V20M${x - 2.5} 20h5`} />
+          <circle className={`${styles.accent} ${styles.glow}`} cx={x} cy="21.6" r="1.3" />
+        </g>
+      );
+    }
+    case "gaze":
+    case "stargaze": {
+      const x = Math.max(4, start - 10);
+      return <path className={styles.set} d={`M${x} 40V26m0 5l-4-4m4 1l4-5m-4 11l-3-2M${x - 6} 40h12`} />;
+    }
+    case "talk":
+    case "gather":
+      return (
+        <path
+          className={styles.set}
+          d={`M${start - 8} 33h${end - start + 16}M${start - 8} 36.5h${end - start + 16}${Array.from(
+            { length: Math.max(2, Math.round((end - start + 16) / 6)) + 1 },
+            (_, i) => `M${start - 8 + i * 6} 31v9`,
+          ).join("")}`}
+        />
+      );
+    case "umbrella":
+      return <path className={styles.set} d={`M${start - 6} 40.5h5M${end + 2} 40.8h7`} opacity="0.6" />;
     default:
       return null;
   }

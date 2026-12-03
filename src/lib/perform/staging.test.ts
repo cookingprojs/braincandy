@@ -57,4 +57,11 @@ describe("stagePassage", () => {
       }),
     );
   });
+
+  it("varies the quiet staging between plain passages, the same way every time", () => {
+    const plain = "Nothing more was said about it that day.";
+    const actions = new Set(Array.from({ length: 6 }, (_, i) => stagePassage(plain, null, i).performance.action));
+    expect(actions.size).toBeGreaterThan(2);
+    expect(stagePassage(plain, null, 4)).toEqual(stagePassage(plain, null, 4));
+  });
 });

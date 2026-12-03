@@ -20,6 +20,7 @@ import { BookEnd } from "../BookEnd";
 import { keyBelongsElsewhere } from "../input";
 import type { ReaderViewHandle, ReaderViewProps } from "../readerView";
 import { useTicker } from "../useTicker";
+import { hashString } from "@/lib/scene/seed";
 import { Curtains } from "./Curtains";
 import { CandyTutorial, tutorialSeen } from "./CandyTutorial";
 import { useFullscreen } from "../useFullscreen";
@@ -376,6 +377,9 @@ export function PerformView({
   // The passage's own setting when it names one, otherwise the scene's; an empty stage is night.
   const setting = shot?.atmosphere ?? frame?.outputs.atmosphere ?? "none";
   const atmosphere: AtmosphereId = setting !== "none" ? setting : "night";
+  // Which of the setting's places this book shows: fixed per book and chapter, so the stage
+  // does not change on every passage but each book (and each chapter) has its own look.
+  const scenePlace = hashString(`${title}|${chapter?.index ?? 0}`);
   const directed = settings.performFigures ? shot : null;
   const foley = phase === "passages" && playing && directed ? foleyFor(directed) : null;
   useEffect(() => onFoley(foley), [foley, onFoley]);
@@ -422,8 +426,9 @@ export function PerformView({
     >
       {settings.performScenery ? (
         <>
-          <div key={atmosphere} className={styles.scenery}>
+          <div key={`${atmosphere}-${scenePlace}`} className={styles.scenery}>
             <SceneBackdrop
+              variant={scenePlace}
               atmosphere={atmosphere}
               accent={ACCENT}
               camera="drift"

@@ -338,3 +338,26 @@
   border-color: var(--trailer-accent);
   color: var(--trailer-accent);
 }
+
+/* A cut to the next shot: a quick fade, as between shots in a film trailer. */
+.cut {
+  animation: cut 0.6s ease-out both;
+}
+
+/* Fills the frame like the backdrop it holds. */
+div.cut:not(.theatre) {
+  position: absolute;
+  inset: 0;
+}
+
+@keyframes cut {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut {
+    animation: none;
+  }
+}

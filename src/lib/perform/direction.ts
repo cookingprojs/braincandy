@@ -46,7 +46,7 @@ const count = (text: string, mark: string) => text.split(mark).length - 1;
  * @param seed the passage's position, so journeys alternate direction from one passage to the next.
  */
 export function directShot(text: string, frame: SceneFrame | null, seed = 0): Shot {
-  const staging = stagePassage(text, frame);
+  const staging = stagePassage(text, frame, seed);
   const hits = scoreText(text);
   const reasons: SceneReason[] = [...staging.reasons];
   const note = (hit: SignalHit | null) => {

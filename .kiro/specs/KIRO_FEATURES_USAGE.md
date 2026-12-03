@@ -395,6 +395,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Built: readers can attach the audiobook they own to their own book and listen while they read, picking up where they stopped. Any book can have a playlist link: Spotify, Apple Music, YouTube, and SoundCloud play in a small player docked under the page, and other links open in a new tab. BrainCandy's own music steps aside while it plays.
 - Verified in a 390x844 browser: a text book and a 20-second MP3 were added; the audiobook played (2.9 s after 3 s), resumed at 3.1 s after closing and reopening, and a Spotify playlist link opened `open.spotify.com/embed/playlist/…` in the dock. Unit tests cover the link rules (known services, other https links, and refused `http:` and `javascript:` links).
 
+**2026-12-03, more places and more acting.**
+
+- Built: the stage has 20 scenes instead of 9, each book keeps its own, and trailers now cut between places and actions line by line. Quiet passages in Candy get quiet actions that fit the place instead of a figure standing still, and props (a lamp post, a tree, a fence) give those scenes somewhere to happen.
+- Challenge: the first lighthouse and mountain castle were drawn too high and were cropped in wide frames, which show only the lower two thirds of the scene. A gallery page of every scene made this visible; both were moved down. A test sentence about a letter kept choosing "write", so the variety test uses a sentence with no action.
+- Verified: unit tests that every trailer line has a scene with more than one action, and that plain passages vary by passage and stay the same for the same passage. The Dracula trailer now runs through five scenes (snow, storm, snow, night, snow, each with different acting); screenshots of a Frankenstein trailer showed a snowy village with a sledge, a lighthouse at sea, and mountains with a tree.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

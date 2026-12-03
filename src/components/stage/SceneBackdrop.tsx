@@ -1,4 +1,5 @@
 import type { AtmosphereId } from "@/lib/scene/mapping";
+import { VARIANT_COUNT, VariantLayers } from "./BackdropVariants";
 import styles from "./SceneBackdrop.module.css";
 
 /**
@@ -18,6 +19,11 @@ interface SceneBackdropProps {
    * atmosphere layer draws them and lets them emerge over time.
    */
   sky?: boolean;
+  /**
+   * Which of the atmosphere's places to draw (see BackdropVariants). Callers pass a number
+   * derived from the book and chapter, so each book has its own look and keeps it.
+   */
+  variant?: number;
 }
 
 const SKIES: Record<AtmosphereId, [string, string]> = {
@@ -225,7 +231,8 @@ function Weather({ atmosphere }: { atmosphere: AtmosphereId }) {
   return null;
 }
 
-export function SceneBackdrop({ atmosphere, accent, camera, playing, sky = true }: SceneBackdropProps) {
+export function SceneBackdrop({ atmosphere, accent, camera, playing, sky = true, variant = 0 }: SceneBackdropProps) {
+  const place = Math.abs(Math.floor(variant)) % VARIANT_COUNT[atmosphere];
   const [top, bottom] = SKIES[atmosphere];
   return (
     <div
@@ -238,7 +245,11 @@ export function SceneBackdrop({ atmosphere, accent, camera, playing, sky = true 
         viewBox="0 0 100 100"
         preserveAspectRatio="xMidYMax slice"
       >
-        <Layers atmosphere={atmosphere} accent={accent} />
+        {place === 0 ? (
+          <Layers atmosphere={atmosphere} accent={accent} />
+        ) : (
+          <VariantLayers atmosphere={atmosphere} accent={accent} variant={place} />
+        )}
       </svg>
       {sky ? <Weather atmosphere={atmosphere} /> : null}
     </div>
