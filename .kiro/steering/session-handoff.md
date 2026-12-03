@@ -4,6 +4,8 @@ inclusion: always
 
 # Session Handoff (read at the start of every new session)
 
+**Submission status (2026-12-03):** the deadline is December 4, 2026 at 2:00 pm Pacific Time (22:00 UTC). README, MIT `LICENSE`, `ASSETS.md` audit, and the public-repo safety scan are done. Waiting on the owner to approve making the repository public, to record the demo video (script in `KIRO_FEATURES_USAGE.md`), and to submit on Devpost. Check the real date with `date -u` at the start of a session.
+
 Last updated: 2026-11-27 (Perform, staging, atmosphere, sound). Update this file at the end of every session.
 
 ## Where things are
