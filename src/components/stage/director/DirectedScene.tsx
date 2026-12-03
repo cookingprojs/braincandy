@@ -93,6 +93,7 @@ export function DirectedScene({ shot, width, height, playing, ink, accent }: Dir
         emotion={emotion}
         delay={i * 0.37}
         scale={s}
+        bundle={i === 0 && shot.performance.bundle === true}
       />
     );
   });

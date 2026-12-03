@@ -154,5 +154,5 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 16.2 Natural voices named by kind (woman, man), prepared further ahead with no wait between runs, silent when the page is hidden, and used for trailers once downloaded; without one, the device voice only says the title and author
 - [x] 16.3 Mode wheel to switch Scroll, Pages and Candy; full screen by default; double tap for larger text
 - [x] 16.4 Completed row in the Library, a "what would you like to read" box that tailors the home, kid-style covers on kids shelves
-- [ ] 16.5 Cartoon signatures (a bundle on a stick when someone leaves); the gentleman bows facing the reader
+- [x] 16.5 Cartoon signatures (a bundle on a stick when someone leaves); the gentleman bows facing the reader
 

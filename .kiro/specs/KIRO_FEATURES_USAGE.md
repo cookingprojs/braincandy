@@ -461,6 +461,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the planned Kokoro voice could not ship. Its JavaScript library bundles a GPL phonemizer, and in the browser it ran slower than real time on a fast server core. Measuring both before building the interface saved a feature that would have stalled on phones. Piper voices were 4.5 times faster than real time on one thread, and our own dictionary-based phonemizer replaced the GPL one.
 - Verified: in headless Chromium the download showed its progress, then Kristin read scroll mode and Cori read Candy with 0 to 11 ms between sentences, including between passages once the next passage's opening was prepared ahead.
 
+**2026-12-03, round 8: the owner's phone review.**
+
+- Built: a sting that thumps instead of cracking, natural voices named Woman and Man that prepare further ahead, go silent when the page is hidden, and read trailers; a reading-mode wheel; full screen by default; double tap for larger text; a Completed row; a "What would you like to read?" box that reorders the home; picture-book covers on kids' shelves; the cartoon bundle on a stick; and a curtain call facing the reader.
+- Challenge: on Android, `speechSynthesis.pause()` does nothing, so a voice read on after the reader left the browser. Reading now pauses itself when the page is hidden. The sting's crack was measured as energy above 2 kHz and cut by 20 dB.
+- Verified: the trailer's device voice said only "Frankenstein. By Mary Wollstonecraft Shelley."; Candy with a natural voice had 0 to 5 ms between passages; double taps stepped the text 19, 22, 25, 28, 15; "detectives and murder mysteries" put mystery collections first in Picked for you; frames of the gentleman facing the reader through his bow.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

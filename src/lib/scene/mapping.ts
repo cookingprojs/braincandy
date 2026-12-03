@@ -67,6 +67,8 @@ export interface PerformanceSpec {
   items?: ItemId[];
   /** An animal the passage has (a dog, a cat), beside the cast. */
   pet?: PetId;
+  /** Someone is leaving home: the lead walker carries a bundle on a stick, cartoon style. */
+  bundle?: boolean;
 }
 
 export interface SceneOutputs {

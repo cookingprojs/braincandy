@@ -19,4 +19,10 @@ describe("pickPet", () => {
     expect(staged.performance?.pet).toBe("rabbit");
     expect(staged.reasons).toContainEqual({ signal: "pet:rabbit", terms: ["rabbit"], fromBlock: 0 });
   });
+
+  it("gives someone setting off from home a bundle on a stick", () => {
+    const staged = stagePassage("At dawn he set off down the road and walked away from the village.", null, 1);
+    expect(staged.performance?.action).toBe("walk");
+    expect(staged.performance?.bundle).toBe(true);
+  });
 });
