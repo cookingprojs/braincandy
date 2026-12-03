@@ -4,7 +4,8 @@ import { diagnose } from "@/lib/diagnostics";
 import { bookCharacter } from "@/lib/scene/character";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages } from "@/components/brand/icons";
-import { playCue, useAmbientSound } from "@/components/audio/useAmbientSound";
+import { holdSceneSound, playCue, useAmbientSound } from "@/components/audio/useAmbientSound";
+import { playOpeningSting, preloadOpeningSting, STING_SECONDS } from "@/components/audio/openingSting";
 import { useScore } from "@/components/audio/useScore";
 import { useSpeechSupported } from "@/lib/audio/speech";
 import { TranslationContext } from "@/components/translate/TranslationContext";
@@ -33,9 +34,6 @@ import { useReadingProgress } from "./useReadingProgress";
 import { useTreatCredit } from "./useTreatCredit";
 import { MilestoneChip } from "./MilestoneChip";
 import styles from "./Reader.module.css";
-
-/** Turning sound on this soon after the curtains part still plays the opening sting. */
-const OPENING_STING_WINDOW_MS = 6000;
 
 interface ReaderProps {
   bookId: string;
@@ -180,16 +178,17 @@ export function Reader({ bookId, title, author }: ReaderProps) {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
   // The opening sting: as the curtains part, or when sound is turned on while they part.
-  const curtainsOpenedAt = useRef(0);
+  // The opening sting plays as the curtains part, on its own player, whether scene sound is
+  // on or not; only its own switch in Reading settings turns it off. The scene waits for it.
+  const stingOn = settings.openingSting;
+  useEffect(() => {
+    if (performing && stingOn) preloadOpeningSting();
+  }, [performing, stingOn]);
   const onCurtainsOpen = useCallback(() => {
-    curtainsOpenedAt.current = Date.now();
-    playCue("opening");
-  }, []);
-  const toggleSound = () => {
-    const turningOn = !sound.on;
-    sound.toggle();
-    if (turningOn && performing && Date.now() - curtainsOpenedAt.current < OPENING_STING_WINDOW_MS) playCue("opening");
-  };
+    if (!stingOn) return;
+    void playOpeningSting().then((played) => played && holdSceneSound(STING_SECONDS));
+  }, [stingOn]);
+  const toggleSound = () => sound.toggle();
 
   // Switching modes opens the new mode at the current place. Perform moves the place by
   // itself, so follow-along stops there.
@@ -327,7 +326,11 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         ) : null}
         <MilestoneChip milestone={milestone} />
         {panel === "settings" ? (
-          <ReaderSettingsPanel onClose={() => setPanel(null)} hasAudiobook={Boolean(bookAudio.audio)} />
+          <ReaderSettingsPanel
+            onClose={() => setPanel(null)}
+            hasAudiobook={Boolean(bookAudio.audio)}
+            translation={{ on: translating, toggle: toggleTranslation }}
+          />
         ) : null}
         {download?.open ? (
           <TranslationDownloadSheet

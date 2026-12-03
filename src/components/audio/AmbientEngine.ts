@@ -16,9 +16,6 @@ const CUE_LEVEL = 0.6;
  * the sound waits until it has played: atmosphere and music come up only after it.
  */
 const STING_LEVEL = 0.95;
-const STING_HOLD_SECONDS = 5;
-/** The recorded opening sting (see ASSETS.md); the synthesized one plays only if it cannot load. */
-const OPENING_FILE = "/audio/stings/opening.mp3";
 const AFTER_STING_FADE_SECONDS = 2;
 /** A cue that could not play at its moment is dropped after this long. */
 const LATE_CUE_MS = 4000;
@@ -110,8 +107,6 @@ export class AmbientEngine {
       this.cueBus = { level, reverb };
       this.applyVolumes();
     }
-    // Ready before the curtains part, so the sting is never late.
-    void this.load(OPENING_FILE);
     if (this.hidden) return;
     await this.ctx.resume();
     const now = this.ctx.currentTime;
@@ -243,24 +238,10 @@ export class AmbientEngine {
     // Each cue gets its own input, released when it has rung out. The opening sting plays
     // alone on its own louder bus; everything else waits, then fades in after it.
     const input = ctx.createGain();
-    if (sting === "opening" && this.stingBus && this.gate) {
-      input.connect(this.stingBus);
-      this.gate.gain.cancelScheduledValues(now);
-      this.gate.gain.setValueAtTime(0, now);
-      this.gate.gain.setValueAtTime(0, now + STING_HOLD_SECONDS);
-      this.gate.gain.linearRampToValueAtTime(1, now + STING_HOLD_SECONDS + AFTER_STING_FADE_SECONDS);
-    } else input.connect(this.cueBus.level);
+    input.connect(this.cueBus.level);
     const wet = ctx.createGain();
     wet.connect(this.cueBus.reverb);
-    if (sting === "opening") {
-      void this.load(OPENING_FILE).then((buffer) => {
-        if (!buffer || ctx.state === "closed") return playSting(ctx, input, wet, sting);
-        const source = ctx.createBufferSource();
-        source.buffer = buffer;
-        source.connect(input);
-        source.start();
-      });
-    } else playSting(ctx, input, wet, sting);
+    playSting(ctx, input, wet, sting);
     setTimeout(
       () => {
         input.disconnect();
@@ -268,6 +249,20 @@ export class AmbientEngine {
       },
       (STING_SECONDS[sting] + 3) * 1000,
     );
+  }
+
+  /**
+   * The opening sting plays on its own player (openingSting.ts); the scene holds back for
+   * `seconds` and then fades in after it, so the sting is heard alone.
+   */
+  holdFor(seconds: number): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.gate) return;
+    const now = ctx.currentTime;
+    this.gate.gain.cancelScheduledValues(now);
+    this.gate.gain.setValueAtTime(0, now);
+    this.gate.gain.setValueAtTime(0, now + seconds);
+    this.gate.gain.linearRampToValueAtTime(1, now + seconds + AFTER_STING_FADE_SECONDS);
   }
 
   /** Music and atmosphere step back while a voice is reading, and return when it stops. */
