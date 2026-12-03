@@ -1,5 +1,6 @@
 "use client";
 
+import type { BookCharacter } from "@/lib/scene/character";
 import { useEffect, useMemo, useRef } from "react";
 import type { Chapter } from "@/lib/content/types";
 import { pickMusic, type Track } from "@/lib/audio/library";
@@ -19,6 +20,7 @@ export function useScore({
   current,
   lastChapter,
   cue,
+  character,
 }: {
   chapters: Chapter[];
   scenes: ChapterScenes;
@@ -26,13 +28,15 @@ export function useScore({
   /** Index of the book's last chapter, or -1 while the contents are loading. */
   lastChapter: number;
   cue(sting: Sting): void;
+  /** What kind of book this is, so the music fits it. */
+  character: BookCharacter;
 }): { music: Track | null } {
   const scores = useMemo(() => {
     const map = new Map<number, ReturnType<typeof scoreChapter>>();
     for (const chapter of chapters)
-      map.set(chapter.index, scoreChapter(scenes.get(chapter.index) ?? [], chapter.blocks));
+      map.set(chapter.index, scoreChapter(scenes.get(chapter.index) ?? [], chapter.blocks, character));
     return map;
-  }, [chapters, scenes]);
+  }, [chapters, scenes, character]);
 
   const segment = segmentAt(scores.get(current.chapter) ?? [], current.block);
   const mood = segment?.mood ?? null;

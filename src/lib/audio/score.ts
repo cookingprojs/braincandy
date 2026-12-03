@@ -1,3 +1,4 @@
+import { NEUTRAL_CHARACTER, type BookCharacter } from "@/lib/scene/character";
 import type { Block } from "@/lib/content/types";
 import type { SceneFrame } from "@/lib/scene/types";
 import { chapterMood, type MusicMood } from "./library";
@@ -50,12 +51,27 @@ function windowMood(frames: SceneFrame[], at: number): MusicMood {
   return chapterMood(frames.slice(Math.max(0, at - WINDOW / 2), at + WINDOW / 2));
 }
 
-export function scoreChapter(frames: SceneFrame[], blocks: Block[]): ScoreSegment[] {
+/**
+ * Fits a passage's music to the book. "mystery" is the score's fallback when a passage names
+ * no mood, so only dark books keep it; others get calm music. A book that talks to the
+ * reader never gets the dark or night scores.
+ */
+function fitToBook(mood: MusicMood, character: BookCharacter): MusicMood {
+  if (character.expository) return mood === "joy" || mood === "wonder" || mood === "love" ? mood : "calm";
+  if (!character.dark && mood === "mystery") return "calm";
+  return mood;
+}
+
+export function scoreChapter(
+  frames: SceneFrame[],
+  blocks: Block[],
+  character: BookCharacter = NEUTRAL_CHARACTER,
+): ScoreSegment[] {
   if (blocks.length === 0) return [];
-  const overall = chapterMood(frames);
+  const overall = fitToBook(chapterMood(frames), character);
 
   // 1. The mood of each block, then runs of the same mood.
-  const moods = blocks.map((_, i) => (frames.length ? windowMood(frames, i) : overall));
+  const moods = blocks.map((_, i) => (frames.length ? fitToBook(windowMood(frames, i), character) : overall));
   const runs: Array<{ from: number; to: number; mood: MusicMood }> = [];
   moods.forEach((mood, i) => {
     const last = runs.at(-1);

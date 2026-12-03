@@ -1,3 +1,4 @@
+import { NEUTRAL_CHARACTER, type BookCharacter } from "./character";
 import type { Chapter } from "@/lib/content/types";
 import type { BlockPosition } from "@/lib/reading/position";
 import { buildTimeline } from "./timeline";
@@ -11,12 +12,26 @@ export type ChapterScenes = Map<number, SceneFrame[]>;
  * too, its last blocks are the lead, so a scene that continues across a chapter break stays.
  * Pure: the same chapters always give the same scenes.
  */
-export function chapterScenes(chapters: Chapter[]): ChapterScenes {
+/**
+ * A book that talks to the reader (self-help, essays) keeps a calm scene: a quiet room, no
+ * weather or dark places, and no dread, whatever single words its pages use.
+ */
+function calm(frame: SceneFrame): SceneFrame {
+  const mood = frame.state.mood === "dread" || frame.state.mood === "anger" ? "calm" : frame.state.mood;
+  return {
+    ...frame,
+    state: { ...frame.state, mood, weather: null, environment: "indoors" },
+    outputs: { atmosphere: "none", texture: "room", performance: frame.outputs.performance },
+  };
+}
+
+export function chapterScenes(chapters: Chapter[], character: BookCharacter = NEUTRAL_CHARACTER): ChapterScenes {
   const byIndex = new Map(chapters.map((c) => [c.index, c]));
   const scenes: ChapterScenes = new Map();
   for (const chapter of chapters) {
     const lead = byIndex.get(chapter.index - 1)?.blocks ?? [];
-    scenes.set(chapter.index, buildTimeline(chapter.blocks, lead));
+    const frames = buildTimeline(chapter.blocks, lead);
+    scenes.set(chapter.index, character.expository ? frames.map(calm) : frames);
   }
   return scenes;
 }
