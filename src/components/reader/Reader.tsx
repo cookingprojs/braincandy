@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bookmark, BookmarkCheck, Headphones, Highlighter, Languages } from "lucide-react";
 import { useAmbientSound } from "@/components/audio/useAmbientSound";
 import { useSpeechSupported } from "@/lib/audio/speech";
 import { TranslationContext } from "@/components/translate/TranslationContext";
@@ -211,6 +212,48 @@ export function Reader({ bookId, title, author }: ReaderProps) {
         {panel === "settings" ? <ReaderSettingsPanel onClose={() => setPanel(null)} /> : null}
         {panel === "contents" ? (
           <ContentsPanel
+            tools={[
+              {
+                label: marked ? "Bookmarked" : "Bookmark",
+                icon: marked ? (
+                  <BookmarkCheck aria-hidden="true" size={20} />
+                ) : (
+                  <Bookmark aria-hidden="true" size={20} />
+                ),
+                pressed: marked,
+                onClick: toggleBookmark,
+              },
+              ...(!performing && canListen
+                ? [
+                    {
+                      label: "Listen",
+                      icon: <Headphones aria-hidden="true" size={20} />,
+                      pressed: follow.active && follow.narrating,
+                      onClick: follow.active && follow.narrating ? follow.stop : follow.listen,
+                    },
+                  ]
+                : []),
+              ...(!performing
+                ? [
+                    {
+                      label: "Follow along",
+                      icon: <Highlighter aria-hidden="true" size={20} />,
+                      pressed: follow.active,
+                      onClick: follow.active ? follow.stop : follow.start,
+                    },
+                  ]
+                : []),
+              ...(canTranslate
+                ? [
+                    {
+                      label: "Translate",
+                      icon: <Languages aria-hidden="true" size={20} />,
+                      pressed: translating,
+                      onClick: toggleTranslation,
+                    },
+                  ]
+                : []),
+            ]}
             book={{ id: bookId, title, author }}
             contents={contents}
             bookmarks={bookmarks}

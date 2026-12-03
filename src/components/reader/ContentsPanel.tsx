@@ -8,7 +8,16 @@ import type { ContentsEntry } from "./useBookChapters";
 import { OfflineControl } from "./OfflineControl";
 import styles from "./ContentsPanel.module.css";
 
+export interface ReaderTool {
+  label: string;
+  icon: React.ReactNode;
+  pressed: boolean;
+  onClick: () => void;
+}
+
 interface ContentsPanelProps {
+  /** Reading tools that do not fit in the phone toolbar. */
+  tools: ReaderTool[];
   book: { id: string; title: string; author: string };
   contents: ContentsEntry[];
   bookmarks: Bookmark[];
@@ -20,6 +29,7 @@ interface ContentsPanelProps {
 
 /** The book's bookmarks and chapters. Choosing one opens the book there. */
 export function ContentsPanel({
+  tools,
   book,
   contents,
   bookmarks,
@@ -35,7 +45,26 @@ export function ContentsPanel({
   };
 
   return (
-    <ReaderSheet id="reader-contents" title="Contents" closeLabel="Close contents" onClose={onClose}>
+    <ReaderSheet id="reader-contents" title="Menu" closeLabel="Close menu" onClose={onClose}>
+      {tools.length ? (
+        <div className={styles.tools} role="group" aria-label="Reading tools">
+          {tools.map((t) => (
+            <button
+              key={t.label}
+              type="button"
+              className={styles.tool}
+              aria-pressed={t.pressed}
+              onClick={(e) => {
+                t.onClick();
+                closeSheet(e.currentTarget);
+              }}
+            >
+              {t.icon}
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
       <section aria-labelledby="offline-heading">
         <h3 id="offline-heading" className={styles.heading}>
           Offline

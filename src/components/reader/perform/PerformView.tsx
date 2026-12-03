@@ -7,7 +7,7 @@ import { rateForPace, speakSentence, useSpeechSupported } from "@/lib/audio/spee
 import { directShot, foleyFor } from "@/lib/perform/direction";
 import type { FoleyId } from "@/lib/audio/textures";
 import { curtainFrameWidth, passageCapacity, planStage } from "@/lib/perform/plan";
-import { PACE, readingTimeMs } from "@/lib/reading/pace";
+import { clampPace, PACE_STOPS, readingTimeMs } from "@/lib/reading/pace";
 import type { SentencePosition } from "@/lib/reading/position";
 import { LIMITS, updateSettings, useReaderSettings, type CandyRightControl } from "@/lib/reading/settings";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
@@ -248,7 +248,12 @@ export function PerformView({
     const control = side === "left" ? settings.candyLeft : rightControl;
     const ranges = {
       brightness: { ...LIMITS.candyBrightness, value: settings.candyBrightness },
-      speed: { min: PACE.min, max: PACE.max, value: settings.pace },
+      // Speed moves along the pace steps, so slow speeds are as easy to reach as fast ones.
+      speed: {
+        min: 0,
+        max: PACE_STOPS.length - 1,
+        value: PACE_STOPS.indexOf(clampPace(settings.pace) as (typeof PACE_STOPS)[number]),
+      },
       sounds: { ...LIMITS.soundVolume, value: settings.soundVolume },
       music: { ...LIMITS.musicVolume, value: settings.musicVolume },
       narration: { ...LIMITS.narrationVolume, value: settings.narrationVolume },
@@ -257,7 +262,7 @@ export function PerformView({
     const raw = Math.min(r.max, Math.max(r.min, (dragValue.current ?? r.value) + delta * (r.max - r.min)));
     dragValue.current = raw;
     if (control === "brightness") updateSettings({ candyBrightness: raw });
-    else if (control === "speed") updateSettings({ pace: raw });
+    else if (control === "speed") updateSettings({ pace: PACE_STOPS[Math.round(raw)]! });
     else if (control === "narration") updateSettings({ narrationVolume: raw });
     else if (control === "music") updateSettings({ musicVolume: raw });
     else updateSettings({ soundVolume: raw });
@@ -265,8 +270,7 @@ export function PerformView({
     setAdjusting({
       label: side === "left" ? LEFT_LABELS[settings.candyLeft] : RIGHT_LABELS[rightControl],
       level,
-      display:
-        control === "speed" ? `${Math.round(raw / PACE.step) * PACE.step} words/min` : `${Math.round(raw * 100)}%`,
+      display: control === "speed" ? `${PACE_STOPS[Math.round(raw)]} words/min` : `${Math.round(raw * 100)}%`,
     });
   };
 

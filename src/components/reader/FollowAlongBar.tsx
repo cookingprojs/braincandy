@@ -1,7 +1,7 @@
 "use client";
 
 import { Headphones, Minus, Pause, Play, Plus, X } from "lucide-react";
-import { PACE } from "@/lib/reading/pace";
+import { PACE, stepPace } from "@/lib/reading/pace";
 import styles from "./FollowAlongBar.module.css";
 
 interface FollowAlongBarProps {
@@ -44,13 +44,18 @@ export function FollowAlongBar({
         {playing ? <Pause aria-hidden="true" size={22} /> : <Play aria-hidden="true" size={22} />}
       </button>
       <div className={styles.pace}>
-        <button type="button" onClick={() => onPace(pace - PACE.step)} disabled={pace <= PACE.min} aria-label="Slower">
+        <button
+          type="button"
+          onClick={() => onPace(stepPace(pace, -1))}
+          disabled={pace <= PACE.min}
+          aria-label="Slower"
+        >
           <Minus aria-hidden="true" size={18} />
         </button>
         <output aria-live="polite" className={styles.value}>
           {pace} <span>words/min</span>
         </output>
-        <button type="button" onClick={() => onPace(pace + PACE.step)} disabled={pace >= PACE.max} aria-label="Faster">
+        <button type="button" onClick={() => onPace(stepPace(pace, 1))} disabled={pace >= PACE.max} aria-label="Faster">
           <Plus aria-hidden="true" size={18} />
         </button>
       </div>
