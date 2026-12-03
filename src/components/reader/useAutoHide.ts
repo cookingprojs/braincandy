@@ -41,5 +41,8 @@ export function useAutoHide() {
     setHidden((h) => !h);
   }, []);
 
-  return { hidden, onPageTap, show: () => setHidden(false) };
+  /** Shows or hides the toolbar directly, for views that decide it themselves (Candy). */
+  const setVisible = useCallback((visible: boolean) => setHidden(!visible), []);
+
+  return { hidden, onPageTap, show: () => setHidden(false), setVisible };
 }

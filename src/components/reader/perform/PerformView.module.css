@@ -1,7 +1,10 @@
-/* The stage fills the screen. It is always dark, whatever the reading theme, like a theatre. */
+/* The stage fills the screen. It is always dark, whatever the reading theme, like a theatre.
+   Gestures replace buttons, so the browser must not scroll or zoom on drags. */
 .stage {
   position: fixed;
   inset: 0;
+  touch-action: none;
+  user-select: none;
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 30%, #1a1d2e, #07080d 75%);
   color: #f4efe4;
@@ -20,6 +23,13 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(5, 6, 12, 0.55), rgba(5, 6, 12, 0.15) 55%, rgba(5, 6, 12, 0.45));
+}
+
+.scenery,
+.living,
+.cast,
+.textArea {
+  filter: brightness(var(--stage-brightness, 1));
 }
 
 .living {
@@ -82,7 +92,7 @@
 
 .passage {
   max-height: 100%;
-  overflow-y: auto;
+  overflow: hidden;
   padding: var(--space-6);
   border-radius: var(--radius-l);
   background: rgba(8, 10, 18, 0.62);
@@ -121,7 +131,7 @@
 .skip {
   position: absolute;
   right: var(--space-6);
-  bottom: calc(var(--space-6) + 76px);
+  bottom: var(--space-6);
   z-index: 7;
   min-height: 44px;
   padding: 0 var(--space-6);
@@ -134,86 +144,6 @@
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-}
-
-.bar {
-  position: absolute;
-  left: 50%;
-  bottom: max(var(--space-4), env(safe-area-inset-bottom));
-  z-index: 8;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  transform: translateX(-50%);
-  border: 1px solid rgba(244, 239, 228, 0.18);
-  border-radius: 999px;
-  background: rgba(14, 16, 26, 0.82);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  font-family: var(--font-ui);
-  transition:
-    opacity var(--duration-m) var(--ease-soft),
-    transform var(--duration-m) var(--ease-soft);
-}
-
-.barHidden {
-  opacity: 0;
-  transform: translate(-50%, 140%);
-  pointer-events: none;
-}
-
-.bar button {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #f4efe4;
-  cursor: pointer;
-}
-
-.bar button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.bar .main {
-  background: #ff8a4c;
-  color: #1a0d05;
-}
-
-.divider {
-  width: 1px;
-  height: 24px;
-  margin: 0 var(--space-1);
-  background: rgba(244, 239, 228, 0.2);
-}
-
-.pace {
-  min-width: 5.5rem;
-  text-align: center;
-  font-size: 0.9rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.pace span {
-  color: #b9b09d;
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
-@media (max-width: 420px) {
-  .pace span {
-    display: none;
-  }
-
-  .pace {
-    min-width: 2.5rem;
-  }
 }
 
 @keyframes emerge {

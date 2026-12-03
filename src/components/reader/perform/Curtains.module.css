@@ -108,6 +108,22 @@
   opacity: 1;
 }
 
+/* Drawn fully away after the opening: the stage becomes the whole screen. */
+.away .panel {
+  width: 0;
+  transition-duration: 1.2s;
+}
+
+.away .valance {
+  transform: translateY(-110%);
+}
+
+.away .tieback,
+.away .spotlight {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
 /* ---------- Valance ---------- */
 
 .valance {
@@ -120,6 +136,7 @@
   height: clamp(56px, 11vh, 96px);
   background: linear-gradient(180deg, #5a0810, #8a141e);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  transition: transform 1.2s cubic-bezier(0.6, 0, 0.3, 1);
 }
 
 /* Swags: the valance fabric hangs in shallow scallops, edged with gold fringe. */
