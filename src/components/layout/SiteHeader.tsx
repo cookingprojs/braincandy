@@ -1,6 +1,7 @@
 import { Library, Search } from "@/components/brand/icons";
 import Link from "next/link";
 import { CandyIcon } from "@/components/brand/CandyIcon";
+import { GhostLogo } from "@/components/brand/GhostLogo";
 import { HomeLayoutToggle } from "@/components/home/HomeLayoutToggle";
 import { AddOwnBookButton } from "@/components/library/AddOwnBookButton";
 import { currentTheme } from "@/lib/themes/current";
@@ -15,7 +16,10 @@ export async function SiteHeader({ home = false }: { home?: boolean }) {
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.wordmark} aria-label="BrainCandy, discover">
-        Brain<span>Candy</span>
+        <GhostLogo size={34} />
+        <span className={styles.name}>
+          Brain<span>Candy</span>
+        </span>
       </Link>
       <nav className={styles.actions} aria-label="Site">
         {home ? <HomeLayoutToggle className={styles.iconButton} /> : null}

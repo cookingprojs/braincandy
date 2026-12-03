@@ -109,7 +109,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 
 - [x] 12.1 Quick fixes: Start reading centred on the book page; Candy icon controls back at thumb height; sounds can go to zero; every screen opens on the shelf home; paper is the default reading theme and warmer (night light); full trailers for thin openings, with the Popular mark throughout the trailer and on covers; write-up line, Books for Treats inspiration, and building on a phone with Kiro Web
 - [x] 12.2 Ghost tutorial on the stage: the ghost flies to each place and acts out the gesture (up and down on the left for brightness and speed, the right for volume, sideways for passages, a tap in the middle, a jump for double tap), not a box
-- [ ] 12.3 Logo: the friendly ghost mascot holding a Halloween candy, for the header and the app icon
+- [x] 12.3 Logo: the friendly ghost mascot holding a Halloween candy, for the header and the app icon
 - [ ] 12.4 Trailer sound: music and the scene's atmosphere in trailers, off until the reader turns it on, remembered for the visit
 - [ ] 12.5 Shelf rows show covers; the book a reader scrolls to or taps plays its trailer in place, one at a time
 - [ ] 12.6 Kids section for both looks

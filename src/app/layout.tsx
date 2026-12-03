@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "BrainCandy",
   description: "Discover stories through trailers, then read them on a page that comes alive.",
   appleWebApp: { capable: true, title: "BrainCandy", statusBarStyle: "black-translucent" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

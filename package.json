@@ -17,7 +17,8 @@
     "check": "prettier --check . && eslint . && tsc --noEmit && vitest --run",
     "test:e2e": "playwright test",
     "warm": "tsx scripts/warm-catalog.ts",
-    "starter-shelf": "tsx scripts/build-starter-shelf.ts"
+    "starter-shelf": "tsx scripts/build-starter-shelf.ts",
+    "icons": "tsx scripts/build-icons.tsx"
   },
   "dependencies": {
     "@libsql/client": "0.18.0",
