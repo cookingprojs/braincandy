@@ -311,3 +311,11 @@
   height: 20%;
   overflow: visible;
 }
+
+/*
+  Kids' books: the scene's own shapes, lifted into bright picture-book colours. Every fill
+  keeps its hue, so a forest stays green and a window stays golden, just sunnier.
+*/
+.kids .scene {
+  filter: brightness(2.6) saturate(1.8);
+}

@@ -154,7 +154,7 @@ export function ShelfRow({ title, books, look, index, kids = false }: ShelfRowPr
                       theme={theme}
                       size="small"
                       popular={book.popular}
-                      kids={kids}
+                      kids={kids || book.kids}
                     />
                   </Link>
                 )}

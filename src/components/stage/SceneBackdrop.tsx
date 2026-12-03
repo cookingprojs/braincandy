@@ -27,6 +27,8 @@ interface SceneBackdropProps {
   variant?: number;
   /** Holiday decorations, only where they fit (Candy's night scenes in dark books), never in trailers. */
   holiday?: boolean;
+  /** A kids' book: the same scene in bright picture-book colours under a sunny sky. */
+  kids?: boolean;
 }
 
 const SKIES: Record<AtmosphereId, [string, string]> = {
@@ -234,6 +236,9 @@ function Weather({ atmosphere }: { atmosphere: AtmosphereId }) {
   return null;
 }
 
+/** Kids' books play under a bright sky, top to horizon. */
+const KIDS_SKY: [string, string] = ["#6ec6ff", "#ffe9a8"];
+
 export function SceneBackdrop({
   atmosphere,
   accent,
@@ -242,12 +247,13 @@ export function SceneBackdrop({
   sky = true,
   variant = 0,
   holiday = false,
+  kids = false,
 }: SceneBackdropProps) {
   const place = Math.abs(Math.floor(variant)) % VARIANT_COUNT[atmosphere];
-  const [top, bottom] = SKIES[atmosphere];
+  const [top, bottom] = kids ? KIDS_SKY : SKIES[atmosphere];
   return (
     <div
-      className={`${styles.backdrop} ${styles[camera]} ${playing ? styles.playing : ""}`}
+      className={`${styles.backdrop} ${styles[camera]} ${playing ? styles.playing : ""} ${kids ? styles.kids : ""}`}
       style={{ background: `linear-gradient(${top}, ${bottom})` }}
       aria-hidden="true"
     >
@@ -263,7 +269,7 @@ export function SceneBackdrop({
         )}
       </svg>
       {sky ? <Weather atmosphere={atmosphere} /> : null}
-      {holiday ? <HolidayDecor /> : null}
+      {holiday && !kids ? <HolidayDecor /> : null}
     </div>
   );
 }

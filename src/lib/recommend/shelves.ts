@@ -1,5 +1,8 @@
 import type { CatalogBook } from "@/lib/catalog/store";
 import { orderedFeed } from "./feed";
+import { forChildren } from "./children";
+
+export { forChildren };
 
 /**
  * Shelf rows for the desktop home. Rows are built from book data (subjects and length), so
@@ -35,20 +38,7 @@ const SHORT: ShelfRule = {
   matches: (b) => b.wordCount > 0 && b.wordCount < SHORT_READ_WORDS,
 };
 
-/**
- * Books written for children, by their library subjects. "Children -- Fiction" means a book
- * about children (The Turn of the Screw), so only subjects that mean "for children" count.
- */
-const FOR_CHILDREN =
-  /juvenile (fiction|literature|poetry)|children's (literature|stories|poetry|books)|children & young adult|nursery rhymes|picture books|fairy tales/i;
-/** Never on a children's shelf, whatever else the subjects say. */
-const NOT_FOR_CHILDREN = /erotic|sexual|murder|serial killers|torture/i;
 const SPOOKY = /ghost|haunt|witch|halloween|goblin|monster|magic|mystery|fairy|legend|spirit/i;
-
-export function forChildren(book: CatalogBook): boolean {
-  const subjects = book.subjects.join(" ; ");
-  return FOR_CHILDREN.test(subjects) && !NOT_FOR_CHILDREN.test(subjects);
-}
 
 /** The kids' shelf for a theme: spooky-but-friendly at Kiroween, every children's book otherwise. */
 const KIDS: Record<string, ShelfRule> = {

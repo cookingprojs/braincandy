@@ -28,7 +28,7 @@ import { useTrailer } from "./useTrailer";
 import styles from "./TrailerPlayer.module.css";
 
 interface TrailerPlayerProps {
-  book: { id: string; title: string; author: string; popular?: boolean };
+  book: { id: string; title: string; author: string; popular?: boolean; kids?: boolean };
   look: ThemeLook;
   /**
    * True while the trailer is on screen. It plays only then. Parents give the player a new
@@ -60,7 +60,9 @@ type Phase = { kind: "intro" } | { kind: "beat"; index: number } | { kind: "titl
  * lines; each has its own switch (speaker and narrator). It plays only while on screen, and
  * only the trailer being watched is heard. Until the trailer is ready, the cover shows.
  */
-export function TrailerPlayer({ book, look, active, variant, onEnded, kids = false }: TrailerPlayerProps) {
+export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kidsShelf = false }: TrailerPlayerProps) {
+  // A children's book plays in bright picture-book colours, like its cover.
+  const kids = kidsShelf || book.kids === true;
   const { trailer, failed } = useTrailer(book.id, active);
   const autoplay = useAutoplay();
   const [elapsed, setElapsed] = useState(0);
@@ -235,6 +237,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids = fal
           camera={style.cameraMotion}
           playing={playing}
           variant={shot.place}
+          kids={kids}
         />
       </div>
 

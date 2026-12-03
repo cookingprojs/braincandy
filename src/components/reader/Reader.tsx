@@ -42,6 +42,8 @@ interface ReaderProps {
   bookId: string;
   title: string;
   author: string;
+  /** A children's book: the Candy stage plays in bright picture-book colours. */
+  kids?: boolean;
 }
 
 /**
@@ -54,7 +56,7 @@ const DOUBLE_TAP_MS = 320;
 /** Each double tap makes the text this many pixels larger. */
 const TEXT_STEP = 3;
 
-export function Reader({ bookId, title, author }: ReaderProps) {
+export function Reader({ bookId, title, author, kids = false }: ReaderProps) {
   const { chapters, contents, state, storyStart, openAt, openAtStart, appendNext, finished } = useBookChapters(bookId);
   const settings = useReaderSettings();
   const { hidden, onPageTap, setVisible } = useAutoHide();
@@ -359,6 +361,7 @@ export function Reader({ bookId, title, author }: ReaderProps) {
             onFoley={setFoley}
             onCurtainsOpen={onCurtainsOpen}
             sound={{ on: sound.on, toggle: toggleSound }}
+            kids={kids}
             character={character}
           />
         ) : paged ? (
