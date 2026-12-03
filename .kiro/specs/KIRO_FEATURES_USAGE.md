@@ -303,6 +303,11 @@ Powers install globally, not per repository, so there is nothing to commit for t
 - Challenge: checking real catalog descriptions in the database showed they were rarely usable. They were contents lists ("The happy prince.--The nightingale and the rose"), rights notes, summaries repeated twice, sentences about the book rather than the story, or fields cut off mid-sentence ("Dr. Jekyll and Mr."). Each case became a test. When the catalog has nothing usable, the hook is written from the genre and the opening's setting and moods, with dark genres leading with dark moods.
 - Verified in a headless browser on the phone feed: "It begins in the frozen north." and "A dark tale of …" were shown, then the title card, and pausing showed no icon.
 
+**2026-12-03, narration.**
+
+- Built: Listen reads the book aloud with the device's voices while the sentence highlight follows the voice, in scroll, pages, and Candy. Voice and volume are in Reading settings.
+- Verified: unit tests for voice choice and speaking rate. The browser test replaced the speech engine with a stub that records what is spoken: in scroll mode the last spoken sentence was the highlighted one after 8 sentences, and in Candy the passage moved on once its sentences were spoken.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
