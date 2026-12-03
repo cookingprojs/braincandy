@@ -245,6 +245,13 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
         </>
       ) : null}
       <Stepper
+        label="Music volume"
+        value={settings.musicVolume}
+        display={`${Math.round(settings.musicVolume * 100)}%`}
+        limits={LIMITS.musicVolume}
+        onChange={(musicVolume) => updateSettings({ musicVolume })}
+      />
+      <Stepper
         label="Sound volume"
         value={settings.soundVolume}
         display={`${Math.round(settings.soundVolume * 100)}%`}
@@ -252,6 +259,9 @@ export function ReaderSettingsPanel({ onClose }: { onClose: () => void }) {
         onChange={(soundVolume) => updateSettings({ soundVolume })}
       />
       {fullscreen.supported ? <Toggle label="Full screen" on={fullscreen.active} onChange={fullscreen.toggle} /> : null}
+      <p className={styles.credits}>
+        Music by Kevin MacLeod (incompetech.com), CC BY 4.0. Thunder by Gregor Quendel, CC BY 4.0. Other sounds are CC0.
+      </p>
       <button
         type="button"
         className={styles.reset}

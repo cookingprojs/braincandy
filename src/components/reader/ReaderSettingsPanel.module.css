@@ -121,3 +121,9 @@ fieldset.field {
   font: inherit;
   font-size: 0.85rem;
 }
+
+.credits {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+}
