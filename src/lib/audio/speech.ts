@@ -1,6 +1,14 @@
 "use client";
 
 import { diagnose } from "@/lib/diagnostics";
+import {
+  naturalDownloaded,
+  naturalReady,
+  naturalVoiceFor,
+  prepareNaturalVoice,
+  speakNatural,
+  unlockNatural,
+} from "./natural";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -81,6 +89,8 @@ export function useVoices(): SpeechSynthesisVoice[] {
  */
 let unlocked = false;
 export function unlockSpeech(): void {
+  // A natural voice plays through the page's audio, which also needs the tap.
+  unlockNatural();
   if (!speechSupported() || unlocked) return;
   try {
     const silent = new SpeechSynthesisUtterance(" ");
@@ -106,12 +116,27 @@ export interface SpeakOptions {
  * `onBlocked` if the device refuses to speak (it needs a tap first). Returns a function that
  * stops it.
  */
+/**
+ * A natural voice the reader chose, if it is ready. One that was downloaded before starts
+ * loading from the device; until it is ready, the device's own voice reads.
+ */
+function readyNatural(voiceName: string) {
+  const natural = naturalVoiceFor(voiceName);
+  if (!natural) return { natural: null, fallback: voiceName };
+  if (naturalReady(natural.id)) return { natural, fallback: voiceName };
+  if (naturalDownloaded(natural.id)) void prepareNaturalVoice(natural);
+  return { natural: null, fallback: "" };
+}
+
 export function speakSentence(
   text: string,
   options: SpeakOptions,
   onDone: () => void,
   onBlocked?: () => void,
 ): () => void {
+  const { natural, fallback } = readyNatural(options.voiceName);
+  if (natural) return speakNatural([text], options, () => {}, onDone, onBlocked);
+  options = { ...options, voiceName: fallback };
   if (!speechSupported() || !text.trim()) {
     const timer = setTimeout(onDone, 0);
     return () => clearTimeout(timer);
@@ -177,6 +202,9 @@ export function speakSequence(
   onDone: () => void,
   onBlocked?: () => void,
 ): () => void {
+  const { natural, fallback } = readyNatural(options.voiceName);
+  if (natural && texts.length > 0) return speakNatural(texts, options, onSentence, onDone, onBlocked);
+  options = { ...options, voiceName: fallback };
   if (!speechSupported() || texts.length === 0) {
     const timer = setTimeout(onDone, 0);
     return () => clearTimeout(timer);
