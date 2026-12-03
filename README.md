@@ -29,6 +29,7 @@ BrainCandy stitches together the parts of apps people love into one place for re
 - **Scroll** and **Pages** modes (two-page spread on wide screens), with one shared reading position, bookmarks, a Contents panel, reading themes, text and spacing settings, and full screen.
 - **Follow along**: the current sentence is highlighted and moves on at your words-per-minute pace while the page scrolls or turns by itself.
 - **Scene sound and music** in every mode: real recordings of rain on glass, a storm, wind, forest birds, ocean waves, night crickets, a crackling fire, chosen by the scene engine, plus background music chosen by each chapter's mood (Kevin MacLeod, CC BY 4.0). Music, sounds, and narration have separate volumes, and nothing plays until you turn sound on.
+- **Trick or Treat**: a treat for every 500 words you read, milestones, and a shareable profile. Treats are never taken away.
 - **Narration** with the device's own voices: Listen reads aloud while the highlight follows the voice.
 
 ### Candy, the theatrical page

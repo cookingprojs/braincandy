@@ -89,7 +89,7 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [ ] 10.5 Your own books: text and EPUB, stored on the device [R13]
 - [ ] 10.6 Installable app and offline downloads [R14]
 - [ ] 10.7 Translation on the device [R15]
-- [ ] 10.8 Trick or Treat treats and shareable profile [R17]
+- [x] 10.8 Trick or Treat treats and shareable profile [R17]
 - [ ] 10.9 Filters, interest buttons, taste box, dashboard [R18]
 - [ ] 10.10 Notes and highlights [R19]
 - [ ] 7.x Authors and print: deferred after the hackathon
