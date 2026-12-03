@@ -60,7 +60,7 @@ self.onmessage = async (event) => {
       ort ??= await import(message.ortUrl);
       ort.env.wasm.wasmPaths = message.wasmPaths;
       // Where the page is cross-origin isolated, the voice may use two cores.
-      ort.env.wasm.numThreads = self.crossOriginIsolated ? 2 : 1;
+      ort.env.wasm.numThreads = self.crossOriginIsolated ? message.threads || 2 : 1;
       g2p ??= await import(message.g2pUrl);
       const decode = (b) => JSON.parse(new TextDecoder().decode(b));
       const [model, voiceConfig, ...dicts] = await Promise.all([
@@ -81,6 +81,7 @@ self.onmessage = async (event) => {
   if (message.type === "speak") {
     if (!session) return self.postMessage({ type: "audio", id: message.id, audio: null });
     try {
+      const began = performance.now();
       const map = config.phoneme_id_map;
       const ipa = g2p.toEspeak(g2p.phonemize(message.text, lexicon), dialect);
       const parts = [];
@@ -108,7 +109,11 @@ self.onmessage = async (event) => {
         audio.set(p, at);
         at += p.length;
       }
-      self.postMessage({ type: "audio", id: message.id, audio, sampleRate: config.audio.sample_rate }, [audio.buffer]);
+      // How long making it took, for the diagnostics link.
+      const ms = Math.round(performance.now() - began);
+      self.postMessage({ type: "audio", id: message.id, audio, sampleRate: config.audio.sample_rate, ms }, [
+        audio.buffer,
+      ]);
     } catch (error) {
       self.postMessage({ type: "audio", id: message.id, audio: null, reason: String(error) });
     }

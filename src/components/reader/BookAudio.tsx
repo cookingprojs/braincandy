@@ -263,6 +263,8 @@ export function MediaDock({
       ) : null}
       {kind === "playlist" && playlist?.embed ? (
         <iframe
+          // Loads without cookies, so the page can stay cross-origin isolated (see next.config.ts).
+          {...{ credentialless: "" }}
           className={styles.embed}
           src={playlist.embed}
           title={`Your playlist on ${SERVICE_NAMES[playlist.service]}`}
