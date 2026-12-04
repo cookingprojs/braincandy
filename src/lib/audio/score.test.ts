@@ -52,7 +52,9 @@ describe("scoreChapter", () => {
     const dreadBlocks = indexed(Array(14).fill(para(dread)));
     const frames = buildTimeline(dreadBlocks);
     const story = scoreChapter(frames, dreadBlocks).map((s) => s.mood);
-    const guide = scoreChapter(frames, dreadBlocks, { expository: true, dark: false }).map((s) => s.mood);
+    const guide = scoreChapter(frames, dreadBlocks, { expository: true, dark: false, kind: "selfhelp" }).map(
+      (s) => s.mood,
+    );
     expect(story).toContain("dread");
     expect(guide).not.toContain("dread");
     expect(guide.filter(Boolean).every((m) => m === "calm")).toBe(true);

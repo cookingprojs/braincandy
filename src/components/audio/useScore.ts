@@ -21,6 +21,7 @@ export function useScore({
   lastChapter,
   cue,
   character,
+  kids = false,
 }: {
   chapters: Chapter[];
   scenes: ChapterScenes;
@@ -30,6 +31,8 @@ export function useScore({
   cue(sting: Sting): void;
   /** What kind of book this is, so the music fits it. */
   character: BookCharacter;
+  /** A children's book plays the kids' set. */
+  kids?: boolean;
 }): { music: Track | null } {
   const scores = useMemo(() => {
     const map = new Map<number, ReturnType<typeof scoreChapter>>();
@@ -40,7 +43,7 @@ export function useScore({
 
   const segment = segmentAt(scores.get(current.chapter) ?? [], current.block);
   const mood = segment?.mood ?? null;
-  const music = useMemo(() => (mood ? pickMusic(mood, current.chapter) : null), [mood, current.chapter]);
+  const music = useMemo(() => (mood ? pickMusic(mood, current.chapter, kids) : null), [mood, current.chapter, kids]);
 
   // A cue when reading moves forward into a passage that turns the mood.
   const last = useRef<{ chapter: number; from: number } | null>(null);

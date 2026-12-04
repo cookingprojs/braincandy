@@ -557,6 +557,8 @@ export function PerformView({
           <div key={`${atmosphere}-${scenePlace}`} className={`${styles.scenery} ${kids ? styles.kidsScenery : ""}`}>
             <SceneBackdrop
               kids={kids}
+              kind={character.kind}
+              creatures={{ dark: character.dark, dread: frame?.state.mood === "dread" }}
               variant={scenePlace}
               holiday={character.dark && (atmosphere === "night" || atmosphere === "graveyard" || atmosphere === "fog")}
               holidayStage

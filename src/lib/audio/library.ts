@@ -104,6 +104,49 @@ export const MUSIC: Track[] = [
   { id: "midnight-tale", title: "Midnight Tale", file: "/audio/music/midnight-tale.mp3", gain: 0.3, moods: ["night"] },
 ];
 
+/**
+ * The kids' set: playful pieces for children's books, so a picture-book stage never plays a
+ * gothic score. Each mood has its child-sized match: spooky turns mischievous, sad turns gentle.
+ * Kevin MacLeod (incompetech.com), CC BY 4.0. Credits in ASSETS.md.
+ */
+export const KIDS_MUSIC: Track[] = [
+  {
+    id: "kids-fluffing-a-duck",
+    title: "Fluffing a Duck",
+    file: "/audio/music/kids-fluffing-a-duck.mp3",
+    gain: 0.25,
+    moods: ["joy"],
+  },
+  {
+    id: "kids-monkeys-spinning-monkeys",
+    title: "Monkeys Spinning Monkeys",
+    file: "/audio/music/kids-monkeys-spinning-monkeys.mp3",
+    gain: 0.25,
+    moods: ["joy", "wonder"],
+  },
+  {
+    id: "kids-sneaky-snitch",
+    title: "Sneaky Snitch",
+    file: "/audio/music/kids-sneaky-snitch.mp3",
+    gain: 0.25,
+    moods: ["dread", "mystery", "night"],
+  },
+  {
+    id: "kids-carefree",
+    title: "Carefree",
+    file: "/audio/music/kids-carefree.mp3",
+    gain: 0.25,
+    moods: ["calm", "wonder", "love", "snow"],
+  },
+  {
+    id: "kids-wallpaper",
+    title: "Wallpaper",
+    file: "/audio/music/kids-wallpaper.mp3",
+    gain: 0.25,
+    moods: ["sorrow", "calm"],
+  },
+];
+
 /** What a chapter feels like overall: its most frequent mood and setting. */
 export function chapterMood(frames: SceneFrame[]): MusicMood {
   const count = (pick: (f: SceneFrame) => string | null) => {
@@ -134,8 +177,9 @@ export function chapterMood(frames: SceneFrame[]): MusicMood {
  * The track for a chapter. Chapters with the same mood take turns between the matching
  * tracks, so a long book does not repeat one piece every chapter.
  */
-export function pickMusic(mood: MusicMood, chapterIndex: number): Track {
-  const matching = MUSIC.filter((t) => t.moods.includes(mood));
-  const pool = matching.length ? matching : MUSIC;
+export function pickMusic(mood: MusicMood, chapterIndex: number, kids = false): Track {
+  const set = kids ? KIDS_MUSIC : MUSIC;
+  const matching = set.filter((t) => t.moods.includes(mood));
+  const pool = matching.length ? matching : set;
   return pool[chapterIndex % pool.length]!;
 }

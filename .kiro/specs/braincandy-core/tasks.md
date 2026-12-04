@@ -185,3 +185,4 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 19.12 Reading-mode switch shows the current mode; swipe up or down, or tap for the list
 - [x] 19.13 Comedy and tragedy masks where the curtains meet, splitting apart as they open
 - [x] 19.14 Kiroween from Halloween to the end of February; Ramadan and Eid (dates set by hand), Nowruz, and Enkutatash and Meskel
+- [x] 19.15 Stage creatures chosen by scene and book; office and sunrise sets for business and self-help books; a kids' music set

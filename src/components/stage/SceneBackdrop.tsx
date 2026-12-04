@@ -7,6 +7,10 @@ import { CastleHall, Church, Market, Street } from "./PlaceLayers";
 import { HolidayEdges } from "@/components/holidays/HolidayEdges";
 import { useLook } from "@/lib/themes/use-look";
 import { HolidayDecor } from "./HolidayDecor";
+import { KindSet } from "./KindSet";
+import { StageCreatures } from "./StageCreatures";
+import type { BookKind } from "@/lib/scene/character";
+import { stageCreatures } from "@/lib/stage/creatures";
 import styles from "./SceneBackdrop.module.css";
 
 /**
@@ -37,6 +41,13 @@ interface SceneBackdropProps {
   holidayStage?: boolean;
   /** A kids' book: the same scene in bright picture-book colours under a sunny sky. */
   kids?: boolean;
+  /** A business or self-help book plays in its own set (an office, a sunrise) instead of a story's scene. */
+  kind?: BookKind;
+  /**
+   * The Candy stage's creatures (see `stageCreatures`): a dark book's full cast for the setting,
+   * one touch in the Kiroween look. `dread` when the passage is full of it.
+   */
+  creatures?: { dark: boolean; dread: boolean };
 }
 
 const SKIES: Record<AtmosphereId, [string, string]> = {
@@ -272,11 +283,18 @@ export function SceneBackdrop({
   holiday = false,
   holidayStage = false,
   kids = false,
+  kind = "story",
+  creatures,
 }: SceneBackdropProps) {
   const place = Math.abs(Math.floor(variant)) % VARIANT_COUNT[atmosphere];
   const look = useLook();
   const festive = holidayStage && FESTIVE.has(atmosphere);
   const [top, bottom] = kids ? KIDS_SKY : SKIES[atmosphere];
+  const set = !kids && kind !== "story" ? kind : null;
+  const cast =
+    creatures && !set
+      ? stageCreatures(atmosphere, { ...creatures, kiroween: look === "kiroween", kids }).creatures
+      : [];
   return (
     <div
       className={`${styles.backdrop} ${styles[camera]} ${playing ? styles.playing : ""} ${kids ? styles.kids : ""}`}
@@ -299,6 +317,8 @@ export function SceneBackdrop({
       {/* Other holidays dress cozy and night scenes (snow, a fire, a starry night). */}
       {festive && look !== "kiroween" && look !== "everyday" && sky ? <HolidayEdges look={look} stage /> : null}
       {kids ? <KidsDecor playing={playing} atmosphere={atmosphere} /> : null}
+      {set ? <KindSet kind={set} playing={playing} /> : null}
+      {cast.length ? <StageCreatures cast={cast} playing={playing} /> : null}
     </div>
   );
 }

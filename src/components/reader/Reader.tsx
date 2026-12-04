@@ -174,7 +174,15 @@ export function Reader({ bookId, title, author, kids = false }: ReaderProps) {
   // In Perform, the shot on stage adds the sound of what the figures are doing.
   const [foley, setFoley] = useState<FoleyId | null>(null);
   // Music follows the mood of the passage, falls silent at scene breaks, and marks turns.
-  const { music } = useScore({ chapters, scenes, current, lastChapter: contents.length - 1, cue: playCue, character });
+  const { music } = useScore({
+    chapters,
+    scenes,
+    current,
+    lastChapter: contents.length - 1,
+    cue: playCue,
+    character,
+    kids,
+  });
   // The reader's own audiobook or playlist; while it is open, BrainCandy's music steps aside.
   const bookAudio = useBookAudio(bookId, isOwnBook(bookId));
   const [dock, setDock] = useState<DockKind | null>(null);
