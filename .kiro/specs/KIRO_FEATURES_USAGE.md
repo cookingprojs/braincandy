@@ -491,6 +491,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: on submission day Cloudflare refused every call as "allowance used up" while its dashboard showed 0 used. The first recording read an author as "Arthur Conan Doyle 1859-1930 author"; the spoken title line now drops dates and roles.
 - Verified: in headless Chromium the phone feed played The Turn of the Screw's recorded lines in order (8.2 s, 11.1 s, 10.3 s, matching the files), the desktop hero played The Upper Berth in its Workers AI voice, and the voice route served each book's recorded files byte for byte.
 
+**2026-12-04, the studio narrator.**
+
+- Built: book narration recorded ahead of time with Kokoro-82M, one clip per sentence found by a key made from its text, played on the phone with sentences fetched ahead, kept behind, resumed within a sentence, and following chapter jumps; Frankenstein and Middlemarch's opening chapters and the top trailers are recorded in the same voice.
+- Challenge: the owner disliked every voice made on the phone, and Cloudflare was refusing calls. Reading the table of contents aloud would have been tedious, so recording starts at the first story chapter; headings such as "CHAPTER IV." are spoken as "Chapter four." A first-time open had no saved place to prepare from, so preparation follows the reader's place.
+- Verified: in headless Chromium at phone size, sound came 9 ms after Listen, 5 to 7 ms between sentences, Play resumed 0.4 s before where Pause stopped in the same sentence, a chapter jump spoke the new chapter 37 ms after the tap, and Candy swipes spoke within 126 to 137 ms with no new download. Every clip's speaking rate sat between 14 and 17 characters a second, so no words were skipped.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

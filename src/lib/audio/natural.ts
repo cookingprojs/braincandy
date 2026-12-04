@@ -1,5 +1,6 @@
 "use client";
 
+import { prefetchStudio, studioBookOf } from "./studio";
 import { useSyncExternalStore } from "react";
 import { diagnose } from "@/lib/diagnostics";
 
@@ -407,6 +408,9 @@ export function piecesOf(text: string): string[] {
  */
 const tagged = new Map<string, Job[]>();
 export function prepareAhead(voiceName: string, texts: string[], rate: number, tag = ""): void {
+  // Studio narration is recorded already: its clips are fetched ahead instead.
+  const studio = studioBookOf(voiceName);
+  if (studio) return prefetchStudio(studio, texts);
   const natural = naturalVoiceFor(voiceName);
   if (!natural || !naturalReady(natural.id)) return;
   if (tag) tagged.get(tag)?.forEach(release);

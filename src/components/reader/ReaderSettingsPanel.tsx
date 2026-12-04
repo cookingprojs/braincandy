@@ -18,6 +18,8 @@ import {
 import { CandyIcon } from "@/components/brand/CandyIcon";
 import { PACE, stepPace } from "@/lib/reading/pace";
 import { pickVoice, unlockSpeech, useSpeechSupported, useVoices } from "@/lib/audio/speech";
+import { STUDIO_PREFIX, studioAvailable, useNarrator, useStudioBook } from "@/lib/audio/studio";
+import { narratedChapters } from "@/components/covers/media-store";
 import {
   NATURAL_PREFIX,
   NATURAL_VOICES,
@@ -165,6 +167,10 @@ function Section({ title }: { title: string }) {
 }
 
 const noSubscribe = () => () => {};
+/** The narrator list's entry for a book's studio narration. */
+const STUDIO_CHOICE = "studio";
+const studioNote = (chapters: number) =>
+  `Studio narration covers the first ${chapters === 1 ? "chapter" : `${chapters} chapters`} of this book.`;
 /** The "Read in" choice for the book's own text. */
 const ORIGINAL = "original";
 
@@ -219,7 +225,12 @@ export function ReaderSettingsPanel({
 }) {
   const settings = useReaderSettings();
   const fullscreen = useFullscreen();
-  const canSpeak = useSpeechSupported();
+  const deviceSpeech = useSpeechSupported();
+  // A book with studio narration can be read aloud on any device; it needs no device voice.
+  const studioBook = useStudioBook();
+  const hasStudio = studioAvailable(studioBook);
+  const studioOn = useNarrator().startsWith(STUDIO_PREFIX);
+  const canSpeak = deviceSpeech || hasStudio;
   const canTranslate = useTranslationUsable();
   const voices = useVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
   const voice = pickVoice(voices, settings.narrationVoice);
@@ -346,14 +357,21 @@ export function ReaderSettingsPanel({
             <select
               className={styles.select}
               value={
-                settings.narrationVoice === NO_NARRATOR ||
-                (settings.narrationVoice === AUDIOBOOK_NARRATOR && hasAudiobook) ||
-                (naturalVoiceFor(settings.narrationVoice) && canNatural)
-                  ? settings.narrationVoice
-                  : (voice?.name ?? NO_NARRATOR)
+                studioOn
+                  ? STUDIO_CHOICE
+                  : settings.narrationVoice === NO_NARRATOR ||
+                      (settings.narrationVoice === AUDIOBOOK_NARRATOR && hasAudiobook) ||
+                      (naturalVoiceFor(settings.narrationVoice) && canNatural)
+                    ? settings.narrationVoice
+                    : (voice?.name ?? NO_NARRATOR)
               }
-              onChange={(e) => updateSettings({ narrationVoice: e.target.value })}
+              onChange={(e) =>
+                e.target.value === STUDIO_CHOICE
+                  ? updateSettings({ studioNarrator: true, narrationVoice: "" })
+                  : updateSettings({ narrationVoice: e.target.value, studioNarrator: false })
+              }
             >
+              {hasStudio ? <option value={STUDIO_CHOICE}>Studio narrator</option> : null}
               <option value={NO_NARRATOR}>None</option>
               {hasAudiobook ? <option value={AUDIOBOOK_NARRATOR}>Your audiobook</option> : null}
               {canNatural ? (
@@ -365,7 +383,7 @@ export function ReaderSettingsPanel({
                   ))}
                 </optgroup>
               ) : null}
-              {voices.length ? (
+              {deviceSpeech && voices.length ? (
                 <optgroup label="Voices on this device">
                   {voices.map((v) => (
                     <option key={v.name} value={v.name}>
@@ -376,7 +394,11 @@ export function ReaderSettingsPanel({
               ) : null}
             </select>
           </label>
-          {canNatural ? <NaturalVoiceNote narrator={settings.narrationVoice} /> : null}
+          {studioOn && studioBook ? (
+            <p className={styles.note}>{studioNote(narratedChapters(studioBook).length)}</p>
+          ) : canNatural ? (
+            <NaturalVoiceNote narrator={settings.narrationVoice} />
+          ) : null}
           <Stepper
             label="Narration volume"
             value={settings.narrationVolume}

@@ -94,6 +94,17 @@ Downloaded only after the reader chooses a natural voice and agrees to the downl
 | misaki pronunciation dictionaries (`us_gold`, `us_silver`, `gb_gold`, `gb_silver`, hexgrad/misaki)     | jsDelivr from GitHub, pinned commit | Apache-2.0                                                                                                                                                   |
 | Text clean-up rules in `public/voice/g2p.js`, adapted from kokoro.js `normalize_text` (hexgrad/kokoro) | Copied and changed in this repo     | Apache-2.0                                                                                                                                                   |
 
+### Studio narration (recorded ahead of time)
+
+Book narration for the first chapters of a few books, and the voice-over of the trailers at the top of the feeds, were recorded once on the build machine and are stored in the database as MP3 clips (`narration` and `ai_voice` tables). The model and tools below are not shipped; only the audio they made is. Checked 2026-12-04.
+
+| Item                                                                                                    | Source                                    | License                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kokoro-82M v1.0, voice `af_heart` (hexgrad/Kokoro-82M; ONNX export onnx-community/Kokoro-82M-v1.0-ONNX) | https://huggingface.co/hexgrad/Kokoro-82M | Apache-2.0 (weights and voices); trained on public-domain, permissively licensed, and synthetic audio, plus CC BY audio credited on the model card (Koniwa tnc, CC BY 3.0; SIWIS, CC BY 4.0) |
+| Pronunciation: `public/voice/g2p.js` with the misaki dictionaries above                                 | This repo, hexgrad/misaki                 | MIT (our code), Apache-2.0 (dictionaries)                                                                                                                                                    |
+| ONNX Runtime for Node.js 1.22.0 (`onnxruntime-node`), used only to record                               | npm                                       | MIT                                                                                                                                                                                          |
+| LAME MP3 encoder via `lameenc` (Python), used only to encode                                            | PyPI                                      | LGPL (the LAME encoder; a tool only, not shipped or linked into the app)                                                                                                                     |
+
 Not used: kokoro.js, because its `phonemizer` dependency bundles eSpeak NG, which is GPL-3.0.
 
 ## Loaded in the browser on request (opening PDF files)

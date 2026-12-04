@@ -56,4 +56,23 @@ export const MIGRATIONS: Migration[] = [
       )`,
     ],
   },
+  {
+    id: "2026-12-04-narration",
+    // Studio narration: each sentence of a book's first chapters recorded once ahead of time,
+    // found by book, voice, and a key made from the sentence text. Read by primary key. The
+    // small books table says which books and chapters have it, for the media index.
+    statements: [
+      `CREATE TABLE IF NOT EXISTS narration (
+        key TEXT PRIMARY KEY,
+        audio BLOB NOT NULL,
+        created_at INTEGER NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS narration_books (
+        book_id TEXT NOT NULL,
+        voice TEXT NOT NULL,
+        chapters TEXT NOT NULL,
+        PRIMARY KEY (book_id, voice)
+      )`,
+    ],
+  },
 ];

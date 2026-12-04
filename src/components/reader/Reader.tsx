@@ -1,5 +1,6 @@
 "use client";
 
+import { setStudioBook, studioBookOf, useNarrator } from "@/lib/audio/studio";
 import { diagnose } from "@/lib/diagnostics";
 import { bookCharacter } from "@/lib/scene/character";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -177,11 +178,17 @@ export function Reader({ bookId, title, author, kids = false }: ReaderProps) {
   // The reader's own audiobook or playlist; while it is open, BrainCandy's music steps aside.
   const bookAudio = useBookAudio(bookId, isOwnBook(bookId));
   const [dock, setDock] = useState<DockKind | null>(null);
-  // The narrator: a device voice (the default), the reader's own audiobook, or none at all.
-  const narrator = settings.narrationVoice;
+  // The narrator: the book's studio narration where it has one, a voice on the device, the
+  // reader's own audiobook, or none at all.
+  useEffect(() => {
+    setStudioBook(isOwnBook(bookId) ? null : bookId);
+    return () => setStudioBook(null);
+  }, [bookId]);
+  const narrator = useNarrator();
+  const studioNarrator = studioBookOf(narrator) !== null;
   const audiobookNarrator = narrator === AUDIOBOOK_NARRATOR && Boolean(bookAudio.audio);
   const deviceNarrator = narrator !== NO_NARRATOR && narrator !== AUDIOBOOK_NARRATOR;
-  const canListen = audiobookNarrator || (canSpeak && deviceNarrator);
+  const canListen = audiobookNarrator || studioNarrator || (canSpeak && deviceNarrator);
   const listen = () => {
     if (audiobookNarrator) return setDock(dock === "audiobook" ? null : "audiobook");
     if (follow.active && follow.narrating) follow.stop();
@@ -193,7 +200,8 @@ export function Reader({ bookId, title, author, kids = false }: ReaderProps) {
   );
   // A reading voice in any mode: music and atmosphere step back under it.
   const voiceReading =
-    (follow.active && follow.narrating) || (performing && settings.candyNarration && canSpeak && deviceNarrator);
+    (follow.active && follow.narrating) ||
+    (performing && settings.candyNarration && (canSpeak || studioNarrator) && deviceNarrator);
   const sound = useAmbientSound({ texture, music, foley: performing ? foley : null, volumes, ducked: voiceReading });
 
   // The paragraph the reader reaches plays the sound it names (a knock, a bell), once, and
@@ -228,20 +236,27 @@ export function Reader({ bookId, title, author, kids = false }: ReaderProps) {
   const warmedPlace = useRef("");
   useEffect(() => {
     const natural = naturalVoiceFor(narrator);
-    if (!natural || !naturalDownloaded(natural.id) || !target) return;
+    // Studio narration is fetched as the book opens: the first sentences at the reader's place.
+    const studio = studioBookOf(narrator) !== null;
+    // Studio clips are only fetched, so they follow the reader's place as it moves; a voice
+    // made on the phone prepares only where the book opened.
+    const at = studio ? (chapters.length > 0 ? current : null) : target;
+    if ((!studio && (!natural || !naturalDownloaded(natural.id))) || !at) return;
     if (performing && !settings.candyNarration) return;
-    const key = `${bookId}:${target.chapter}:${target.block}`;
+    const key = `${bookId}:${at.chapter}:${at.block}`;
     if (warmedPlace.current === key) return;
-    const start = firstSentenceFrom(chapters, target);
+    const start = firstSentenceFrom(chapters, at);
     if (!start) return;
     warmedPlace.current = key;
     const texts: string[] = [];
-    for (let p: SentencePosition | null = start; p && texts.length < 2; p = nextSentence(chapters, p))
+    for (let p: SentencePosition | null = start; p && texts.length < (studio ? 6 : 2); p = nextSentence(chapters, p))
       texts.push(sentenceAt(chapters, p));
+    if (studio) return prepareAhead(narrator, texts, settings.narrationRate, "opening");
+    if (!natural) return;
     void prepareNaturalVoice(natural).then(
       (ok) => ok && prepareAhead(narrator, texts, settings.narrationRate, "opening"),
     );
-  }, [narrator, target, chapters, bookId, performing, settings.candyNarration, settings.narrationRate]);
+  }, [narrator, target, current, chapters, bookId, performing, settings.candyNarration, settings.narrationRate]);
   // A voice reading aloud pauses with the page (another app, a locked screen) and resumes after.
   useEffect(() => {
     const onVisibility = () => {
@@ -327,12 +342,26 @@ export function Reader({ bookId, title, author, kids = false }: ReaderProps) {
     if (followActive) interrupt();
   }, [followActive, interrupt]);
 
+  // A place chosen from Contents or search: the page goes there, and so does the voice or
+  // the follow-along highlight, once the chapter is loaded.
+  const jump = useRef<BlockPosition | null>(null);
+  const [jumps, setJumps] = useState(0);
   const openPlace = useCallback(
     (place: BlockPosition) => {
-      void openAt(place.chapter).then((ok) => ok && setTarget((t) => ({ ...place, key: (t?.key ?? 0) + 1 })));
+      void openAt(place.chapter).then((ok) => {
+        if (!ok) return;
+        setTarget((t) => ({ ...place, key: (t?.key ?? 0) + 1 }));
+        jump.current = place;
+        setJumps((n) => n + 1);
+      });
     },
     [openAt],
   );
+  const { jumpTo } = follow;
+  useEffect(() => {
+    if (!jump.current) return;
+    if (!followActive || jumpTo(jump.current)) jump.current = null;
+  }, [jumps, chapters, followActive, jumpTo]);
 
   const marked = bookmarks.some((b) => b.chapter === current.chapter && b.block === current.block);
   const toggleBookmark = () => {
