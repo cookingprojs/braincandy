@@ -1,6 +1,7 @@
 import type { CatalogBook } from "@/lib/catalog/store";
 import { orderedFeed } from "./feed";
 import { forChildren } from "./children";
+import { mediaIndex } from "@/lib/ai/index";
 
 export { forChildren };
 
@@ -127,13 +128,18 @@ const RULES: Record<string, ShelfRule[]> = {
 const FEATURED_FROM = 40;
 
 /** A few books from the top of the feed, in a random order, for the hero. */
-export function pickFeatured<T>(books: T[], random: () => number): T[] {
+export function pickFeatured<T extends { id: string }>(
+  books: T[],
+  random: () => number,
+  voiced: Set<string> = new Set(),
+): T[] {
   const pool = books.slice(0, FEATURED_FROM);
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [pool[i], pool[j]] = [pool[j]!, pool[i]!];
   }
-  return pool.slice(0, FEATURED_COUNT);
+  // Trailers with a recorded voice-over lead the hero; the rest follow, still shuffled.
+  return [...pool.filter((b) => voiced.has(b.id)), ...pool.filter((b) => !voiced.has(b.id))].slice(0, FEATURED_COUNT);
 }
 
 export interface HomeLayout {
@@ -150,7 +156,7 @@ export interface HomeLayout {
 export async function homeLayout(themeId: string): Promise<HomeLayout> {
   const books = await orderedFeed(themeId);
   // The featured trailers change on every visit: a fresh pick from the top of the feed.
-  const featured = pickFeatured(books, Math.random);
+  const featured = pickFeatured(books, Math.random, new Set((await mediaIndex()).voiced));
   const chosen = new Set(featured.map((b) => b.id));
   const shelves: Shelf[] = [
     { id: "popular", title: "Popular now", books: books.filter((b) => !chosen.has(b.id)).slice(0, MAX_ROW) },

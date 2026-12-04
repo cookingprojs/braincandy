@@ -65,11 +65,23 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Loads a page and its script files once, so the service worker keeps them and the page
  * also works offline (for example the Library, to find downloads without a connection).
  */
-async function warmPage(path: string): Promise<void> {
+/**
+ * Keeps a page and the app files it needs (scripts and styles) in the downloads cache, which
+ * is never cleared by app updates, so the page opens and works without a connection.
+ */
+async function keepPage(path: string, store: Cache): Promise<void> {
   try {
-    const html = await (await fetch(path)).text();
+    const response = await fetch(path);
+    if (!response.ok) return;
+    const html = await response.clone().text();
+    await store.put(path, response);
     const files = [...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map((m) => m[1]!);
-    await Promise.all([...new Set(files)].map((f) => fetch(f).catch(() => null)));
+    await Promise.all(
+      [...new Set(files)].map(async (f) => {
+        const file = await fetch(f).catch(() => null);
+        if (file?.ok) await store.put(f, file);
+      }),
+    );
   } catch {
     // Best effort: the book itself is already stored.
   }
@@ -100,9 +112,8 @@ export async function downloadBook(
   }
   // The reading page itself, so the book opens offline from the Library.
   const page = `/read/${encodeURIComponent(book.id)}`;
-  const pageResponse = await fetch(page);
-  if (pageResponse.ok) await store.put(page, pageResponse);
-  await warmPage("/library");
+  await keepPage(page, store);
+  await keepPage("/library", store);
   write({
     ...read(),
     [book.id]: { title: book.title, author: book.author, chapters: book.chapterCount, bytes, at: Date.now() },
@@ -125,4 +136,22 @@ export async function removeDownload(bookId: string): Promise<void> {
 export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/**
+ * Downloaded books keep the reading page of the app version they were saved with. Once a
+ * visit, while online and idle, each one's page and app files are saved again, so a book
+ * downloaded before an update still opens offline.
+ */
+export async function refreshDownloadedPages(): Promise<void> {
+  if (typeof caches === "undefined" || !navigator.onLine) return;
+  const KEY = "braincandy:downloads-refreshed";
+  if (sessionStorage.getItem(KEY)) return;
+  sessionStorage.setItem(KEY, "1");
+  const store = await caches.open(CACHE);
+  for (const id of Object.keys(read())) {
+    if (!navigator.onLine) return;
+    await keepPage(`/read/${encodeURIComponent(id)}`, store);
+  }
+  await keepPage("/library", store);
 }

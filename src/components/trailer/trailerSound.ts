@@ -256,8 +256,6 @@ function deviceLine(text: string, style: TrailerStyleId, finish: () => void): ()
  * object URLs. A line the server does not have yet is null, and the device reads instead.
  */
 const lines = new Map<string, Promise<string | null>>();
-/** Books whose trailer has a recorded voice-over. */
-const recorded = new Set<string>();
 export function voiceLine(bookId: string, index: number): Promise<string | null> {
   const key = `${bookId}:${index}`;
   let line = lines.get(key);
@@ -265,28 +263,12 @@ export function voiceLine(bookId: string, index: number): Promise<string | null>
     line = fetch(`/api/books/${encodeURIComponent(bookId)}/trailer/voice/${index}`)
       .then(async (r) => {
         if (!r.ok) return null;
-        if (!recorded.has(bookId)) {
-          recorded.add(bookId);
-          listeners.forEach((n) => n());
-        }
         return URL.createObjectURL(await r.blob());
       })
       .catch(() => null);
     lines.set(key, line);
   }
   return line;
-}
-
-/** Whether this book's trailer has a recorded voice-over (known after its first line loads). */
-export function useRecordedVoice(bookId: string): boolean {
-  return useSyncExternalStore(
-    (notify) => {
-      listeners.add(notify);
-      return () => listeners.delete(notify);
-    },
-    () => recorded.has(bookId),
-    () => false,
-  );
 }
 
 /**

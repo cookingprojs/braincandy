@@ -188,6 +188,9 @@ function startSlot(
       }
       if (m.type === "failed") {
         slot.worker.terminate();
+        // Only a voice the browser has cleared from the device is forgotten (asked again);
+        // anything else is a passing failure, and the voice is tried again next time.
+        if ((m as { reason?: string }).reason?.includes("not-on-device")) forget(voice.id);
         resolve(null);
       }
     };
@@ -216,7 +219,6 @@ export function prepareNaturalVoice(voice: NaturalVoice, download = false): Prom
   loading = startSlot(voice, !download, (share) => setState({ kind: "loading", voice: voice.id, share }))
     .then((first) => {
       if (!first || loadingVoice !== voice.id) {
-        if (!download) forget(voice.id);
         setState(download ? { kind: "failed", voice: voice.id } : { kind: "idle" });
         return false;
       }
@@ -305,10 +307,10 @@ function onAudio(
 }
 
 /**
- * After a quiet minute (nothing heard or being made), the voice lets go of its memory and
+ * After ten quiet minutes (nothing heard or being made), the voice lets go of its memory and
  * cores. It loads again from the device the next time it is needed.
  */
-const IDLE_MS = 60_000;
+const IDLE_MS = 10 * 60_000;
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
 function touch() {
   if (idleTimer) clearTimeout(idleTimer);

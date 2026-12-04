@@ -1,7 +1,7 @@
+import { StartReadingLink } from "@/components/reader/StartReadingLink";
 import { coverThemeFor } from "@/lib/covers/palette";
 import { isPopular } from "@/lib/catalog/popularity";
 import { forChildren } from "@/lib/recommend/shelves";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookActions } from "@/components/community/BookActions";
 import { HauntedHeading } from "@/components/brand/HauntedHeading";
@@ -39,9 +39,9 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           <p className={styles.author}>{book.author}</p>
           {book.description ? <p className={styles.description}>{book.description}</p> : null}
           <BookActions book={{ id: book.id, title: book.title, author: book.author }} active />
-          <Link className={styles.read} href={`/read/${encodeURIComponent(book.id)}`}>
+          <StartReadingLink className={styles.read} bookId={book.id}>
             Start reading
-          </Link>
+          </StartReadingLink>
           <div className={styles.offline}>
             <OfflineControl
               book={{ id: book.id, title: book.title, author: book.author, chapterCount: book.chapterCount }}

@@ -479,6 +479,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: Android ignores vibration that is not tied to a visible event, so thunder is tied to the stage's own lightning strikes. A theme can only have its own books if each book belongs to one theme, so the Christmas and Hanukkah pools were filled before launch. The trailer tests caught "breakfast" being read as a dramatic eating scene.
 - Verified: in headless Chromium, the storm story vibrated with thunder twice and the knock once; the knock and door-slam sounds played once each at their paragraphs; the theme menu switched to Christmas and Hanukkah with their own books first; a test book showed the new places and actions on the Candy stage.
 
+**2026-12-04, round 11: covers on first load, one trailer voice, offline downloads.**
+
+- Built: the server tells each page which books have a painted cover and which trailers are fully recorded, so covers paint on first load; a trailer uses the recorded voice only when every line is recorded, otherwise one device voice for the whole trailer; Start reading and opening a book prepare the first sentences; the natural voice stays ready for 10 minutes; Candy moves on by itself if a voice stalls; downloads keep the reader page and its scripts so downloaded books open offline; six picture-book scenes for kids' books.
+- Challenge: covers were probed one by one and an old cached "not found" hid new paintings until a carousel trailer played; a trailer switched voices mid-way when only some lines were recorded; downloaded books failed offline because the reader's scripts lived in a versioned cache that a new release cleared.
+- Verified: on a desktop home page 100 painted covers were complete on first load with 0 not-found answers, and the hero showed the fully recorded trailer first; a downloaded book opened with the network off; kids' Candy stage showed the night picture-book scene.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

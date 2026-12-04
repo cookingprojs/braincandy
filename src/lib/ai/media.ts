@@ -4,9 +4,12 @@ import { db } from "@/lib/db/client";
 import { forChildren } from "@/lib/recommend/children";
 import { orderedFeed } from "@/lib/recommend/feed";
 import { currentTheme } from "@/lib/themes/current";
-import { ALL_THEMES } from "@/lib/themes/themes";
+import { ALL_THEMES, availableThemes } from "@/lib/themes/themes";
 import { spendBudget } from "@/lib/usage/budget";
 import { aiConfigured, paint, speak } from "./cloudflare";
+import { coverTitle } from "@/lib/covers/title";
+import { TRAILER_VERSION } from "@/lib/trailers/build";
+import { getTrailer } from "@/lib/trailers/store";
 
 /**
  * AI cover paintings and trailer voice-over lines: made once, kept in the database, and
@@ -167,4 +170,47 @@ export async function makeVoice(key: string, text: string): Promise<Uint8Array |
   } catch {
     return null;
   }
+}
+
+/**
+ * Records a whole trailer's voice-over (every line and the title), or nothing: a trailer is
+ * only voiced when all its lines can be made today, so it never changes voice halfway.
+ * Returns how many lines were made.
+ */
+export async function voiceTrailer(book: CatalogBook): Promise<number | "budget" | "exists"> {
+  const trailer = await getTrailer(book.id);
+  if (!trailer) return 0;
+  const lines = [...trailer.beats.map((b) => b.text), `${coverTitle(book.title)}. By ${book.author}.`];
+  const keys = lines.map((_, i) => `${book.id}:${TRAILER_VERSION}:${i}:${TRAILER_SPEAKER}`);
+  const missing = (await Promise.all(keys.map(async (k, i) => ((await storedVoice(k)) ? null : i)))).filter(
+    (i): i is number => i !== null,
+  );
+  if (missing.length === 0) return "exists";
+  let made = 0;
+  for (const i of missing) {
+    const audio = await makeVoice(keys[i]!, lines[i]!.replace(/_/g, ""));
+    if (!audio) return "budget";
+    made++;
+  }
+  return made;
+}
+
+/**
+ * Voices whole trailers from the top of the feed of each theme in season (the books the hero
+ * and first cards show), up to `count` new trailers or until the day's budget runs out.
+ */
+export async function voiceTopTrailers(count: number): Promise<string[]> {
+  const done: string[] = [];
+  const themes = availableThemes();
+  const feeds = await Promise.all(themes.map((t) => orderedFeed(t.id).catch(() => [] as CatalogBook[])));
+  // Alternate between themes, a few books deep, so each theme's hero gets a voiced trailer.
+  const order: CatalogBook[] = [];
+  for (let i = 0; i < 12; i++) for (const feed of feeds) if (feed[i]) order.push(feed[i]!);
+  for (const book of order) {
+    if (done.length >= count || !aiConfigured()) break;
+    const result = await voiceTrailer(book).catch(() => 0);
+    if (result === "budget") break;
+    if (typeof result === "number" && result > 0) done.push(book.id);
+  }
+  return done;
 }

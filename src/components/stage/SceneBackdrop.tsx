@@ -298,7 +298,7 @@ export function SceneBackdrop({
       {holiday && !kids && look === "kiroween" ? <HolidayDecor /> : null}
       {/* Other holidays dress cozy and night scenes (snow, a fire, a starry night). */}
       {festive && look !== "kiroween" && look !== "everyday" && sky ? <HolidayEdges look={look} stage /> : null}
-      {kids ? <KidsDecor playing={playing} /> : null}
+      {kids ? <KidsDecor playing={playing} atmosphere={atmosphere} /> : null}
     </div>
   );
 }

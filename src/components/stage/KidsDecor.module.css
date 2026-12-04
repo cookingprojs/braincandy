@@ -29,6 +29,53 @@
   height: 22%;
 }
 
+.sea {
+  bottom: 18%;
+  height: 8%;
+}
+
+.friends {
+  bottom: 3%;
+  height: auto;
+  aspect-ratio: 100 / 24;
+}
+
+.waves {
+  animation: waves 4s ease-in-out infinite alternate;
+}
+
+.boat {
+  animation: boat 3s ease-in-out infinite alternate;
+}
+
+.twinkle {
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes waves {
+  to {
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes boat {
+  from {
+    transform: translate(0, 0) rotate(-2deg);
+  }
+  to {
+    transform: translate(-3px, 0.6px) rotate(2deg);
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .flowers {
   bottom: 2%;
   height: auto;

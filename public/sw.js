@@ -9,7 +9,7 @@
  * Only same-origin GET requests are handled; everything else goes straight to the network.
  */
 // Bump when a cached file changes in place (sounds are cached first), so phones get the new one.
-const VERSION = "v3";
+const VERSION = "v4";
 const BOOKS = "braincandy-books";
 const STATIC = `braincandy-static-${VERSION}`;
 const PAGES = `braincandy-pages-${VERSION}`;
@@ -38,8 +38,13 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Painted covers never change once made (their address has ?art=1), so they are kept too.
+const isPainting = (url) => /^\/api\/books\/[^/]+\/cover$/.test(url.pathname) && url.searchParams.get("art") === "1";
 const isStatic = (url) =>
-  url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/audio/");
+  url.pathname.startsWith("/_next/static/") ||
+  url.pathname.startsWith("/icons/") ||
+  url.pathname.startsWith("/audio/") ||
+  isPainting(url);
 const isChapter = (url) => /^\/api\/books\/[^/]+\/chapters\/\d+$/.test(url.pathname);
 
 self.addEventListener("fetch", (event) => {
@@ -50,7 +55,8 @@ self.addEventListener("fetch", (event) => {
 
   if (isChapter(url)) {
     event.respondWith(
-      (async () => (await caches.match(request, { cacheName: BOOKS, ignoreSearch: true })) ?? fetch(request))(),
+      (async () =>
+        (await caches.match(request, { cacheName: BOOKS, ignoreSearch: true, ignoreVary: true })) ?? fetch(request))(),
     );
     return;
   }
@@ -58,7 +64,7 @@ self.addEventListener("fetch", (event) => {
   if (isStatic(url)) {
     event.respondWith(
       (async () => {
-        const cached = await caches.match(request);
+        const cached = await caches.match(request, { ignoreVary: true });
         if (cached) return cached;
         const response = await fetch(request);
         // Range responses (partial audio) cannot be cached; full ones are.

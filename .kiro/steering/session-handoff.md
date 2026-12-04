@@ -10,7 +10,9 @@ Round 7 (tasks 15.1 to 15.9, PRs #75 to #79) is merged: a single clean opening s
 
 Rounds 8 to 10 (tasks 16 to 18, PRs #81 to #98) are merged: the mode wheel, full screen by default, double tap for larger text; a Completed row; the feed taste box in the Library (`src/lib/recommend/taste.ts`); kids' picture-book covers and a picture-book stage (`KidsDecor`); opening your own PDF, Word, Markdown, and HTML files (`src/lib/library/import.ts`, pdf.js on request); natural voices that stay quiet when the page is hidden and never download without consent; Cloudflare Workers AI cover paintings and trailer voice lines (`src/lib/ai/`, daily job `/api/cron/covers` at 00:20 UTC, budgets `aiCovers` 140 and `aiVoiceLines` 8; credentials only in Vercel env); haptics (`src/lib/haptics.ts`); spot sounds and rain that builds (`src/lib/audio/spots.ts`); holidays from more cultures with a theme menu (Christmas, Hanukkah, Genna and Timkat, Lunar New Year, Diwali; `src/components/holidays/`); and new stage places and actions (`PlaceLayers.tsx`). Open: the license flip and submission once the owner says go.
 
-Last updated: 2026-12-03 (round 10). Update this file at the end of every session.
+Round 11 (tasks 19.1 to 19.6) is merged: painted covers on first load (`src/lib/ai/index.ts`, `window.__bcMedia`), one voice per trailer, whole trailers recorded first by `/api/cron/covers` (budgets `aiCovers` 90, `aiVoiceLines` 24), Start reading warm-up (`StartReadingLink`), the Candy stall watchdog, offline downloads that keep the reader page (`keepPage` in `src/lib/library/downloads.ts`, service worker v4), and kids' picture-book scenes.
+
+Last updated: 2026-12-04 (round 11). Update this file at the end of every session.
 
 ## Where things are
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { StartReadingLink } from "@/components/reader/StartReadingLink";
+
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { BookActions } from "@/components/community/BookActions";
@@ -161,9 +163,9 @@ export function FeedView({ initial, look }: { initial: FeedResponse; look: Theme
               </p>
               <BookActions book={book} active={Math.abs(index - activeIndex) <= 1} />
               <div className={styles.actions}>
-                <Link className={styles.primary} href={`/read/${encodeURIComponent(book.id)}`}>
+                <StartReadingLink className={styles.primary} bookId={book.id}>
                   Start reading
-                </Link>
+                </StartReadingLink>
                 <Link className={styles.secondary} href={`/book/${encodeURIComponent(book.id)}`}>
                   About this book
                 </Link>

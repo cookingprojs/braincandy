@@ -1,5 +1,7 @@
 "use client";
 
+import { StartReadingLink } from "@/components/reader/StartReadingLink";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookActions } from "@/components/community/BookActions";
@@ -66,9 +68,9 @@ export function HomeHero({ books, look }: { books: FeedBook[]; look: ThemeLook }
         {book.description ? <p className={styles.description}>{book.description}</p> : null}
         <BookActions key={book.id} book={book} active />
         <div className={styles.actions}>
-          <Link className={styles.primary} href={`/read/${encodeURIComponent(book.id)}`}>
+          <StartReadingLink className={styles.primary} bookId={book.id}>
             Start reading
-          </Link>
+          </StartReadingLink>
           <Link className={styles.secondary} href={`/book/${encodeURIComponent(book.id)}`}>
             About this book
           </Link>

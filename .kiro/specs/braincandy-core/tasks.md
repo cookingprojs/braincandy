@@ -169,3 +169,11 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 18.3 Christmas and more holidays from other cultures, chosen from the holiday switch
 - [x] 18.4 New places and more acting on the stage
 
+## Round 11 (owner review before the demo, 2026-12-04)
+
+- [x] 19.1 Painted covers show on first load everywhere (media index from the server), not only after a carousel trailer
+- [x] 19.2 One voice per trailer: recorded only when every line is recorded; whole trailers recorded for the feeds first
+- [x] 19.3 Start reading and opening a book prepare the first sentences; the natural voice stays ready for 10 minutes
+- [x] 19.4 Candy moves on by itself if the voice stalls
+- [x] 19.5 Downloaded books open offline
+- [x] 19.6 Kids' stage scenes: meadow, sea, woods, snow, night, room

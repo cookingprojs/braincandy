@@ -310,6 +310,17 @@ export function PerformView({
     passageKey,
     forward,
   );
+  // With narration, the voice moves the show on. If it never finishes (a voice that stalls
+  // or fails on this device), the show moves on anyway after twice the time it should take.
+  const speakingMs = passage
+    ? Math.max(holdMs, (passage.words / (150 * settings.narrationRate)) * 60_000 * 2 + 8000)
+    : 0;
+  useTicker(
+    phase === "passages" && playing && !showingTutorial && passage !== null && !atEnd && narrating,
+    speakingMs,
+    `${passageKey}|voice`,
+    forward,
+  );
 
   const togglePlaying = useCallback(() => {
     // The tap that plays is when phones allow narration to start.

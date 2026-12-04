@@ -26,7 +26,8 @@ import { loadProgress } from "@/lib/reading/progress";
 import { AUDIOBOOK_NARRATOR, LIMITS, NO_NARRATOR, updateSettings, useReaderSettings } from "@/lib/reading/settings";
 import { useFullscreen } from "./useFullscreen";
 import { BookAudioSection, MediaDock, useBookAudio, type DockKind } from "./BookAudio";
-import { naturalDownloaded, naturalVoiceFor, prepareNaturalVoice } from "@/lib/audio/natural";
+import { naturalDownloaded, naturalVoiceFor, prepareAhead, prepareNaturalVoice } from "@/lib/audio/natural";
+import { firstSentenceFrom, nextSentence, sentenceAt, type SentencePosition } from "@/lib/reading/position";
 import { ContentsPanel } from "./ContentsPanel";
 import { SearchPanel } from "./SearchPanel";
 import { isOwnBook } from "@/lib/library/own-books";
@@ -222,6 +223,25 @@ export function Reader({ bookId, title, author, kids = false }: ReaderProps) {
     const natural = naturalVoiceFor(narrator);
     if (natural && naturalDownloaded(natural.id)) void prepareNaturalVoice(natural);
   }, [narrator]);
+  // Once, as the book opens: the first sentences at the reader's place are made, so the
+  // narrator starts at once when Listen (or Candy's narration) begins, and catches up after.
+  const warmedPlace = useRef("");
+  useEffect(() => {
+    const natural = naturalVoiceFor(narrator);
+    if (!natural || !naturalDownloaded(natural.id) || !target) return;
+    if (performing && !settings.candyNarration) return;
+    const key = `${bookId}:${target.chapter}:${target.block}`;
+    if (warmedPlace.current === key) return;
+    const start = firstSentenceFrom(chapters, target);
+    if (!start) return;
+    warmedPlace.current = key;
+    const texts: string[] = [];
+    for (let p: SentencePosition | null = start; p && texts.length < 2; p = nextSentence(chapters, p))
+      texts.push(sentenceAt(chapters, p));
+    void prepareNaturalVoice(natural).then(
+      (ok) => ok && prepareAhead(narrator, texts, settings.narrationRate, "opening"),
+    );
+  }, [narrator, target, chapters, bookId, performing, settings.candyNarration, settings.narrationRate]);
   // A voice reading aloud pauses with the page (another app, a locked screen) and resumes after.
   useEffect(() => {
     const onVisibility = () => {
@@ -381,7 +401,11 @@ export function Reader({ bookId, title, author, kids = false }: ReaderProps) {
 
         {chapters.length === 0 ? (
           <div className={styles.status} role="status">
-            {state === "error" ? "This book is unavailable right now. Please try again shortly." : `Opening ${title}…`}
+            {state === "error"
+              ? typeof navigator !== "undefined" && !navigator.onLine
+                ? "You are offline, and this book is not downloaded. Downloaded books are in your Library."
+                : "This book is unavailable right now. Please try again shortly."
+              : `Opening ${title}…`}
           </div>
         ) : performing ? (
           <PerformView
