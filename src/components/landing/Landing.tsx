@@ -13,14 +13,20 @@ export const DEMO_VIDEO_ID = "";
 const SHOTS = [
   {
     src: "/landing/feed.jpg",
-    alt: "The phone feed: a book trailer playing, with likes, comments and Start reading",
+    alt: "The phone home: a book trailer playing, with likes, comments and Start reading",
     caption: "Trailers lead you to books",
     phone: true,
   },
   {
     src: "/landing/candy.jpg",
-    alt: "Candy mode: a passage of the book on a stage with scenery and stick figures",
+    alt: "Candy mode: a passage of Dracula on a night stage, with a train and its passenger",
     caption: "Candy turns the page into a stage",
+    phone: true,
+  },
+  {
+    src: "/landing/kids.jpg",
+    alt: "A kids' book in Candy: a picture-book playroom with a rainbow, a teddy and the cast",
+    caption: "A picture-book stage for kids",
     phone: true,
   },
   {
@@ -30,8 +36,32 @@ const SHOTS = [
     phone: true,
   },
   {
+    src: "/landing/narrator.jpg",
+    alt: "Reading settings: the narrator list with a natural voice and its Download voice button",
+    caption: "For the best experience, download a natural narrator voice",
+    phone: true,
+  },
+  {
+    src: "/landing/translate.jpg",
+    alt: "Reading settings: Read in, to translate the book into another language",
+    caption: "Read it in your language, in one tap",
+    phone: true,
+  },
+  {
+    src: "/landing/audio.jpg",
+    alt: "The reader's menu: link your own audiobook or playlist to the book",
+    caption: "Bring your own audiobook or playlist",
+    phone: true,
+  },
+  {
+    src: "/landing/comments.jpg",
+    alt: "Comments on a book, with a spoiler checkbox before posting",
+    caption: "Talk it over with other readers, spoilers hidden",
+    phone: true,
+  },
+  {
     src: "/landing/library.jpg",
-    alt: "The Library: Continue reading, your own books with Add your own book, and saved books",
+    alt: "The Library: your own books with Add a book",
     caption: "Bring your own books",
     phone: true,
   },
