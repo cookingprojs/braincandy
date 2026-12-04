@@ -12,8 +12,8 @@ import { budgetReport } from "@/lib/usage/budget";
 export const maxDuration = 300;
 /** Stop starting new paintings after this long, so the run ends within its time. */
 const RUN_MS = 240_000;
-/** Paintings at once: Agnes takes about 15 s each, so three keep the run within its time. */
-const AT_ONCE = 3;
+/** Paintings at once: Agnes allows about ten a minute and takes about 15 s each. */
+const AT_ONCE = 2;
 /** Trailers voiced per day, from the top of each theme in season. */
 const VOICED_TRAILERS = 3;
 
