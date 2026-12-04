@@ -184,3 +184,4 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 19.11 Unreadable text: scan page furniture left out, broken encoding rejected, narrators skip symbol-only sentences
 - [x] 19.12 Reading-mode switch shows the current mode; swipe up or down, or tap for the list
 - [x] 19.13 Comedy and tragedy masks where the curtains meet, splitting apart as they open
+- [x] 19.14 Kiroween from Halloween to the end of February; Ramadan and Eid (dates set by hand), Nowruz, and Enkutatash and Meskel

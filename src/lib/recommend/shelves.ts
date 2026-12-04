@@ -67,6 +67,17 @@ const KIDS: Record<string, ShelfRule> = {
     matches: kidsAbout(/china|chinese|japan|korea|folklore|fairy|dragon/i),
   },
   diwali: { id: "kids", title: "Tales for kids", matches: kidsAbout(/india|hindu|fable|folklore|fairy|jungle/i) },
+  ramadan: {
+    id: "kids",
+    title: "Tales for kids",
+    matches: kidsAbout(/arabian|arab|persia|egypt|folklore|fairy|legend/i),
+  },
+  nowruz: { id: "kids", title: "Tales for kids", matches: kidsAbout(/persia|iran|folklore|fairy|legend|animal/i) },
+  enkutatash: {
+    id: "kids",
+    title: "Tales for kids",
+    matches: kidsAbout(/africa|ethiopia|folklore|fairy|legend|animal/i),
+  },
 };
 
 const RULES: Record<string, ShelfRule[]> = {
@@ -120,6 +131,24 @@ const RULES: Record<string, ShelfRule[]> = {
     { id: "epics", title: "The Ramayana and the Mahabharata", matches: bySubject(/ramayana|mahabharata|epic/i) },
     { id: "india", title: "Tales from India", matches: bySubject(/india|hindu|bengal/i) },
     { id: "fables", title: "Fables and jungle stories", matches: bySubject(/fable|jataka|panchatantra|jungle/i) },
+    SHORT,
+  ],
+  ramadan: [
+    { id: "nights", title: "The Arabian Nights", matches: bySubject(/arabian nights|thousand and one/i) },
+    { id: "lands", title: "Arabia, Persia and Egypt", matches: bySubject(/arab|persia|egypt|turkey|moors/i) },
+    { id: "wisdom", title: "Poets and wisdom", matches: bySubject(/poetry|proverb|rumi|hafiz|khayyam|philosophy/i) },
+    SHORT,
+  ],
+  nowruz: [
+    { id: "persia", title: "Tales from Persia", matches: bySubject(/persia|iran|shahnameh/i) },
+    { id: "poets", title: "Persian poets", matches: bySubject(/khayyam|rumi|hafiz|saadi|poetry/i) },
+    { id: "spring", title: "Spring and gardens", matches: bySubject(/spring|garden|flower|nature/i) },
+    SHORT,
+  ],
+  enkutatash: [
+    { id: "ethiopia", title: "Ethiopia and Abyssinia", matches: bySubject(/ethiopia|abyssinia|abissinia/i) },
+    { id: "africa", title: "Tales from Africa", matches: bySubject(/africa/i) },
+    { id: "legends", title: "Saints and legends", matches: bySubject(/saint|legend|folklore|church/i) },
     SHORT,
   ],
 };

@@ -31,7 +31,7 @@ Start of a new session: read `session-handoff.md` (current state, next steps, wo
 - Trailer comments look like threads, hidden until opened, one reply level, spoiler labels.
 - Authors publish for free, keep full copyright, and the platform takes no commission or royalty. Authors set their own price. Digital and physical. Physical copies use print-on-demand aggregated across authors at a threshold, with a transparent cost split. Checkout is a labeled demo.
 - First run: catalog seeded from free public-domain libraries. Default recommendations are Halloween-themed.
-- Holiday themes: four-month window each. Kiroween theme runs December 1 to March 31. Switched via the dark mode / holiday mood switch.
+- Holiday themes: each in its own yearly window (moon-dated holidays such as Ramadan and Eid are set by hand from a table of dates). Kiroween runs from October 31 to the end of February. Switched via the dark mode / holiday mood switch.
 - First-time guide: bat with brain candy flies in, drops the candy on the switch, skeleton finger points "tap here" until tapped, small dismiss, no audio, reduced-motion fallback.
 - Mascot: friendly ghost inspired by Kiro. Original artwork.
 
