@@ -1,4 +1,10 @@
-.wheel {
+.root {
+  position: relative;
+  display: inline-grid;
+}
+
+/* The circle shows the mode you are in, like a profile picture. */
+.switch {
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -12,62 +18,123 @@
   cursor: pointer;
   touch-action: none;
 }
-
-.wheel:focus-visible {
+.switch:focus-visible {
   outline: 2px solid var(--focus);
 }
-
-/* The cylinder: a ring with three chambers. */
-.drum {
+.face {
   position: relative;
-  width: 38px;
-  height: 38px;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);
-  border-radius: 999px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 10%, transparent) 0 3px, transparent 3.5px);
-  transition: transform 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-
-.chamber {
-  position: absolute;
-  top: 50%;
-  left: 50%;
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  margin: -8px 0 0 -8px;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
   border-radius: 999px;
-  opacity: 0.45;
-  transform: rotate(var(--at)) translateY(-8.5px);
-  transition: opacity 300ms;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
-
-.current {
-  opacity: 1;
-}
-
-.upright {
+.icon {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  transition: transform 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-
-/* The hammer at the top marks the chamber in play. */
-.hammer {
+.inDown {
+  animation: in-down 260ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.inUp {
+  animation: in-up 260ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.outDown {
+  animation: out-down 260ms ease-in forwards;
+}
+.outUp {
+  animation: out-up 260ms ease-in forwards;
+}
+/* Three small marks under the circle: which of the three modes this is. */
+.dots {
   position: absolute;
-  top: 1px;
+  bottom: 0;
   left: 50%;
-  width: 6px;
+  display: flex;
+  gap: 3px;
+  transform: translateX(-50%);
+}
+.dot,
+.dotOn {
+  width: 4px;
   height: 4px;
-  margin-left: -3px;
-  border-radius: 0 0 3px 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.dotOn {
   background: var(--accent);
 }
 
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  min-width: 150px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--bg-raised);
+  color: var(--ink);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.item:hover,
+.item:focus-visible {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.itemOn {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@keyframes in-down {
+  from {
+    transform: translateY(-110%);
+  }
+}
+@keyframes in-up {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes out-down {
+  to {
+    transform: translateY(110%);
+  }
+}
+@keyframes out-up {
+  to {
+    transform: translateY(-110%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .drum,
-  .upright {
-    transition: none;
+  .inDown,
+  .inUp,
+  .outDown,
+  .outUp {
+    animation: none;
+  }
+  .outDown,
+  .outUp {
+    display: none;
   }
 }
