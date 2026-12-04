@@ -1,5 +1,6 @@
 import type { Chapter } from "./types";
 import { countWords } from "./parse/blocks";
+import { encodingErrorsPerThousand } from "./parse/furniture";
 
 export interface QualityReport {
   ok: boolean;
@@ -12,6 +13,8 @@ const MIN_WORDS = 2_000;
 const MIN_CLEAN_WORD_SHARE = 0.85;
 /** Share of words that must be common English function words. Normal English prose is about 0.4. */
 const MIN_ENGLISH_SHARE = 0.18;
+/** Words with broken characters allowed per 1,000 (a stray one in a long book is tolerated). */
+const MAX_ENCODING_ERRORS = 2;
 const ENGLISH_WORDS = new Set(
   "the of and to a in that it was he i his is with as for had you her she not but at on be my by which this have from they all were so me we him one said there an or been would no when what".split(
     " ",
@@ -59,6 +62,8 @@ function samples(blocks: ReadonlyArray<{ text: string }>): string[][] {
 function readabilityProblem(sample: string[]): string | null {
   const clean = sample.filter((w) => /^[\p{L}'’-]+$/u.test(stripPunctuation(w) || "#")).length / sample.length;
   if (clean < MIN_CLEAN_WORD_SHARE) return `text looks garbled (${Math.round(clean * 100)}% clean words)`;
+  // Text decoded with the wrong character set ("Ã©", "â€™") is unreadable for readers and voices.
+  if (encodingErrorsPerThousand(sample) > MAX_ENCODING_ERRORS) return "text has broken characters";
   const english = sample.filter((w) => ENGLISH_WORDS.has(stripPunctuation(w))).length / sample.length;
   if (english < MIN_ENGLISH_SHARE) return "text does not look like English prose";
   return null;
