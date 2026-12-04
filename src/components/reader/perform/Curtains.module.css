@@ -179,6 +179,39 @@
   opacity: 1;
 }
 
+/* ---------- The theatre masks where the curtains meet ---------- */
+
+.mask {
+  position: absolute;
+  top: 30%;
+  z-index: 2;
+  width: clamp(84px, 22vw, 140px);
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+  transition:
+    transform 1.6s cubic-bezier(0.5, 0, 0.3, 1),
+    opacity 1.4s ease 0.4s;
+}
+/* Comedy on the left curtain, tragedy on the right, overlapping across the gap. */
+.comedy {
+  right: calc(clamp(84px, 22vw, 140px) * -0.5);
+  transform: rotate(-12deg);
+  z-index: 3;
+}
+.tragedy {
+  left: calc(clamp(84px, 22vw, 140px) * -0.5);
+  top: calc(30% + 14px);
+  transform: rotate(14deg);
+}
+.open .comedy {
+  transform: translateX(-30%) rotate(-40deg);
+  opacity: 0;
+}
+.open .tragedy {
+  transform: translateX(30%) rotate(40deg);
+  opacity: 0;
+}
+
 @keyframes sway {
   from {
     transform: skewX(0.5deg);
@@ -202,5 +235,14 @@
   .open .left .fabric,
   .open .right .fabric {
     animation: none;
+  }
+
+  .mask {
+    transition: opacity 0.6s ease;
+  }
+
+  .open .comedy,
+  .open .tragedy {
+    transform: none;
   }
 }
