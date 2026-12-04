@@ -180,3 +180,4 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 19.7 Trailers at the top of Kiroween and Everyday recorded ahead of time with the natural voice, one voice per trailer; the spoken title line leaves out authors' dates
 - [x] 19.8 Studio narrator: Frankenstein and Middlemarch's first chapters and the top trailers recorded ahead of time in one studio voice (Kokoro-82M), ready on open, fetched ahead, kept behind, pause and resume within a sentence, voice follows chapter jumps
 - [x] 19.9 Narration decoupled from the passage on screen: one reading runs pages ahead and the stage follows the voice; Dracula and The Red Fairy Book narrated for the demo
+- [x] 19.10 Landing page: creatures, the ghost in a witch's hat, the pull-chain light switch, screenshots, the five judging cards, made for Kiroween 2026
