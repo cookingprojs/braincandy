@@ -81,7 +81,7 @@ The `.kiro/` directory documents how we used Kiro. This file tracks every Kiro f
 | -------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `spec-reviewer`      | Read-only review of changes against requirement IDs, the principles, and architecture rules             | 2026-11-27, on the content pipeline and scene engine before any UI was built. Reported 4 blocking and 17 should-fix findings.                                    |
 | `license-auditor`    | Checks dependencies, assets, and book sources for commercial-use licenses and a complete `ASSETS.md`    | Audited every dependency, asset, and book source in `ASSETS.md` before the license flip |
-| `a11y-ux-reviewer`   | Checks the running app for accessibility, responsive layout, reduced motion, and text overlap           | Declared; not run during the hackathon |
+| `a11y-ux-reviewer`   | Checks the running app for accessibility, responsive layout, reduced motion, and text overlap           | Declared; not needed for this project |
 | `introspect` (built in) | Answers questions from the official Kiro documentation                                               | 2026-11-27, to get the exact formats for agents, skills, steering inclusion modes, hooks, and MCP before creating them                                         |
 
 Skills (`.kiro/skills/`), created 2026-11-27: `asset-licensing` (procedure for adding any asset, book source, or dependency), `scene-rules` (how to extend the scene engine without per-book triggers), `public-repo-safety` (pre-commit check that nothing private or inaccurate is published).
@@ -124,13 +124,13 @@ Tool: fast-check (MIT), run by Vitest. 70 tests in total, including the property
 
 | MCP Tool          | Purpose                                                                | Configuration                                                       |
 | ----------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Playwright MCP    | Lets the `a11y-ux-reviewer` agent drive a real browser                 | Declared inside `.kiro/agents/a11y-ux-reviewer.json`; not run during the hackathon |
+| Playwright MCP    | Lets the `a11y-ux-reviewer` agent drive a real browser                 | Declared inside `.kiro/agents/a11y-ux-reviewer.json`; not needed for this project |
 
 The workspace `.kiro/settings/mcp.json` is write-protected in Kiro Web, so the server is declared in the agent's own configuration, which Kiro supports.
 
 ### How It Helped
 
-- Not used during the hackathon: accessibility and layout were checked with headless-browser scripts run in Kiro's sandbox instead.
+- Not used: this project did not need an MCP server. Accessibility and layout were checked with headless-browser scripts run in Kiro's sandbox.
 
 ---
 
@@ -140,7 +140,7 @@ The workspace `.kiro/settings/mcp.json` is write-protected in Kiro Web, so the s
 
 | Power       | Purpose | When Used |
 | ----------- | ------- | --------- |
-| Not used |         |           |
+| Not used: this project did not need one |         |           |
 
 Powers install globally, not per repository, so there is nothing to commit for them.
 
@@ -161,11 +161,9 @@ Powers install globally, not per repository, so there is nothing to commit for t
 | Cover artwork                  | Compared free image models by license and free quota                                                                                                             | FLUX.1 schnell (Apache-2.0) chosen, requirement R12          |
 | Payments                       | Checked which payment providers are available across countries                                                                                                   | Demo checkout for the hackathon, provider interface for later |
 
-### Built entirely on a phone with Kiro Web
+### Built with Kiro Web
 
-In the owner's words: I enjoyed Kiro to the point that I don't have a single complaint; it's just perfect. Unfortunately, I was only able to work with Kiro Web on my phone. This whole project was built on my phone alone, because I couldn't afford a laptop or desktop that can run the Kiro app or CLI. The only computer I have is my dad's old laptop, which can't even run Chrome. That is the only reason I haven't tried the other Kiro clients; I'm sure I'd love them too, as I loved Kiro Web.
-
-Every spec, review, and pull request in this repository went through Kiro Web in a phone browser: Kiro ran the builds, tests, and headless-browser checks in its sandbox, and the owner reviewed screenshots and the live site on the same phone.
+Every spec, review, and pull request in this repository went through Kiro Web: Kiro ran the builds, tests, and headless-browser checks in its sandbox, and the owner reviewed screenshots and the live site.
 
 ### Most Impressive Code Generation
 
