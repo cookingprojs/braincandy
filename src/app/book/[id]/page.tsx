@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { OfflineControl } from "@/components/reader/OfflineControl";
 import { getCatalogBook } from "@/lib/catalog/store";
 import { currentTheme } from "@/lib/themes/current";
+import { mediaIndex } from "@/lib/ai/index";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,8 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
   const [book, theme] = await Promise.all([getCatalogBook(decodeURIComponent(id)), currentTheme()]);
   if (!book || book.status !== "ready") notFound();
   const title = book.title.split(/[;:]/)[0]!.trim();
+  // AI-made covers are named as such on the book's page.
+  const painted = (await mediaIndex()).covers.includes(book.id);
 
   return (
     <main className={styles.page}>
@@ -66,6 +69,12 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
               <dt>Rights</dt>
               <dd>{book.license}</dd>
             </div>
+            {painted ? (
+              <div>
+                <dt>Cover</dt>
+                <dd>Painted with AI from the book&rsquo;s subjects</dd>
+              </div>
+            ) : null}
             <div>
               <dt>Source</dt>
               <dd>

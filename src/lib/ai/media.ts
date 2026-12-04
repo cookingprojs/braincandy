@@ -7,6 +7,8 @@ import { currentTheme } from "@/lib/themes/current";
 import { ALL_THEMES, availableThemes } from "@/lib/themes/themes";
 import { spendBudget } from "@/lib/usage/budget";
 import { aiConfigured, paint, speak } from "./cloudflare";
+import { agnesConfigured, paintWithAgnes } from "./agnes";
+import { decodePng } from "./png";
 import { spokenTitleLine } from "@/lib/covers/title";
 import { TRAILER_VERSION } from "@/lib/trailers/build";
 import { getTrailer } from "@/lib/trailers/store";
@@ -27,23 +29,38 @@ export async function storedCover(bookId: string): Promise<Uint8Array | null> {
   return row?.image ? new Uint8Array(row.image as ArrayBuffer) : null;
 }
 
-/** Halves the painting with a box filter and saves it as a smaller JPEG. */
-export function shrinkJpeg(bytes: Uint8Array, size = COVER_SIZE, quality = COVER_QUALITY): Uint8Array {
-  const image = jpeg.decode(bytes, { useTArray: true, maxMemoryUsageInMB: 64 });
-  const scale = Math.max(1, Math.floor(image.width / size));
-  const width = Math.floor(image.width / scale);
-  const height = Math.floor(image.height / scale);
+/** Shrinks RGBA pixels to at most `size` wide (averaging each output pixel's area) and saves a JPEG. */
+export function shrinkPixels(
+  image: { width: number; height: number; data: Uint8Array },
+  size = COVER_SIZE,
+  quality = COVER_QUALITY,
+): Uint8Array {
+  const scale = Math.max(1, image.width / size);
+  const width = Math.round(image.width / scale);
+  const height = Math.round(image.height / scale);
   const out = new Uint8Array(width * height * 4);
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
+  for (let y = 0; y < height; y++) {
+    const y0 = Math.floor(y * scale);
+    const y1 = Math.max(y0 + 1, Math.min(image.height, Math.floor((y + 1) * scale)));
+    for (let x = 0; x < width; x++) {
+      const x0 = Math.floor(x * scale);
+      const x1 = Math.max(x0 + 1, Math.min(image.width, Math.floor((x + 1) * scale)));
+      const n = (y1 - y0) * (x1 - x0);
       for (let c = 0; c < 4; c++) {
         let sum = 0;
-        for (let dy = 0; dy < scale; dy++)
-          for (let dx = 0; dx < scale; dx++)
-            sum += image.data[((y * scale + dy) * image.width + x * scale + dx) * 4 + c]!;
-        out[(y * width + x) * 4 + c] = sum / (scale * scale);
+        for (let sy = y0; sy < y1; sy++)
+          for (let sx = x0; sx < x1; sx++) sum += image.data[(sy * image.width + sx) * 4 + c]!;
+        out[(y * width + x) * 4 + c] = sum / n;
       }
+    }
+  }
   return new Uint8Array(jpeg.encode({ data: out, width, height }, quality).data);
+}
+
+/** Shrinks a JPEG painting (Workers AI) to a smaller JPEG. */
+export function shrinkJpeg(bytes: Uint8Array, size = COVER_SIZE, quality = COVER_QUALITY): Uint8Array {
+  const image = jpeg.decode(bytes, { useTArray: true, maxMemoryUsageInMB: 64 });
+  return shrinkPixels({ width: image.width, height: image.height, data: image.data }, size, quality);
 }
 
 /** Words that would tempt the model to paint lettering, and the book's own title and author. */
@@ -82,9 +99,58 @@ export function coverPrompt(book: CatalogBook): string {
   const kids = forChildren(book);
   const style = kids
     ? "bright, friendly children's illustration, soft rounded shapes, cheerful colours, gentle and not scary"
-    : "atmospheric painted illustration, cinematic lighting, rich muted colours with one warm accent, painterly brush texture";
+    : genreStyle(book.subjects.join(" ; "));
   // "Book cover" invites lettering, so the prompt asks for a wordless scene.
   return `A wordless ${style}. The scene evokes: ${scene}. One clear subject, simple background, open sky or empty space at the top. The image contains absolutely no text: no letters, no words, no title, no captions, no signs, no signature, no watermark, no border.`;
+}
+
+/**
+ * The painting's mood follows the book's kind, so a romance looks romantic and a comedy
+ * playful, not every book gothic. The first match wins; the default is an atmospheric painting.
+ */
+const GENRE_STYLES: Array<[RegExp, string]> = [
+  [
+    /horror|ghost|vampire|supernatural|gothic|occult|haunted|terror/i,
+    "eerie gothic painting, moonlight and deep shadows, cold blues with one warm glow, painterly",
+  ],
+  [/detective|mystery|crime|murder/i, "moody noir painting, lamplight and long shadows, muted tones, painterly"],
+  [
+    /love|romance|courtship|marriage/i,
+    "romantic painting, warm golden light, soft blossom pinks and gentle colours, tender mood, painterly",
+  ],
+  [
+    /humor|humour|comic|satire|wit/i,
+    "playful, whimsical painted illustration, bright cheerful colours, lively and funny mood",
+  ],
+  [
+    /science fiction|space|future|robots|time travel/i,
+    "luminous science-fiction painting, glowing light, deep blues and violets, sense of wonder",
+  ],
+  [
+    /fantasy|fairy|magic|legend|myth|folklore|dragon/i,
+    "enchanted fantasy painting, magical glowing light, rich jewel colours, storybook wonder",
+  ],
+  [
+    /sea|ship|pirate|adventure|voyage|explor/i,
+    "adventurous painting, sweeping horizon, vivid sky and sea, sense of motion",
+  ],
+  [/war|battle|soldier/i, "dramatic historical painting, smoke and sunlight, earthy tones"],
+  [/histor|biograph/i, "classic historical oil painting, period detail, warm natural light"],
+  [
+    /business|economics|commerce|success|money|finance/i,
+    "clean modern editorial illustration, confident bright colours, sense of growth and ambition",
+  ],
+  [
+    /conduct of life|self-help|self-culture|happiness|psychology|philosophy/i,
+    "calm uplifting painting, soft sunrise light, open space, hopeful mood",
+  ],
+  [/poetry|poems/i, "dreamy lyrical painting, soft light and gentle colour, quiet beauty"],
+];
+function genreStyle(subjects: string): string {
+  return (
+    GENRE_STYLES.find(([re]) => re.test(subjects))?.[1] ??
+    "atmospheric painted illustration, cinematic lighting, rich colours with one warm accent, painterly brush texture"
+  );
 }
 
 const making = new Set<string>();
@@ -97,13 +163,13 @@ export type CoverResult = "made" | "exists" | "budget" | "skipped" | "failed";
  * moment; the daily job (`batch`) runs its own two.
  */
 export async function makeCover(book: CatalogBook, { batch = false } = {}): Promise<CoverResult> {
-  if (!aiConfigured()) return "budget";
+  if (!aiConfigured() && !agnesConfigured()) return "budget";
   if (making.has(book.id) || (!batch && making.size >= 2)) return "skipped";
   making.add(book.id);
   try {
     if (await storedCover(book.id)) return "exists";
-    if (!(await spendBudget("aiCovers"))) return "budget";
-    const image = shrinkJpeg(await paint(coverPrompt(book)));
+    const image = await paintCover(coverPrompt(book));
+    if (!image) return aiConfigured() || agnesConfigured() ? "failed" : "budget";
     const client = await db();
     await client.execute({
       sql: `INSERT OR IGNORE INTO ai_covers (book_id, image, created_at) VALUES (?, ?, ?)`,
@@ -111,11 +177,33 @@ export async function makeCover(book: CatalogBook, { batch = false } = {}): Prom
     });
     return "made";
   } catch {
-    // A refused call (allowance used up) rests the AI until tomorrow.
-    return aiConfigured() ? "failed" : "budget";
+    return aiConfigured() || agnesConfigured() ? "failed" : "budget";
   } finally {
     making.delete(book.id);
   }
+}
+
+/**
+ * Painters in turn, each within its own daily budget: Cloudflare Workers AI first, then Agnes
+ * AI when Cloudflare is resting, refusing, or its budget is spent. Returns a small JPEG, or
+ * null when neither can paint today.
+ */
+async function paintCover(prompt: string): Promise<Uint8Array | null> {
+  if (aiConfigured() && (await spendBudget("aiCovers"))) {
+    try {
+      return shrinkJpeg(await paint(prompt));
+    } catch {
+      // A refused call rests Workers AI until tomorrow; Agnes paints instead.
+    }
+  }
+  if (agnesConfigured() && (await spendBudget("agnesCovers"))) {
+    try {
+      return shrinkPixels(decodePng(await paintWithAgnes(prompt)));
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 /**
