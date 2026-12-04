@@ -106,26 +106,24 @@ export function coverPrompt(book: CatalogBook): string {
 
 /**
  * The painting's mood follows the book's kind, so a romance looks romantic and a comedy
- * playful, not every book gothic. The first match wins; the default is an atmospheric painting.
+ * playful, not every book gothic. The first match wins, so the kinds that set a book's look
+ * most (horror, science fiction, comedy, mystery) come before romance, which many books
+ * mention; the default is an atmospheric painting.
  */
 const GENRE_STYLES: Array<[RegExp, string]> = [
   [
     /horror|ghost|vampire|supernatural|gothic|occult|haunted|terror/i,
     "eerie gothic painting, moonlight and deep shadows, cold blues with one warm glow, painterly",
   ],
-  [/detective|mystery|crime|murder/i, "moody noir painting, lamplight and long shadows, muted tones, painterly"],
   [
-    /love|romance|courtship|marriage/i,
-    "romantic painting, warm golden light, soft blossom pinks and gentle colours, tender mood, painterly",
+    /science fiction|space|future|robots|time travel/i,
+    "luminous science-fiction painting, glowing light, deep blues and violets, sense of wonder",
   ],
   [
     /humor|humour|comic|satire|wit/i,
     "playful, whimsical painted illustration, bright cheerful colours, lively and funny mood",
   ],
-  [
-    /science fiction|space|future|robots|time travel/i,
-    "luminous science-fiction painting, glowing light, deep blues and violets, sense of wonder",
-  ],
+  [/detective|mystery|crime|murder/i, "moody noir painting, lamplight and long shadows, muted tones, painterly"],
   [
     /fantasy|fairy|magic|legend|myth|folklore|dragon/i,
     "enchanted fantasy painting, magical glowing light, rich jewel colours, storybook wonder",
@@ -133,6 +131,10 @@ const GENRE_STYLES: Array<[RegExp, string]> = [
   [
     /sea|ship|pirate|adventure|voyage|explor/i,
     "adventurous painting, sweeping horizon, vivid sky and sea, sense of motion",
+  ],
+  [
+    /love|romance|courtship|marriage/i,
+    "romantic painting, warm golden light, soft blossom pinks and gentle colours, tender mood, painterly",
   ],
   [/war|battle|soldier/i, "dramatic historical painting, smoke and sunlight, earthy tones"],
   [/histor|biograph/i, "classic historical oil painting, period detail, warm natural light"],
