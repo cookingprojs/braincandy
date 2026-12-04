@@ -35,9 +35,10 @@ export const DAILY_BUDGETS = {
   aiVoiceLines: 24,
   /**
    * Cover paintings made with Agnes AI when Workers AI cannot paint (1 row written each,
-   * about 45 KB). Free at $0 a picture on an account without a payment method.
+   * about 80 KB). Free at $0 a picture on an account without a payment method. Painted
+   * by the daily job and, as readers browse, for the books they are shown.
    */
-  agnesCovers: 300,
+  agnesCovers: 500,
 } as const;
 
 export type BudgetKey = keyof typeof DAILY_BUDGETS;

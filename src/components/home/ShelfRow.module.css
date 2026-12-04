@@ -72,12 +72,30 @@
 }
 
 /* Wide screens: the playing trailer opens larger, so it reads as the thing to watch. */
+/* Wide screens: larger covers, and the playing trailer grows with them (twice the cover's
+   width, at its height). */
 @media (min-width: 1200px) {
-  .playing {
-    width: 440px;
+  .item,
+  .coverLink > :first-child {
+    width: 200px;
   }
-  .playing .trailer {
-    height: 248px;
+  .playing {
+    width: 400px;
+  }
+  .trailer {
+    height: 300px;
+  }
+}
+@media (min-width: 1600px) {
+  .item,
+  .coverLink > :first-child {
+    width: 230px;
+  }
+  .playing {
+    width: 460px;
+  }
+  .trailer {
+    height: 345px;
   }
 }
 

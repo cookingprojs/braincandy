@@ -27,14 +27,16 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
     <main className={styles.page}>
       <SiteHeader />
       <div className={styles.layout}>
-        <BookCover
-          bookId={book.id}
-          title={book.title}
-          author={book.author}
-          theme={coverThemeFor(theme.look)}
-          popular={isPopular(book.source, book.popularity)}
-          kids={forChildren(book)}
-        />
+        <div className={styles.cover}>
+          <BookCover
+            bookId={book.id}
+            title={book.title}
+            author={book.author}
+            theme={coverThemeFor(theme.look)}
+            popular={isPopular(book.source, book.popularity)}
+            kids={forChildren(book)}
+          />
+        </div>
         <article className={styles.info}>
           <h1 className={styles.title}>
             <HauntedHeading text={title} haunt="pumpkin" />

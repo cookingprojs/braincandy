@@ -209,6 +209,24 @@ async function paintCover(prompt: string): Promise<Uint8Array | null> {
 }
 
 /**
+ * Paints, in the background, a few of the books a reader is being shown that have no painting
+ * yet, so covers keep arriving every day as people browse, not only from the daily job. The
+ * media index says which are painted (no database read); each painting is still checked by
+ * key and drawn from the day's budgets, two at a time per server.
+ */
+const PAINT_PER_PAGE = 3;
+export async function paintSoon(books: CatalogBook[]): Promise<void> {
+  if (!aiConfigured() && !agnesConfigured()) return;
+  // Loaded here, not at the top: the media index itself reads this module's speaker list.
+  const { mediaIndex } = await import("./index");
+  const painted = new Set((await mediaIndex()).covers);
+  for (const book of books.filter((b) => !painted.has(b.id)).slice(0, PAINT_PER_PAGE)) {
+    const result = await makeCover(book);
+    if (result === "budget") return;
+  }
+}
+
+/**
  * The books to paint, in the order readers meet them: the current theme's first books, then
  * kids' books, then the rest of every theme's feed. Books that already have a painting are
  * left out (looked up by primary key, a hundred at a time).
