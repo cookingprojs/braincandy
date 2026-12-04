@@ -1,5 +1,6 @@
 "use client";
 
+import { speakable } from "@/lib/content/parse/furniture";
 import { speakStudio, studioBookOf, unlockStudio } from "./studio";
 import { diagnose } from "@/lib/diagnostics";
 import {
@@ -151,6 +152,8 @@ export function speakSentence(
   onDone: () => void,
   onBlocked?: () => void,
 ): () => void {
+  // Symbols and broken characters are read silently, never spelled out.
+  if (!speakable(text)) text = "";
   const studio = studioBookOf(options.voiceName);
   if (studio) return speakStudio(studio, [text], options, () => {}, onDone, onBlocked);
   const { natural, loading, fallback } = readyNatural(options.voiceName);
@@ -227,6 +230,8 @@ export function speakSequence(
   onDone: () => void,
   onBlocked?: () => void,
 ): () => void {
+  // Symbols and broken characters are read silently, never spelled out.
+  texts = texts.map((t) => (speakable(t) ? t : ""));
   const studio = studioBookOf(options.voiceName);
   if (studio) return speakStudio(studio, texts, options, onSentence, onDone, onBlocked);
   const { natural, loading, fallback } = readyNatural(options.voiceName);

@@ -1,5 +1,6 @@
 import type { Chapter } from "../types";
 import { countWords, splitBlocks, type RawBlock } from "./blocks";
+import { isPageFurniture } from "./furniture";
 
 /** Text without headings is split into parts of this many blocks. */
 const SECTION_SIZE = 40;
@@ -68,7 +69,9 @@ function toChapter(group: Group, index: number): Chapter {
  * content: headings start chapters, and text without headings is split into parts.
  */
 export function parseChapters(raw: string): Chapter[] {
-  const groups = foldSmallGroups(groupByHeadings(splitBlocks(raw)));
+  // Scan page furniture (running headers, page numbers, specks) is not the book's words.
+  const blocks = splitBlocks(raw).filter((b) => b.kind !== "paragraph" || !isPageFurniture(b.text));
+  const groups = foldSmallGroups(groupByHeadings(blocks));
   const only = groups[0];
   if (groups.length === 1 && only && only.items.length > SECTION_SIZE * 1.5) {
     return splitIntoParts(only.items).map(toChapter);
