@@ -182,3 +182,4 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 19.9 Narration decoupled from the passage on screen: one reading runs pages ahead and the stage follows the voice; Dracula and The Red Fairy Book narrated for the demo
 - [x] 19.10 Landing page: creatures, the ghost in a witch's hat, the pull-chain light switch, screenshots, the five judging cards, made for Kiroween 2026
 - [x] 19.11 Unreadable text: scan page furniture left out, broken encoding rejected, narrators skip symbol-only sentences
+- [x] 19.12 Reading-mode switch shows the current mode; swipe up or down, or tap for the list
