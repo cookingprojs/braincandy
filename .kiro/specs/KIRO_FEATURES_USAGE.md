@@ -497,6 +497,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: the owner disliked every voice made on the phone, and Cloudflare was refusing calls. Reading the table of contents aloud would have been tedious, so recording starts at the first story chapter; headings such as "CHAPTER IV." are spoken as "Chapter four." A first-time open had no saved place to prepare from, so preparation follows the reader's place.
 - Verified: in headless Chromium at phone size, sound came 9 ms after Listen, 5 to 7 ms between sentences, Play resumed 0.4 s before where Pause stopped in the same sentence, a chapter jump spoke the new chapter 37 ms after the tap, and Candy swipes spoke within 126 to 137 ms with no new download. Every clip's speaking rate sat between 14 and 17 characters a second, so no words were skipped.
 
+**2026-12-04, the final pieces: one voice that leads, a landing page, and a richer stage.**
+
+- Built: narration that runs pages ahead with the Candy stage following the voice; studio narration for the demo books (Dracula, The Red Fairy Book); a landing page with crawling creatures, the witch-hat ghost and a pull-chain light switch that sends the creatures into hiding; scan page furniture left out and broken encoding rejected; a reading-mode switch that shows the current mode; comedy and tragedy masks on the curtains; Ramadan and Eid (set by hand), Nowruz, and Enkutatash with Kiroween from Halloween to February; stage creatures chosen by scene, office and sunrise sets for business and self-help books, and a kids' music set.
+- Challenge: Candy restarted the voice for every passage, so a voice made on the phone ran dry after the first; the fix made the voice the clock and the stage its view. Background processes do not outlive a sandbox command, so the recording ran in the foreground in three workers. The first test files for book kinds were too short for the 200-word sample, so they read as stories.
+- Verified: in headless Chromium, Candy ran across passages with 4 to 15 ms between sentences; the landing page redirect, the switch, and the creatures hiding; the mode switch both ways; the masks splitting as the curtains open; holiday windows by tests and previews; creatures on Dracula's night stage, the office for a business text, and the sunrise for a self-help text.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)
