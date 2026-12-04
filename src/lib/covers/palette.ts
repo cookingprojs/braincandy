@@ -75,6 +75,21 @@ const HOLIDAYS: Record<string, CoverStyle[]> = {
     { background: "#3a0f2a", ink: "#fff0f8", accent: "#ffc94d", motif: "star" },
     { background: "#130a1d", ink: "#fbf1ff", accent: "#ff6fa8", motif: "moon" },
   ],
+  ramadan: [
+    { background: "#0b2a30", ink: "#eef7f3", accent: "#e9b949", motif: "moon" },
+    { background: "#132036", ink: "#f2f0ff", accent: "#e9b949", motif: "star" },
+    { background: "#2a1830", ink: "#fbeefa", accent: "#6fd3c0", motif: "candle" },
+  ],
+  nowruz: [
+    { background: "#16301c", ink: "#f3fbef", accent: "#ff8fb8", motif: "leaf" },
+    { background: "#2c1a26", ink: "#fff0f6", accent: "#9be37a", motif: "sun" },
+    { background: "#10263a", ink: "#eef6ff", accent: "#f2c230", motif: "kite" },
+  ],
+  enkutatash: [
+    { background: "#2b2410", ink: "#fbf6e6", accent: "#ffd02e", motif: "sun" },
+    { background: "#1d2a14", ink: "#f4fbe6", accent: "#ffd02e", motif: "leaf" },
+    { background: "#331a0c", ink: "#fff1e4", accent: "#ff8a3d", motif: "candle" },
+  ],
 };
 
 /** The cover set for a page's look. */

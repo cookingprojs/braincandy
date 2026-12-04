@@ -5,12 +5,24 @@ const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const ids = (themes: { id: string }[]) => themes.map((t) => t.id);
 
 describe("theme windows", () => {
-  it("makes Kiroween available from December 1 to March 31", () => {
-    expect(ids(activeHolidays(at("2026-11-30")))).not.toContain("kiroween");
-    expect(ids(activeHolidays(at("2026-12-01")))).toContain("kiroween");
+  it("makes Kiroween available from Halloween to the end of February", () => {
+    expect(ids(activeHolidays(at("2026-10-30")))).not.toContain("kiroween");
+    expect(ids(activeHolidays(at("2026-10-31")))).toContain("kiroween");
     expect(ids(activeHolidays(at("2027-02-15")))).toContain("kiroween");
-    expect(ids(activeHolidays(at("2027-03-31")))).toContain("kiroween");
-    expect(ids(activeHolidays(at("2027-04-01")))).toEqual([]);
+    expect(ids(activeHolidays(at("2027-02-28")))).toContain("kiroween");
+    expect(ids(activeHolidays(at("2027-03-01")))).not.toContain("kiroween");
+  });
+
+  it("sets Ramadan and Eid by hand, and opens Nowruz and Enkutatash in their weeks", () => {
+    expect(ids(activeHolidays(at("2027-02-04")))).not.toContain("ramadan");
+    expect(ids(activeHolidays(at("2027-02-05")))).toContain("ramadan");
+    expect(ids(activeHolidays(at("2027-03-13")))).toContain("ramadan");
+    expect(ids(activeHolidays(at("2027-03-14")))).not.toContain("ramadan");
+    expect(ids(activeHolidays(at("2027-05-16")))).toEqual(["ramadan"]);
+    expect(ids(activeHolidays(at("2027-03-21")))).toEqual(["nowruz"]);
+    expect(ids(activeHolidays(at("2027-04-03")))).toEqual([]);
+    expect(ids(activeHolidays(at("2027-09-11")))).toEqual(["enkutatash"]);
+    expect(ids(activeHolidays(at("2027-09-27")))).toEqual(["enkutatash"]);
   });
 
   it("offers every holiday in season, Kiroween first", () => {
@@ -18,6 +30,7 @@ describe("theme windows", () => {
     expect(ids(activeHolidays(at("2027-01-10")))).toEqual(["kiroween", "genna"]);
     expect(ids(activeHolidays(at("2027-02-01")))).toEqual(["kiroween", "lunar"]);
     expect(ids(activeHolidays(at("2026-10-20")))).toEqual(["diwali"]);
+    expect(ids(activeHolidays(at("2026-11-05")))).toEqual(["kiroween", "diwali"]);
     expect(ids(activeHolidays(at("2026-08-01")))).toEqual([]);
   });
 

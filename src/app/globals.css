@@ -157,6 +157,66 @@
   background-attachment: fixed;
 }
 
+/* Ramadan and Eid: night teal, lantern gold. */
+:root[data-look="ramadan"] {
+  --bg: #07161a;
+  --bg-raised: #10252b;
+  --ink: #eef7f3;
+  --ink-soft: #bcd6cf;
+  --ink-faint: #86a49c;
+  --line: #1f3a40;
+  --accent: #e9b949;
+  --accent-ink: #1a1200;
+  --focus: #6fd3c0;
+  --holiday-gold: #e9b949;
+  color-scheme: dark;
+}
+
+:root[data-look="ramadan"] body {
+  background: radial-gradient(80% 50% at 50% -10%, rgba(233, 185, 73, 0.16), transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
+/* Nowruz: spring green and blossom pink. */
+:root[data-look="nowruz"] {
+  --bg: #0d1710;
+  --bg-raised: #17261b;
+  --ink: #f3fbef;
+  --ink-soft: #cbe2c4;
+  --ink-faint: #93ab8c;
+  --line: #27402c;
+  --accent: #ff8fb8;
+  --accent-ink: #2a0614;
+  --focus: #9be37a;
+  --holiday-gold: #f2c230;
+  color-scheme: dark;
+}
+
+:root[data-look="nowruz"] body {
+  background: radial-gradient(80% 50% at 50% -10%, rgba(255, 143, 184, 0.14), transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
+/* Enkutatash and Meskel: Adey Abeba yellow and bonfire orange. */
+:root[data-look="enkutatash"] {
+  --bg: #14120a;
+  --bg-raised: #221e10;
+  --ink: #fbf6e6;
+  --ink-soft: #dccfa8;
+  --ink-faint: #a69a78;
+  --line: #3b331b;
+  --accent: #ffd02e;
+  --accent-ink: #1d1600;
+  --focus: #ff8a3d;
+  --holiday-gold: #ffd02e;
+  color-scheme: dark;
+}
+
+:root[data-look="enkutatash"] body {
+  background: radial-gradient(80% 50% at 50% -10%, rgba(255, 208, 46, 0.16), transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
 *,
 *::before,
 *::after {

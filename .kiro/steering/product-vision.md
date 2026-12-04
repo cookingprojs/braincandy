@@ -17,7 +17,7 @@ Public copy describes these as intended benefits of reading, without medical or 
 
 ## Launch theme
 
-Halloween. First-run content is seeded from free public-domain libraries and the default recommendations are Halloween-themed (gothic, horror, ghost stories, folklore). Each holiday theme is available for a four-month window (Kiroween: December 1 to March 31) and is selected from the dark mode / holiday mood switch. A first-time guide shows a bat carrying a brain-shaped candy that drops it on the switch, then a skeleton finger points at it with a "tap here" label until the user taps. The mascot is a friendly ghost, and the bat is the guide.
+Halloween. First-run content is seeded from free public-domain libraries and the default recommendations are Halloween-themed (gothic, horror, ghost stories, folklore). Each holiday theme is available in its own yearly window (Kiroween: October 31 to the end of February; moon-dated holidays such as Ramadan and Eid are set by hand) and is selected from the dark mode / holiday mood switch. A first-time guide shows a bat carrying a brain-shaped candy that drops it on the switch, then a skeleton finger points at it with a "tap here" label until the user taps. The mascot is a friendly ghost, and the bat is the guide.
 
 ## Philosophy
 

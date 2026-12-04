@@ -5,15 +5,33 @@
  * picks one from the theme menu. A theme sets both the look of the app and the books the
  * feed recommends.
  */
-export type ThemeLook = "everyday" | "kiroween" | "christmas" | "hanukkah" | "genna" | "lunar" | "diwali";
+export type ThemeLook =
+  | "everyday"
+  | "kiroween"
+  | "christmas"
+  | "hanukkah"
+  | "genna"
+  | "lunar"
+  | "diwali"
+  | "ramadan"
+  | "nowruz"
+  | "enkutatash";
 
 export interface Theme {
   id: string;
   name: string;
   kind: "everyday" | "holiday";
   look: ThemeLook;
-  /** Holiday themes only: month 1-12 and day the window opens, and its length in months or days. */
-  window?: { month: number; day: number; months?: number; days?: number };
+  /**
+   * Holiday themes only: month 1-12 and day the window opens, and its length in months or
+   * days, or the month and day it ends (`until`, exclusive).
+   */
+  window?: { month: number; day: number; months?: number; days?: number; until?: { month: number; day: number } };
+  /**
+   * Holidays set by hand each year instead of a yearly window (their dates follow the moon and
+   * move through the year): inclusive date ranges, as ISO dates.
+   */
+  dates?: Array<{ from: string; to: string }>;
   /** One line for the theme menu. */
   blurb?: string;
   /** Subject tags used to find books for this theme's feed. */
@@ -45,7 +63,8 @@ export const HOLIDAY_THEMES: Theme[] = [
     name: "Kiroween",
     kind: "holiday",
     look: "kiroween",
-    window: { month: 12, day: 1, months: 4 },
+    // From Halloween to the end of February.
+    window: { month: 10, day: 31, until: { month: 3, day: 1 } },
     recommendationTags: [
       "horror",
       "ghost",
@@ -109,6 +128,48 @@ export const HOLIDAY_THEMES: Theme[] = [
     recommendationTags: ["india", "hindu", "folklore -- india", "ramayana", "mahabharata", "hindu mythology", "jataka"],
     blurb: "The festival of lights, with the Ramayana and tales from India",
   },
+  {
+    id: "ramadan",
+    name: "Ramadan and Eid",
+    kind: "holiday",
+    look: "ramadan",
+    // Ramadan and the two Eids follow the moon and move about 11 days earlier each year, so
+    // they are set by hand: from just before Ramadan to a few days after Eid al-Fitr, and
+    // around Eid al-Adha. Expected dates (Umm al-Qura); moon sighting can shift them a day.
+    dates: [
+      { from: "2027-02-05", to: "2027-03-13" },
+      { from: "2027-05-14", to: "2027-05-20" },
+      { from: "2028-01-25", to: "2028-03-01" },
+      { from: "2028-05-03", to: "2028-05-09" },
+      { from: "2029-01-13", to: "2029-02-18" },
+      { from: "2029-04-22", to: "2029-04-28" },
+      { from: "2030-01-03", to: "2030-02-09" },
+      { from: "2030-04-11", to: "2030-04-17" },
+      { from: "2030-12-23", to: "2031-01-29" },
+    ],
+    recommendationTags: ["arabian nights", "islam", "arabs", "arabia", "egypt", "persia", "turkey", "folklore -- arab"],
+    blurb: "Lanterns and crescent moons, with the Arabian Nights",
+  },
+  {
+    id: "nowruz",
+    name: "Nowruz",
+    kind: "holiday",
+    look: "nowruz",
+    // The Persian New Year at the spring equinox (March 20 or 21), to Sizdah Bedar on its 13th day.
+    window: { month: 3, day: 14, until: { month: 4, day: 3 } },
+    recommendationTags: ["persia", "iran", "persian", "shahnameh", "omar khayyam", "afghanistan", "folklore -- iran"],
+    blurb: "Spring blossoms and the Persian New Year, with tales from Persia",
+  },
+  {
+    id: "enkutatash",
+    name: "Enkutatash and Meskel",
+    kind: "holiday",
+    look: "enkutatash",
+    // The Ethiopian New Year (September 11, or 12 before a leap year) and Meskel (September 27).
+    window: { month: 9, day: 5, until: { month: 10, day: 1 } },
+    recommendationTags: ["ethiopia", "abyssinia", "africa", "african", "folklore -- africa", "coptic"],
+    blurb: "The Ethiopian New Year and Meskel, with tales from Africa",
+  },
 ];
 
 /**
@@ -138,12 +199,20 @@ export function hanukkahNight(now: Date = new Date()): number {
 export const ALL_THEMES: Theme[] = [EVERYDAY_THEME, ...HOLIDAY_THEMES];
 
 function windowContains(theme: Theme, date: Date): boolean {
-  if (!theme.window) return true;
-  const { month, day, months, days } = theme.window;
   const t = date.getTime();
+  if (theme.dates)
+    return theme.dates.some(
+      (d) => t >= Date.parse(`${d.from}T00:00:00Z`) && t < Date.parse(`${d.to}T00:00:00Z`) + 86_400_000,
+    );
+  if (!theme.window) return true;
+  const { month, day, months, days, until } = theme.window;
   return [date.getUTCFullYear() - 1, date.getUTCFullYear()].some((year) => {
     const start = Date.UTC(year, month - 1, day);
-    const end = days ? start + days * 86_400_000 : Date.UTC(year, month - 1 + (months ?? 1), day);
+    let end = days ? start + days * 86_400_000 : Date.UTC(year, month - 1 + (months ?? 1), day);
+    if (until) {
+      end = Date.UTC(year, until.month - 1, until.day);
+      if (end <= start) end = Date.UTC(year + 1, until.month - 1, until.day);
+    }
     return t >= start && t < end;
   });
 }
