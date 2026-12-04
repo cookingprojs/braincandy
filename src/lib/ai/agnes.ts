@@ -6,6 +6,8 @@
  */
 const ENDPOINT = "https://apihub.agnes-ai.com/v1/images/generations";
 const TIMEOUT_MS = 90_000;
+/** How long to wait after the free plan's per-minute limit is reached. */
+const RATE_REST_MS = 65_000;
 
 let restingUntil = 0;
 function nextUtcDay(): number {
@@ -33,8 +35,10 @@ export async function paintWithAgnes(prompt: string): Promise<Uint8Array> {
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  // Refused for the day (limits) or billing: rest until tomorrow.
-  if (response.status === 429 || response.status === 402) restingUntil = nextUtcDay();
+  // The free plan allows about ten paintings a minute: a 429 rests a minute. A billing refusal
+  // (402) rests until tomorrow.
+  if (response.status === 429) restingUntil = Date.now() + RATE_REST_MS;
+  if (response.status === 402) restingUntil = nextUtcDay();
   if (!response.ok) throw new Error(`Agnes AI answered ${response.status}.`);
   const data = (await response.json()) as { data?: Array<{ b64_json?: string | null }> };
   const b64 = data.data?.[0]?.b64_json;
