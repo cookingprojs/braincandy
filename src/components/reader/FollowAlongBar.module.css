@@ -77,3 +77,32 @@
   font-size: 0.85rem;
   text-align: center;
 }
+
+/* Folded: a small pill with play or pause and a way back to the full bar. */
+.folded {
+  left: auto;
+  right: max(var(--space-4), env(safe-area-inset-right));
+  gap: 2px;
+  padding: 4px;
+  transform: none;
+  animation: fold 220ms ease-out;
+}
+.folded button {
+  width: 40px;
+  height: 40px;
+}
+.mark {
+  margin: 0 2px;
+  color: var(--accent);
+}
+@keyframes fold {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folded {
+    animation: none;
+  }
+}

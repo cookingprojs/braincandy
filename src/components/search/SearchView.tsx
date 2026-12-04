@@ -16,7 +16,7 @@ interface SearchResponse {
   pending: number;
 }
 
-const DEBOUNCE_MS = 350;
+const DEBOUNCE_MS = 250;
 const REFRESH_MS = 5_000;
 const MAX_REFRESHES = 3;
 
@@ -129,9 +129,14 @@ export function SearchView({ initialQuery, look }: { initialQuery: string; look:
               </Link>
               <span className={styles.author}>{book.author}</span>
               {book.description ? <span className={styles.description}>{book.description}</span> : null}
-              <StartReadingLink className={styles.read} bookId={book.id}>
-                Start reading
-              </StartReadingLink>
+              <span className={styles.actions}>
+                <StartReadingLink className={styles.read} bookId={book.id}>
+                  Start reading
+                </StartReadingLink>
+                <Link href={`/book/${encodeURIComponent(book.id)}`} className={styles.about}>
+                  About this book
+                </Link>
+              </span>
             </div>
           </li>
         ))}

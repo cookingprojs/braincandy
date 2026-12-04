@@ -75,6 +75,8 @@ export function LibraryView({ look }: { look: ThemeLook }) {
           </li>
         ))}
       </Shelf>
+      {/* The reader's own books, with Add your own book, right under what they are reading. */}
+      <OwnBooksShelf theme={theme} />
       {completed.length ? (
         <Shelf title="Completed" empty="">
           {completed.map(([id, b]) => (
@@ -110,7 +112,6 @@ export function LibraryView({ look }: { look: ThemeLook }) {
           </li>
         ))}
       </Shelf>
-      <OwnBooksShelf theme={theme} />
     </div>
   );
 }

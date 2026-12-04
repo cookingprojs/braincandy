@@ -44,6 +44,10 @@ interface StageControlsProps {
   flash: { kind: "pause" | "play"; id: number } | null;
   /** Scene sound and music on or off: a switch under the left-side icons. */
   sound?: { on: boolean; toggle(): void };
+  /** Each side's setting now, 0 to 1, for the sliders beside its icons. */
+  levels: { left: { level: number; display: string }; right: { level: number; display: string } };
+  /** A slider moved (mouse, keyboard, or touch): set that side's level, 0 to 1. */
+  onLevel(side: "left" | "right", level: number): void;
 }
 
 /** While paused, how much the reader has read: treats and pages, since Candy shows no page numbers. */
@@ -68,8 +72,12 @@ function Side<T extends CandyLeftControl | CandyRightControl>({
   onChange,
   shown,
   extra,
+  level,
+  onLevel,
 }: {
   extra?: React.ReactNode;
+  level: { level: number; display: string };
+  onLevel(level: number): void;
   side: "left" | "right";
   options: T[];
   value: T;
@@ -102,6 +110,20 @@ function Side<T extends CandyLeftControl | CandyRightControl>({
         </button>
       ))}
       {extra}
+      {/* A slider for the chosen setting, for a mouse or keyboard as well as a finger. */}
+      <input
+        type="range"
+        className={styles.slider}
+        min={0}
+        max={100}
+        step={1}
+        value={Math.round(level.level * 100)}
+        aria-label={labels[value]}
+        aria-valuetext={level.display}
+        title={`${labels[value]}: ${level.display}`}
+        tabIndex={shown ? 0 : -1}
+        onChange={(e) => onLevel(Number(e.target.value) / 100)}
+      />
     </div>
   );
 }
@@ -122,6 +144,8 @@ export function StageControls({
   adjusting,
   flash,
   sound,
+  levels,
+  onLevel,
 }: StageControlsProps) {
   return (
     <>
@@ -151,6 +175,8 @@ export function StageControls({
         labels={LEFT_LABELS}
         onChange={onLeft}
         shown={showChoices}
+        level={levels.left}
+        onLevel={(l) => onLevel("left", l)}
         extra={
           sound ? (
             <button
@@ -174,6 +200,8 @@ export function StageControls({
         labels={RIGHT_LABELS}
         onChange={onRight}
         shown={showChoices}
+        level={levels.right}
+        onLevel={(l) => onLevel("right", l)}
       />
       {showChoices ? <TreatCount /> : null}
     </>

@@ -252,3 +252,50 @@ export function themeById(id: string): Theme | null {
 }
 
 export const THEME_COOKIE = "bc-theme";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dayLabel = (ms: number) => {
+  const d = new Date(ms);
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+};
+
+/**
+ * A holiday's current or next season, as dates: for the theme menu ("Oct 31 to Feb 28").
+ * `start` is when that season opens, so the menu can list what is coming up in order.
+ */
+export function themeSeason(theme: Theme, date: Date = themeDate()): { start: number; label: string } | null {
+  const t = date.getTime();
+  const DAY = 86_400_000;
+  if (theme.dates) {
+    const next = theme.dates
+      .map((d) => ({ from: Date.parse(`${d.from}T00:00:00Z`), to: Date.parse(`${d.to}T00:00:00Z`) }))
+      .find((d) => d.to + DAY > t);
+    if (!next) return null;
+    return {
+      start: next.from,
+      label: `${dayLabel(next.from)} to ${dayLabel(next.to)}, ${new Date(next.from).getUTCFullYear()}`,
+    };
+  }
+  if (!theme.window) return null;
+  const { month, day, months, days, until } = theme.window;
+  for (const year of [date.getUTCFullYear() - 1, date.getUTCFullYear(), date.getUTCFullYear() + 1]) {
+    const start = Date.UTC(year, month - 1, day);
+    let end = days ? start + days * DAY : Date.UTC(year, month - 1 + (months ?? 1), day);
+    if (until) {
+      end = Date.UTC(year, until.month - 1, until.day);
+      if (end <= start) end = Date.UTC(year + 1, until.month - 1, until.day);
+    }
+    if (end > t) return { start, label: `${dayLabel(start)} to ${dayLabel(end - DAY)}` };
+  }
+  return null;
+}
+
+/** Holidays out of season now, with when each opens next, soonest first. */
+export function upcomingHolidays(date: Date = themeDate()): Array<{ theme: Theme; label: string }> {
+  const active = new Set(activeHolidays(date).map((t) => t.id));
+  return HOLIDAY_THEMES.filter((t) => !active.has(t.id))
+    .map((theme) => ({ theme, season: themeSeason(theme, date) }))
+    .filter((x): x is { theme: Theme; season: { start: number; label: string } } => x.season !== null)
+    .sort((a, b) => a.season.start - b.season.start)
+    .map(({ theme, season }) => ({ theme, label: season.label }));
+}

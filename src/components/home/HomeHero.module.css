@@ -1,7 +1,7 @@
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 40rem);
+  grid-template-columns: auto minmax(0, 34rem);
   justify-content: start;
   gap: clamp(var(--space-8), 5vw, 5rem);
   align-items: center;

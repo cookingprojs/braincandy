@@ -16,7 +16,7 @@
 }
 
 .hero {
-  width: min(48vw, 680px);
+  width: min(56vw, 860px);
   aspect-ratio: 16 / 10;
 }
 

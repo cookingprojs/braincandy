@@ -34,6 +34,11 @@ export interface PlanInput {
    * text instead of below it, so a fall can start high on the screen.
    */
   tall?: boolean;
+  /**
+   * Keep the text in the middle on wide screens too, the cast on the floor below it (kids'
+   * books, whose bright pictures make a side column of text look small).
+   */
+  centered?: boolean;
 }
 
 const BASE_MARGIN = 24;
@@ -68,7 +73,7 @@ export function planStage(input: PlanInput): StagePlan {
 
   if (!input.hasFigures) return { text: centeredText(input, top, bottom, MARGIN), figures: null };
 
-  if (wide) {
+  if (wide && !input.centered) {
     // Text on one side; the whole other side, top to bottom, is the cast's stage.
     const textWidth = Math.min(MAX_TEXT_WIDTH, Math.round(input.width * (input.words > 45 ? 0.52 : 0.44)));
     const room = input.width - MARGIN * 2 - GAP - textWidth;

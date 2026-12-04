@@ -1,5 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { activeHolidays, availableThemes, defaultTheme, hanukkahNight, resolveTheme, themeDate } from "./themes";
+import {
+  activeHolidays,
+  availableThemes,
+  defaultTheme,
+  hanukkahNight,
+  resolveTheme,
+  themeById,
+  themeDate,
+  themeSeason,
+  upcomingHolidays,
+} from "./themes";
 
 const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const ids = (themes: { id: string }[]) => themes.map((t) => t.id);
@@ -73,5 +83,16 @@ describe("themeDate", () => {
   it("ignores an invalid preview date", () => {
     process.env.THEME_PREVIEW_DATE = "not a date";
     expect(themeDate(at("2026-11-27")).toISOString().slice(0, 10)).toBe("2026-11-27");
+  });
+});
+
+describe("theme seasons for the menu", () => {
+  it("names each season's dates and lists what is coming up, soonest first", () => {
+    expect(themeSeason(themeById("kiroween")!, at("2026-12-04"))?.label).toBe("Oct 31 to Feb 28");
+    expect(themeSeason(themeById("ramadan")!, at("2026-12-04"))?.label).toBe("Feb 5 to Mar 13, 2027");
+    const upcoming = upcomingHolidays(at("2026-12-04")).map((u) => u.theme.id);
+    expect(upcoming[0]).toBe("genna");
+    expect(upcoming).toContain("nowruz");
+    expect(upcoming).not.toContain("kiroween");
   });
 });

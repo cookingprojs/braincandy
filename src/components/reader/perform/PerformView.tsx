@@ -25,6 +25,7 @@ import {
   NO_NARRATOR,
   updateSettings,
   useReaderSettings,
+  type CandyLeftControl,
   type CandyRightControl,
 } from "@/lib/reading/settings";
 import { chapterScenes, sceneAt } from "@/lib/scene/chapter-scenes";
@@ -144,18 +145,27 @@ export function PerformView({
   const dragValue = useRef<number | null>(null);
 
   // Passages are sized to what fits on this screen at this text size, so none needs scrolling.
-  const fontPx = settings.fontSize * CANDY_TEXT_SCALE;
+  // Kids' books on wide screens: the text in the middle and larger, so it holds its own
+  // against the bright picture-book stage.
+  const kidsWide = kids && size.width >= 900 && size.width > size.height;
+  const fontPx = settings.fontSize * CANDY_TEXT_SCALE * (kidsWide ? 1.3 : 1);
   // A translation under each passage takes about as much room again.
   const translating = useContext(TranslationContext).on;
   const capacity = useMemo(() => {
     if (size.width === 0) return undefined;
-    const base = { width: size.width, height: size.height, reserveTop: RESERVE_TOP, reserveBottom: RESERVE_BOTTOM };
+    const base = {
+      width: size.width,
+      height: size.height,
+      reserveTop: RESERVE_TOP,
+      reserveBottom: RESERVE_BOTTOM,
+      centered: kidsWide,
+    };
     const boxes = [false, true].map(
       (tall) => planStage({ ...base, hasFigures: settings.performFigures, side: "left", words: 40, tall }).text,
     );
     const fits = Math.min(...boxes.map((b) => passageCapacity(b, fontPx, settings.lineHeight)));
     return translating ? Math.max(12, Math.floor(fits / 2)) : fits;
-  }, [size.width, size.height, settings.performFigures, settings.lineHeight, fontPx, translating]);
+  }, [size.width, size.height, settings.performFigures, settings.lineHeight, fontPx, translating, kidsWide]);
   const passages = useMemo(() => bookPassages(chapters, capacity), [chapters, capacity]);
   const scenes = useMemo(() => chapterScenes(chapters, character), [chapters, character]);
 
@@ -408,9 +418,8 @@ export function PerformView({
     ? settings.candyRight
     : rightChannels[0]!;
 
-  /** A drag on one side changes its setting; a full screen height covers the whole range. */
-  const adjust = (side: StageSide, delta: number) => {
-    const control = side === "left" ? settings.candyLeft : rightControl;
+  /** Each side's setting: its range and value now. Speed moves along the pace steps. */
+  const rangeOf = (control: CandyLeftControl | CandyRightControl) => {
     const ranges = {
       brightness: { ...LIMITS.candyBrightness, value: settings.candyBrightness },
       // Speed moves along the pace steps, so slow speeds are as easy to reach as fast ones.
@@ -423,20 +432,43 @@ export function PerformView({
       music: { ...LIMITS.musicVolume, value: settings.musicVolume },
       narration: { ...LIMITS.narrationVolume, value: settings.narrationVolume },
     } as const;
-    const r = ranges[control];
-    const raw = Math.min(r.max, Math.max(r.min, (dragValue.current ?? r.value) + delta * (r.max - r.min)));
-    dragValue.current = raw;
+    return ranges[control];
+  };
+  const setControl = (control: CandyLeftControl | CandyRightControl, raw: number) => {
     if (control === "brightness") updateSettings({ candyBrightness: raw });
     else if (control === "speed") updateSettings({ pace: PACE_STOPS[Math.round(raw)]! });
     else if (control === "narration") updateSettings({ narrationVolume: raw });
     else if (control === "music") updateSettings({ musicVolume: raw });
     else updateSettings({ soundVolume: raw });
+  };
+  const levelOf = (control: CandyLeftControl | CandyRightControl) => {
+    const r = rangeOf(control);
+    return {
+      level: (r.value - r.min) / (r.max - r.min),
+      display: control === "speed" ? `${PACE_STOPS[Math.round(r.value)]} words/min` : `${Math.round(r.value * 100)}%`,
+    };
+  };
+
+  /** A drag on one side changes its setting; a full screen height covers the whole range. */
+  const adjust = (side: StageSide, delta: number) => {
+    const control = side === "left" ? settings.candyLeft : rightControl;
+    const r = rangeOf(control);
+    const raw = Math.min(r.max, Math.max(r.min, (dragValue.current ?? r.value) + delta * (r.max - r.min)));
+    dragValue.current = raw;
+    setControl(control, raw);
     const level = (raw - r.min) / (r.max - r.min);
     setAdjusting({
       label: side === "left" ? LEFT_LABELS[settings.candyLeft] : RIGHT_LABELS[rightControl],
       level,
       display: control === "speed" ? `${PACE_STOPS[Math.round(raw)]} words/min` : `${Math.round(raw * 100)}%`,
     });
+  };
+  /** The sliders beside the side icons (for a mouse or keyboard): set a level from 0 to 1. */
+  const setLevel = (side: StageSide, level: number) => {
+    const control = side === "left" ? settings.candyLeft : rightControl;
+    const r = rangeOf(control);
+    setControl(control, r.min + level * (r.max - r.min));
+    wake();
   };
 
   const gestures = useStageGestures({
@@ -520,6 +552,7 @@ export function PerformView({
   const side = ((performance?.action.length ?? 0) + (passage?.chapter ?? 0)) % 2 === 0 ? "right" : "left";
   const showing = phase === "passages" && passage !== null;
   const plan = planStage({
+    centered: kidsWide,
     width: size.width,
     height: size.height,
     reserveTop: RESERVE_TOP,
@@ -663,6 +696,8 @@ export function PerformView({
         adjusting={adjusting}
         flash={flash}
         sound={sound}
+        levels={{ left: levelOf(settings.candyLeft), right: levelOf(rightControl) }}
+        onLevel={setLevel}
       />
     </main>
   );
