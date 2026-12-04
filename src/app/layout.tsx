@@ -1,3 +1,4 @@
+import { MediaIndexScript } from "@/components/covers/MediaIndexScript";
 import { HolidayEdges } from "@/components/holidays/HolidayEdges";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Literata } from "next/font/google";
@@ -31,6 +32,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         {/* The opening animation plays once per visit; this marks later page loads as seen before they paint. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <MediaIndexScript />
         <IntroSplash />
         {theme.look === "kiroween" ? <KiroweenDecor /> : null}
         {theme.look !== "kiroween" && theme.look !== "everyday" ? <HolidayEdges look={theme.look} /> : null}

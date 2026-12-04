@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { coverQueue, makeCover } from "@/lib/ai/media";
+import { coverQueue, makeCover, voiceTopTrailers } from "@/lib/ai/media";
 import { budgetReport } from "@/lib/usage/budget";
 
 /**
@@ -12,6 +12,8 @@ export const maxDuration = 300;
 /** Stop starting new paintings after this long, so the run ends within its time. */
 const RUN_MS = 240_000;
 const AT_ONCE = 2;
+/** Trailers voiced per day, from the top of each theme in season. */
+const VOICED_TRAILERS = 3;
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const secret = process.env.CRON_SECRET;
@@ -19,6 +21,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const started = Date.now();
+  // First the voice-over of the trailers readers meet first (whole trailers only), then covers.
+  const voiced = await voiceTopTrailers(VOICED_TRAILERS);
   const queue = await coverQueue();
   let painted = 0;
   let stopped = "done";
@@ -32,5 +36,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
   };
   await Promise.all(Array.from({ length: AT_ONCE }, next));
-  return NextResponse.json({ ok: true, painted, waiting: queue.length, stopped, budgets: await budgetReport() });
+  return NextResponse.json({
+    ok: true,
+    voiced,
+    painted,
+    waiting: queue.length,
+    stopped,
+    budgets: await budgetReport(),
+  });
 }

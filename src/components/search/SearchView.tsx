@@ -1,5 +1,7 @@
 "use client";
 
+import { StartReadingLink } from "@/components/reader/StartReadingLink";
+
 import { coverThemeFor } from "@/lib/covers/palette";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -127,9 +129,9 @@ export function SearchView({ initialQuery, look }: { initialQuery: string; look:
               </Link>
               <span className={styles.author}>{book.author}</span>
               {book.description ? <span className={styles.description}>{book.description}</span> : null}
-              <Link href={`/read/${encodeURIComponent(book.id)}`} className={styles.read}>
+              <StartReadingLink className={styles.read} bookId={book.id}>
                 Start reading
-              </Link>
+              </StartReadingLink>
             </div>
           </li>
         ))}

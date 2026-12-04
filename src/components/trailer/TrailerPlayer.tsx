@@ -3,7 +3,8 @@
 import { isIndoors } from "@/lib/scene/mapping";
 import { coverThemeFor } from "@/lib/covers/palette";
 import { Mic, MicOff, Repeat, Volume2, VolumeX } from "@/components/brand/icons";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { hasRecordedVoice } from "@/components/covers/media-store";
 import { BookCover, coverTitle } from "@/components/covers/BookCover";
 import { PopularMark } from "@/components/covers/PopularMark";
 import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
@@ -22,7 +23,6 @@ import {
   stopTrailerSound,
   trailerMounted,
   useTrailerSoundOn,
-  useRecordedVoice,
   useTrailerNaturalVoice,
   voiceLine,
   useTrailerVoiceOn,
@@ -48,6 +48,7 @@ interface TrailerPlayerProps {
 }
 
 const INTRO_SECONDS = 2.4;
+const noSubscribe = () => () => {};
 const TITLE_SECONDS = 3.6;
 /** With the voice-over on, the narrator speaks first and the line appears this much later. */
 const VOICE_LEAD_SECONDS = 0.8;
@@ -84,7 +85,12 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
   // Every line is read by a natural voice when one is on this device; otherwise only the title.
   const natural = useTrailerNaturalVoice();
   // A recorded voice-over (Workers AI) reads every line too, on any device.
-  const recordedVoice = useRecordedVoice(book.id);
+  // A trailer with every line recorded (Workers AI) uses only that voice, start to end.
+  const recordedVoice = useSyncExternalStore(
+    noSubscribe,
+    () => hasRecordedVoice(book.id),
+    () => false,
+  );
   const voice = narratorOn && ((canSpeak && natural) || recordedVoice);
   const pace = voice ? VOICE_PACE : 1;
 
@@ -176,9 +182,11 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
     const isTitle = phase.kind === "title";
     const spoken = voice || (narratorOn && canSpeak && isTitle);
     if (!playing || !spoken || !lineText || !styleId) return;
-    // The recorded line for this beat or the title; readers' words are read on the device.
+    // One voice per trailer: the recorded one reads its lines and title (readers' words stay
+    // on screen); otherwise the voice on the device reads everything it reads.
     const index = phase.kind === "beat" ? phase.index : isTitle ? beats.length : -1;
-    const line = index >= 0 ? { bookId: book.id, index, fallback: (canSpeak && natural) || isTitle } : undefined;
+    if (recordedVoice && index < 0) return;
+    const line = recordedVoice ? { bookId: book.id, index, fallback: false } : undefined;
     // The narrator speaks first, as a hook, and the line follows; the line waits for the voice.
     voiceBusy.current = speakTrailerLine(
       player,
@@ -190,14 +198,25 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
       line,
     );
     // lineKey marks a new line even when two lines read the same.
-  }, [playing, voice, narratorOn, canSpeak, natural, phase, beats.length, book.id, lineText, lineKey, player, styleId]);
-  // While the trailer plays, its first recorded lines load (and are made if the day allows),
-  // then each next line while the one before is on screen.
+  }, [
+    playing,
+    voice,
+    narratorOn,
+    canSpeak,
+    recordedVoice,
+    phase,
+    beats.length,
+    book.id,
+    lineText,
+    lineKey,
+    player,
+    styleId,
+  ]);
+  // A recorded trailer loads all its lines as soon as it is on screen (they are small).
   useEffect(() => {
-    if (!active || !narratorOn || !beats.length) return;
-    const at = phase.kind === "beat" ? phase.index : phase.kind === "intro" ? 0 : beats.length;
-    for (const i of [at, at + 1]) if (i <= beats.length) void voiceLine(book.id, i);
-  }, [active, narratorOn, beats.length, phase, book.id]);
+    if (!active || !narratorOn || !recordedVoice || !beats.length) return;
+    for (let i = 0; i <= beats.length; i++) void voiceLine(book.id, i);
+  }, [active, narratorOn, recordedVoice, beats.length, book.id]);
   useEffect(() => trailerMounted(), []);
   // The trailer being watched has its next lines made ahead.
   const spokenLines = useMemo(
@@ -209,11 +228,12 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
     [beats, book.title, book.author, readers],
   );
   useEffect(() => {
-    // Only the line on screen and the next one are made ahead, and only while it plays.
-    if (!playing || !voice || !styleId || !beats.length) return;
-    const at = phase.kind === "beat" ? phase.index : spokenLines.length - 2;
-    prepareTrailerLines(spokenLines.slice(Math.max(0, at), at + 2), styleId);
-  }, [playing, voice, styleId, beats.length, spokenLines, phase]);
+    // The voice on the device makes the line on screen and the next one ahead: the first two
+    // during the opening seconds, so the first line is ready when it is due.
+    if (!active || !voice || recordedVoice || !styleId || !beats.length) return;
+    const at = phase.kind === "beat" ? phase.index : phase.kind === "intro" ? 0 : beats.length;
+    prepareTrailerLines(spokenLines.slice(at, at + 2), styleId);
+  }, [active, voice, recordedVoice, styleId, beats.length, spokenLines, phase]);
 
   // The shot on screen: the current line's scene, or the opening scene for the title and readers.
   const bookSeed = hashString(book.id);

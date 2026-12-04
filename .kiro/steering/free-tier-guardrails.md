@@ -13,7 +13,7 @@ BrainCandy runs entirely on free plans and must never cost money. These rules ap
 3. **Every public endpoint that triggers costly work has a rate limit** in `RATE_LIMITS`, checked with `allowRequest()` before any work.
 4. **No full-table scans on large tables.** The database charges for every row a query scans. Queries on tables that can grow beyond a few thousand rows must use an index or the full-text index (`gutenberg_fts`). `LIKE '%…%'` on a large table is not allowed.
 5. **Write only what changed.** Refreshes insert new rows; they do not rewrite existing ones. Prefer `INSERT OR IGNORE` over upserts for bulk data.
-6. **Background jobs have hard caps** (items per run and per day), log their usage, and report budgets (see `/api/cron/daily`). AI covers stop at 140 paintings a day (a daily job at 00:20 UTC, just after the allowance resets) and trailer voice-over at 8 lines a day.
+6. **Background jobs have hard caps** (items per run and per day), log their usage, and report budgets (see `/api/cron/daily`). AI covers stop at 90 paintings a day (a daily job at 00:20 UTC, just after the allowance resets) and trailer voice-over at 24 lines a day.
 7. **Cache before you query.** Reuse results for repeated requests (feed cache, CDN caching on chapter responses, text cache with a fixed size).
 8. **External libraries are called politely**: one request per second per host, a descriptive User-Agent, backoff on 429 and 503.
 9. **When adding a feature, state its cost.** In the pull request and the decision log, note which allowance it uses (rows read, rows written, function time, images) and which guardrail covers it.
@@ -24,5 +24,5 @@ BrainCandy runs entirely on free plans and must never cost money. These rules ap
 |---------|----------------|-----------|
 | Turso Free | 5 GB storage, 500 million rows read and 10 million rows written per month; archived after 10 days idle | Full-text index for lookups, add-only weekly index refresh, daily budgets, feed cache, daily job keeps it active |
 | Vercel Hobby | 1 million function calls, 4 hours active CPU, 100 GB transfer per month; one daily cron job | Rate limits, CDN caching, background work capped by budgets |
-| Cloudflare Workers AI Free (covers, trailer voice) | 10,000 neurons a day (a cover about 57, a voice line about 1.4 per character) | 140 covers and 8 lines a day, about 9,100 neurons; past the allowance the free plan refuses, never bills |
+| Cloudflare Workers AI Free (covers, trailer voice) | 10,000 neurons a day (a cover about 57, a voice line about 1.4 per character) | 90 covers and 24 lines a day, about 9,350 neurons; past the allowance the free plan refuses, never bills |
 | Project Gutenberg mirror, Internet Archive | Polite automated access | One request per second per host, daily check and search budgets |

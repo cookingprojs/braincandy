@@ -30,9 +30,9 @@ export const DAILY_BUDGETS = {
   /** Diagnostic events sent from the diagnostics link (1 row each). */
   diagnostics: 500,
   /** AI cover paintings made with Cloudflare Workers AI (1 row written each, about 22 KB). */
-  aiCovers: 140,
+  aiCovers: 90,
   /** Trailer voice-over lines spoken by Cloudflare Workers AI (1 row written each, about 35 KB). */
-  aiVoiceLines: 8,
+  aiVoiceLines: 24,
 } as const;
 
 export type BudgetKey = keyof typeof DAILY_BUDGETS;
