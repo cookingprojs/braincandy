@@ -4,8 +4,14 @@ import { studioBookOf, useNarrator } from "@/lib/audio/studio";
 import type { BookCharacter } from "@/lib/scene/character";
 import { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { TranslationContext } from "@/components/translate/TranslationContext";
-import { bookPassages, passageIndexAt, passageSentences, passageStart, passageText } from "@/lib/perform/passages";
-import { prepareAhead } from "@/lib/audio/natural";
+import {
+  bookPassages,
+  passageIndexAt,
+  passageSentences,
+  passageStart,
+  passageText,
+  type Passage,
+} from "@/lib/perform/passages";
 import { feelText } from "@/lib/haptics";
 import { speakSequence, unlockSpeech, useSpeechSupported } from "@/lib/audio/speech";
 import { directShot, foleyFor } from "@/lib/perform/direction";
@@ -70,6 +76,9 @@ const TITLE_MS = 3500;
 const MIN_PASSAGE_MS = 2500;
 /** Load the next chapter when this few passages are left, so the show never waits. */
 const LOOKAHEAD_PASSAGES = 4;
+/** How far one reading runs ahead of the passage on screen: several pages of sentences. */
+const READ_AHEAD_SENTENCES = 120;
+const keyOfPassage = (p: Passage) => `${p.chapter}:${p.parts[0]!.block}:${p.parts[0]!.first}`;
 /** Room kept for the toolbar (shown while paused) and a little air at the bottom. */
 const RESERVE_TOP = 64;
 const RESERVE_BOTTOM = 28;
@@ -167,7 +176,7 @@ export function PerformView({
   const passage = passages[index] ?? null;
   const chapter = passage ? (chapters.find((c) => c.index === passage.chapter) ?? null) : null;
   const atEnd = finished && index === passages.length - 1;
-  const passageKey = passage ? `${passage.chapter}:${passage.parts[0]!.block}:${passage.parts[0]!.first}` : "none";
+  const passageKey = passage ? keyOfPassage(passage) : "none";
   // The tutorial waits for the first passage, and holds the show while it is open.
   if (tutorial === "pending" && phase === "passages") setTutorial(tutorialSeen() ? "done" : "showing");
   const showingTutorial = tutorial === "showing";
@@ -244,33 +253,84 @@ export function PerformView({
   const studio = studioBookOf(narrator) !== null;
   const narrating =
     settings.candyNarration && (canSpeak || studio) && narrator !== NO_NARRATOR && narrator !== AUDIOBOOK_NARRATOR;
-  const advanceRef = useRef(forward);
-  useEffect(() => {
-    advanceRef.current = forward;
-  });
   const sentences = useMemo(() => (passage && chapter ? passageSentences(passage, chapter) : []), [passage, chapter]);
   // A passage with knocking, a pounding heart, or a crash is felt as it appears.
   useEffect(() => {
     if (phase === "passages" && playing && !showingTutorial && sentences.length) feelText(sentences.join(" "));
   }, [sentences, phase, playing, showingTutorial]);
-  // A natural voice prepares the next passage's opening while it reads this one.
-  const upcoming = passages[index + 1] ?? null;
-  const upcomingChapter = upcoming ? (chapters.find((c) => c.index === upcoming.chapter) ?? null) : null;
-  // Studio clips are only fetched, so the whole next passage is; a voice made on the phone
-  // prepares only its first sentence, to spare the phone.
-  const nextOpening = useMemo(
-    () =>
-      upcoming && upcomingChapter ? passageSentences(upcoming, upcomingChapter).slice(0, studio ? undefined : 1) : [],
-    [upcoming, upcomingChapter, studio],
-  );
+
+  // The voice is the clock and the stage follows it. One reading runs on from the passage on
+  // screen through the passages loaded after it, so the voice prepares well ahead and never
+  // stops between passages; when it reaches the next passage, the stage shows that one. Only
+  // the reader moving the show (a swipe, a chapter, Skip intro) starts a new reading there.
+  const [voiceKey, setVoiceKey] = useState<string | null>(null);
+  const [voiceAt, setVoiceAt] = useState<{ key: string; sentence: number } | null>(null);
+  const [seenKey, setSeenKey] = useState(passageKey);
+  const [seek, setSeek] = useState(0);
+  if (seenKey !== passageKey) {
+    setSeenKey(passageKey);
+    if (passageKey !== voiceKey) {
+      setVoiceKey(null);
+      setSeek((n) => n + 1);
+    }
+  }
+  // Reading reached the end of what is loaded: the next chapter loads and reading carries on.
+  const [waitingAfter, setWaitingAfter] = useState<string | null>(null);
+  if (waitingAfter !== null) {
+    const at = passages.findIndex((p) => keyOfPassage(p) === waitingAfter);
+    const next = at >= 0 ? passages[at + 1] : undefined;
+    if (next) {
+      setWaitingAfter(null);
+      setPlace(passageStart(next));
+    } else if (finished) setWaitingAfter(null);
+  }
+  const live = useRef({ passages, chapters, passageKey, voiceAt, finished, appendNext });
   useEffect(() => {
-    if (!narrating || phase !== "passages" || !playing || showingTutorial || sentences.length === 0 || atEnd) return;
-    // The whole passage is queued with the voice at once, so there is no gap between sentences.
+    live.current = { passages, chapters, passageKey, voiceAt, finished, appendNext };
+  });
+  useEffect(() => {
+    if (!narrating || phase !== "passages" || !playing || showingTutorial || atEnd) return;
+    const now = live.current;
+    const from = now.passages.findIndex((p) => keyOfPassage(p) === now.passageKey);
+    if (from < 0) return;
+    const items: { text: string; passage: Passage; key: string; sentence: number }[] = [];
+    for (let i = from; i < now.passages.length && items.length < READ_AHEAD_SENTENCES; i++) {
+      const p = now.passages[i]!;
+      const ch = now.chapters.find((c) => c.index === p.chapter);
+      if (!ch) break;
+      passageSentences(p, ch).forEach((text, sentence) =>
+        items.push({ text, passage: p, key: keyOfPassage(p), sentence }),
+      );
+    }
+    // Resuming where the voice paused, within the passage on screen.
+    const at = now.voiceAt;
+    const resume =
+      at && at.key === now.passageKey ? items.findIndex((it) => it.key === at.key && it.sentence === at.sentence) : 0;
+    const list = items.slice(Math.max(0, resume));
+    if (list.length === 0) return;
     return speakSequence(
-      sentences,
+      list.map((it) => it.text),
       { rate: settings.narrationRate, volume: settings.narrationVolume, voiceName: narrator },
-      () => {},
-      () => advanceRef.current(),
+      (i) => {
+        const it = list[i]!;
+        setVoiceAt({ key: it.key, sentence: it.sentence });
+        if (it.key !== live.current.passageKey) {
+          setVoiceKey(it.key);
+          setPlace(passageStart(it.passage));
+        }
+      },
+      () => {
+        const last = list.at(-1)!;
+        const all = live.current.passages;
+        const found = all.findIndex((p) => keyOfPassage(p) === last.key);
+        const next = found >= 0 ? all[found + 1] : undefined;
+        if (next) setPlace(passageStart(next));
+        else if (live.current.finished) setPlaying(false);
+        else {
+          setWaitingAfter(last.key);
+          live.current.appendNext();
+        }
+      },
       // The device wants a tap before it speaks: pause and say so.
       () => {
         setPlaying(false);
@@ -282,7 +342,7 @@ export function PerformView({
     phase,
     playing,
     showingTutorial,
-    sentences,
+    seek,
     atEnd,
     settings.narrationRate,
     settings.narrationVolume,
@@ -299,11 +359,6 @@ export function PerformView({
       window.removeEventListener("pagehide", onHide);
     };
   }, [playing]);
-  // After this passage's sentences are asked for, the next passage's opening is prepared.
-  useEffect(() => {
-    if (narrating && phase === "passages" && playing) prepareAhead(narrator, nextOpening, settings.narrationRate);
-  }, [narrating, phase, playing, nextOpening, narrator, settings.narrationRate]);
-
   const holdMs = passage
     ? readingTimeMs(passage.words, settings.pace, MIN_PASSAGE_MS) + settings.passagePause * 1000
     : 0;

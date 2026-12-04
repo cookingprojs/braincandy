@@ -79,7 +79,7 @@ function clip(bookId: string, text: string): Promise<string | null> {
 
 /** Fetches the clips for sentences that come next, so each starts the moment it is due. */
 export function prefetchStudio(bookId: string, texts: string[]): void {
-  for (const t of texts.slice(0, 12)) if (narrationText(t)) void clip(bookId, t);
+  for (const t of texts.slice(0, 20)) if (narrationText(t)) void clip(bookId, t);
 }
 
 // One audio element for the whole visit: phones allow it to play once a tap has started it.
@@ -129,8 +129,8 @@ export function unlockStudio(): void {
 // Where the voice stopped within a sentence, so Play carries on from there.
 let resumeAt: { key: string; time: number; at: number } | null = null;
 const RESUME_FOR_MS = 30 * 60_000;
-/** Sentences ahead of the one being heard that are fetched while it plays. */
-const AHEAD = 8;
+/** Sentences ahead of the one being heard that are fetched while it plays: about a page. */
+const AHEAD = 16;
 
 /**
  * Reads sentences one after another with the book's studio narration. `onSentence(i)` fires
