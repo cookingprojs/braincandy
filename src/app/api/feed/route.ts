@@ -4,6 +4,7 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { topUpPool } from "@/lib/catalog/service";
 import { feedPage } from "@/lib/recommend/feed";
 import { currentTheme } from "@/lib/themes/current";
+import { paintSoon } from "@/lib/ai/media";
 
 /** Books kept verified beyond what a reader has seen, so scrolling never waits on a check. */
 const AHEAD = 20;
@@ -24,6 +25,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   if (page.poolSize < offset + limit + AHEAD) {
     after(() => topUpPool(theme.id, theme.recommendationTags, offset + limit + AHEAD).catch(() => undefined));
   }
+
+  // Books shown without a painting get one in the background, within the day's budgets.
+  after(() => paintSoon(page.books).catch(() => undefined));
 
   return NextResponse.json({
     books: page.books.map(toFeedBook),

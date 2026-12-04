@@ -7,6 +7,7 @@ import { AddOwnBookButton } from "@/components/library/AddOwnBookButton";
 import { MoreToDiscover } from "@/components/home/MoreToDiscover";
 import { ShelfRow } from "@/components/home/ShelfRow";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { paintSoon } from "@/lib/ai/media";
 import { topUpPool } from "@/lib/catalog/service";
 import { feedPage } from "@/lib/recommend/feed";
 import { toFeedBook } from "@/lib/recommend/feed-book";
@@ -32,6 +33,9 @@ export default async function DiscoverPage() {
   if (page.poolSize < POOL_TARGET) {
     after(() => topUpPool(theme.id, theme.recommendationTags, POOL_TARGET).catch(() => undefined));
   }
+  // Books on this page without a cover painting get one in the background, within the budgets.
+  const shown = [...page.books, ...home.featured, ...home.shelves.flatMap((shelf) => shelf.books)];
+  after(() => paintSoon(shown).catch(() => undefined));
 
   return (
     <main>

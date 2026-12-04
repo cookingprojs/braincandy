@@ -8,7 +8,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-8);
-  max-width: 60rem;
+  max-width: 68rem;
   margin: 0 auto;
 }
 
@@ -95,7 +95,16 @@
   color: var(--ink-soft);
 }
 
+/* The cover is the page's picture: large on wide screens, where there is room for it. */
+.cover {
+  flex: none;
+}
+
 @media (min-width: 900px) {
+  .cover > * {
+    width: min(380px, 34vw);
+  }
+
   .layout {
     flex-direction: row;
     align-items: flex-start;
