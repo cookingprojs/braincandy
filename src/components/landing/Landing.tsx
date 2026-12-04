@@ -7,9 +7,6 @@ import { PullSwitch } from "./PullSwitch";
 import { WitchGhost } from "./WitchGhost";
 import styles from "./Landing.module.css";
 
-/** Set to the YouTube link once the demo video is published; the page shows it then. */
-export const DEMO_VIDEO_ID = "";
-
 const SHOTS = [
   {
     src: "/landing/feed.jpg",
@@ -74,17 +71,16 @@ const SHOTS = [
 ];
 
 const CARDS = [
-  {
-    title: "Impact",
-    text: "Answers falling reading engagement with something concrete: books children want to come back to.",
-  },
+  { title: "Impact", text: "Making reading exciting again, especially for those who struggle to stay focused." },
   {
     title: "Implementation",
-    text: "Book discovery, reading, narration, animation, sound and rewards, stitched into one app.",
+    text: "Everything comes together in one place: book discovery, theatrical experiences, vintage cartoon-inspired art, reading along, narration, animation and sound.",
   },
-  { title: "Design", text: "A theatre for the story, not another ebook screen." },
-  { title: "Innovation", text: "Takes the hooks of entertainment apps and points them at reading." },
-  { title: "Presentation", text: "A playable demo on YouTube, and the app itself, free to open." },
+  { title: "Design", text: "Designed to feel like stepping into a story, not opening another ebook." },
+  {
+    title: "Innovation",
+    text: "Borrowing what makes entertainment apps so engaging and using it to bring us closer to reading.",
+  },
 ];
 
 /** Opening the app from here also marks the landing page as seen, so "/" opens the app next time. */
@@ -151,18 +147,19 @@ export function Landing() {
             </article>
           ))}
         </div>
-        {DEMO_VIDEO_ID ? (
-          <div className={styles.video} data-hide>
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}`}
-              title="BrainCandy demo video"
-              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              loading="lazy"
-              {...{ credentialless: "" }}
-            />
-          </div>
-        ) : null}
+        {/* Presentation: the demo video itself, loaded only when played. */}
+        <article className={`${styles.card} ${styles.presentation}`} data-hide>
+          <h3>Presentation</h3>
+          <video
+            className={styles.demo}
+            src="/landing/demo.mp4"
+            poster="/landing/demo-poster.jpg"
+            controls
+            preload="none"
+            playsInline
+            aria-label="BrainCandy demo video"
+          />
+        </article>
       </section>
 
       <footer className={styles.footer} data-hide>
