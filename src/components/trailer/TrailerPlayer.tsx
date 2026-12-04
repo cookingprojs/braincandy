@@ -6,6 +6,7 @@ import { Mic, MicOff, Repeat, Volume2, VolumeX } from "@/components/brand/icons"
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { hasRecordedVoice } from "@/components/covers/media-store";
 import { BookCover, coverTitle } from "@/components/covers/BookCover";
+import { spokenTitleLine } from "@/lib/covers/title";
 import { PopularMark } from "@/components/covers/PopularMark";
 import { SceneBackdrop } from "@/components/stage/SceneBackdrop";
 import { StickFigures } from "@/components/stage/StickFigures";
@@ -84,8 +85,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
   const canSpeak = useSpeechSupported();
   // Every line is read by a natural voice when one is on this device; otherwise only the title.
   const natural = useTrailerNaturalVoice();
-  // A recorded voice-over (Workers AI) reads every line too, on any device.
-  // A trailer with every line recorded (Workers AI) uses only that voice, start to end.
+  // A trailer with every line recorded uses only that voice, start to end, on any device.
   const recordedVoice = useSyncExternalStore(
     noSubscribe,
     () => hasRecordedVoice(book.id),
@@ -173,7 +173,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
     phase.kind === "beat"
       ? (beats[phase.index]?.text ?? "")
       : phase.kind === "title"
-        ? `${coverTitle(book.title)}. By ${book.author}.`
+        ? spokenTitleLine(book.title, book.author)
         : phase.kind === "readers" && readers
           ? `Readers say: ${readers.text}`
           : "";
@@ -222,7 +222,7 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
   const spokenLines = useMemo(
     () => [
       ...beats.map((b) => b.text),
-      `${coverTitle(book.title)}. By ${book.author}.`,
+      spokenTitleLine(book.title, book.author),
       ...(readers ? [`Readers say: ${readers.text}`] : []),
     ],
     [beats, book.title, book.author, readers],

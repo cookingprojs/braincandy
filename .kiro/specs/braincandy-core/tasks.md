@@ -177,3 +177,4 @@ Status: [ ] todo, [~] in progress, [x] done. Requirement IDs in brackets.
 - [x] 19.4 Candy moves on by itself if the voice stalls
 - [x] 19.5 Downloaded books open offline
 - [x] 19.6 Kids' stage scenes: meadow, sea, woods, snow, night, room
+- [x] 19.7 Trailers at the top of Kiroween and Everyday recorded ahead of time with the natural voice, one voice per trailer; the spoken title line leaves out authors' dates

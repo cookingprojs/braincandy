@@ -193,7 +193,7 @@ export function speakTrailerLine(
     engine?.setDucked(false);
     onEnd();
   };
-  // The trailer's own recorded voice-over line (Workers AI), when there is one.
+  // The trailer's own recorded voice-over line, when there is one.
   if (line) {
     let cancelled = false;
     let audio: HTMLAudioElement | null = null;
@@ -252,7 +252,7 @@ function deviceLine(text: string, style: TrailerStyleId, finish: () => void): ()
 }
 
 /**
- * Recorded voice-over lines from the server (Workers AI, made once per line and kept), as
+ * Recorded voice-over lines from the server (made once per line and kept), as
  * object URLs. A line the server does not have yet is null, and the device reads instead.
  */
 const lines = new Map<string, Promise<string | null>>();
