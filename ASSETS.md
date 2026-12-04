@@ -171,4 +171,5 @@ No image, audio, video, or font files are stored in the repository (no `public/`
 - **Logo and app icon:** original artwork drawn in code: the ghost mascot hugging a Halloween candy (`src/components/brand/GhostLogo.tsx`). `npm run icons` renders `public/icons/ghost-icon.svg` and the PNG sizes from it.
 - **Sound:** recordings from the sound library above, mixed in the browser with the Web Audio API (`src/lib/audio/library.ts`, `src/components/audio/`).
 - **Screenshots:** `.kiro/artifacts/` and `.scratch/` hold local test screenshots and are git-ignored. They are not part of the repository.
+- **Landing page screenshots:** `public/landing/*.jpg` are screenshots of BrainCandy itself (our own work, MIT), showing public-domain book text (Wuthering Heights, Dracula, Frankenstein) and our own artwork.
 - **Book text:** not stored. `src/lib/catalog/starter-shelf.json` holds only catalog records (title, author, short description, subjects, source link, and rights note) for each book.
