@@ -485,6 +485,12 @@ Every spec, review, and pull request in this repository went through Kiro Web in
 - Challenge: covers were probed one by one and an old cached "not found" hid new paintings until a carousel trailer played; a trailer switched voices mid-way when only some lines were recorded; downloaded books failed offline because the reader's scripts lived in a versioned cache that a new release cleared.
 - Verified: on a desktop home page 100 painted covers were complete on first load with 0 not-found answers, and the hero showed the fully recorded trailer first; a downloaded book opened with the network off; kids' Candy stage showed the night picture-book scene.
 
+**2026-12-04, trailer narrator recorded ahead of time.**
+
+- Built: the first 18 trailers of the Kiroween and Everyday feeds (111 lines) recorded with the app's own natural voice, stored like the Workers AI lines, so they play at once on any phone in one voice.
+- Challenge: on submission day Cloudflare refused every call as "allowance used up" while its dashboard showed 0 used. The first recording read an author as "Arthur Conan Doyle 1859-1930 author"; the spoken title line now drops dates and roles.
+- Verified: in headless Chromium the phone feed played The Turn of the Screw's recorded lines in order (8.2 s, 11.1 s, 10.3 s, matching the files), the desktop hero played The Upper Berth in its Workers AI voice, and the voice route served each book's recorded files byte for byte.
+
 ## 9. Submission Checklist
 
 ### Requirements (from Kiroween)

@@ -7,7 +7,7 @@ import { currentTheme } from "@/lib/themes/current";
 import { ALL_THEMES, availableThemes } from "@/lib/themes/themes";
 import { spendBudget } from "@/lib/usage/budget";
 import { aiConfigured, paint, speak } from "./cloudflare";
-import { coverTitle } from "@/lib/covers/title";
+import { spokenTitleLine } from "@/lib/covers/title";
 import { TRAILER_VERSION } from "@/lib/trailers/build";
 import { getTrailer } from "@/lib/trailers/store";
 
@@ -147,6 +147,21 @@ export async function coverQueue(): Promise<CatalogBook[]> {
 /** The narrator's voice for trailers on Workers AI: Deepgram Aura's "orion", a calm, deep reader. */
 export const TRAILER_SPEAKER = "orion";
 
+/**
+ * Voices a trailer's voice-over may be kept in, in order of preference: Workers AI's narrator,
+ * then "norman", the app's own natural voice (Piper, "Man, American"), recorded ahead of time
+ * for the top of the feeds so those trailers play at once on any device.
+ */
+export const RECORDED_SPEAKERS: readonly string[] = [TRAILER_SPEAKER, "norman"];
+
+/** The lines a trailer's voice-over reads, in order: its beats, then the title and author. */
+export function trailerVoiceLines(book: CatalogBook, beats: { text: string }[]): string[] {
+  return [...beats.map((b) => b.text), spokenTitleLine(book.title, book.author)].map((t) => t.replace(/_/g, ""));
+}
+
+export const voiceKey = (bookId: string, index: number, speaker: string) =>
+  `${bookId}:${TRAILER_VERSION}:${index}:${speaker}`;
+
 export async function storedVoice(key: string): Promise<Uint8Array | null> {
   const client = await db();
   const row = (await client.execute({ sql: `SELECT audio FROM ai_voice WHERE key = ?`, args: [key] })).rows[0];
@@ -180,15 +195,20 @@ export async function makeVoice(key: string, text: string): Promise<Uint8Array |
 export async function voiceTrailer(book: CatalogBook): Promise<number | "budget" | "exists"> {
   const trailer = await getTrailer(book.id);
   if (!trailer) return 0;
-  const lines = [...trailer.beats.map((b) => b.text), `${coverTitle(book.title)}. By ${book.author}.`];
-  const keys = lines.map((_, i) => `${book.id}:${TRAILER_VERSION}:${i}:${TRAILER_SPEAKER}`);
+  const lines = trailerVoiceLines(book, trailer.beats);
+  // A trailer already recorded in full in another voice keeps it, so it never mixes voices.
+  for (const speaker of RECORDED_SPEAKERS.filter((s) => s !== TRAILER_SPEAKER)) {
+    const have = await Promise.all(lines.map((_, i) => storedVoice(voiceKey(book.id, i, speaker))));
+    if (have.every(Boolean)) return "exists";
+  }
+  const keys = lines.map((_, i) => voiceKey(book.id, i, TRAILER_SPEAKER));
   const missing = (await Promise.all(keys.map(async (k, i) => ((await storedVoice(k)) ? null : i)))).filter(
     (i): i is number => i !== null,
   );
   if (missing.length === 0) return "exists";
   let made = 0;
   for (const i of missing) {
-    const audio = await makeVoice(keys[i]!, lines[i]!.replace(/_/g, ""));
+    const audio = await makeVoice(keys[i]!, lines[i]!);
     if (!audio) return "budget";
     made++;
   }

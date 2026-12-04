@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { storedVoice, TRAILER_SPEAKER } from "@/lib/ai/media";
-import { TRAILER_VERSION } from "@/lib/trailers/build";
+import { recordedSpeaker } from "@/lib/ai/index";
+import { storedVoice, voiceKey } from "@/lib/ai/media";
 import { allowRequest, visitorKey } from "@/lib/usage/rate-limit";
 
 /**
- * One recorded line of a trailer's voice-over (Cloudflare Workers AI): the trailer's own
- * lines in order, then the title and author. Lines are recorded a whole trailer at a time
- * (`voiceTrailer`), so a trailer never mixes voices; this only serves what was recorded.
+ * One recorded line of a trailer's voice-over: the trailer's own lines in order, then the
+ * title and author. Lines are recorded a whole trailer at a time, in one voice (Workers AI's
+ * narrator, or the app's natural voice recorded ahead of time), and only that voice is served.
  */
 export async function GET(
   request: Request,
@@ -17,7 +17,8 @@ export async function GET(
   const id = decodeURIComponent(rawId);
   const index = Number(line);
   if (!Number.isInteger(index) || index < 0 || index > 12) return new Response(null, { status: 404 });
-  const audio = await storedVoice(`${id}:${TRAILER_VERSION}:${index}:${TRAILER_SPEAKER}`);
+  const speaker = await recordedSpeaker(id);
+  const audio = speaker ? await storedVoice(voiceKey(id, index, speaker)) : null;
   if (!audio)
     return NextResponse.json(
       { error: "No voice for this line." },
