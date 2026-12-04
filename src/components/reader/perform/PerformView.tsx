@@ -77,7 +77,7 @@ const TITLE_MS = 3500;
 const MIN_PASSAGE_MS = 2500;
 /** Load the next chapter when this few passages are left, so the show never waits. */
 const LOOKAHEAD_PASSAGES = 4;
-const KIDS_SNOW_INK = "#6b4320";
+const KIDS_SNOW_INK = "#2b1608";
 /** How far one reading runs ahead of the passage on screen: several pages of sentences. */
 const READ_AHEAD_SENTENCES = 120;
 const keyOfPassage = (p: Passage) => `${p.chapter}:${p.parts[0]!.block}:${p.parts[0]!.first}`;
@@ -549,7 +549,8 @@ export function PerformView({
     if (curtainsOpen) onCurtainsOpen();
   }, [curtainsOpen, onCurtainsOpen]);
   // The kids' snow scene has a white ground: the cast is drawn in warm brown there, so it shows.
-  const castInk = kids && (atmosphere === "snow" || atmosphere === "mountains") ? KIDS_SNOW_INK : INK;
+  const snowyKids = kids && (atmosphere === "snow" || atmosphere === "mountains");
+  const castInk = snowyKids ? KIDS_SNOW_INK : INK;
   const performance = directed?.performance ?? null;
   // The cast changes sides when the action changes, so a new moment reads as a new scene.
   const side = ((performance?.action.length ?? 0) + (passage?.chapter ?? 0)) % 2 === 0 ? "right" : "left";
@@ -624,7 +625,7 @@ export function PerformView({
       ) : null}
 
       {showing && plan.figures && atEnd && settings.performFigures ? (
-        <div className={styles.cast} style={box(plan.figures)}>
+        <div className={`${styles.cast} ${snowyKids ? styles.castOnSnow : ""}`} style={box(plan.figures)}>
           <CurtainCall
             width={plan.figures.width}
             height={plan.figures.height}
@@ -637,7 +638,7 @@ export function PerformView({
       ) : showing && plan.figures && directed ? (
         <div
           key={`${directed.blocking}-${directed.performance.action}-${side}`}
-          className={styles.cast}
+          className={`${styles.cast} ${snowyKids ? styles.castOnSnow : ""}`}
           style={box(plan.figures)}
         >
           <DirectedScene

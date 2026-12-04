@@ -188,3 +188,10 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
+
+/* The kids' snow scene: a dark, bolder cast with a soft light edge, so it reads on white. */
+.castOnSnow {
+  --stroke: 4.5px;
+  filter: brightness(var(--stage-brightness, 1)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.9))
+    drop-shadow(0 1px 3px rgba(43, 22, 8, 0.35));
+}
