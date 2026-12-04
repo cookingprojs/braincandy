@@ -33,6 +33,11 @@ export const DAILY_BUDGETS = {
   aiCovers: 90,
   /** Trailer voice-over lines spoken by Cloudflare Workers AI (1 row written each, about 35 KB). */
   aiVoiceLines: 24,
+  /**
+   * Cover paintings made with Agnes AI when Workers AI cannot paint (1 row written each,
+   * about 45 KB). Free at $0 a picture on an account without a payment method.
+   */
+  agnesCovers: 300,
 } as const;
 
 export type BudgetKey = keyof typeof DAILY_BUDGETS;

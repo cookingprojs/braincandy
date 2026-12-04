@@ -154,3 +154,18 @@
 .later:hover {
   background: transparent;
 }
+
+/* Each row keeps its own height in the scrolling menu, with its lines spaced. */
+.option {
+  flex-shrink: 0;
+  height: auto;
+  padding-block: 10px;
+}
+.optionText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.menuTitle {
+  flex-shrink: 0;
+}

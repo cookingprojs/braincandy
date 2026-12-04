@@ -5,13 +5,15 @@ import { budgetReport } from "@/lib/usage/budget";
 /**
  * Daily cover paintings, run by Vercel Cron just after Cloudflare's free allowance resets
  * (00:00 UTC). Paints the books readers see first (the home feed, then kids' books, then the
- * other theme), two at a time, until the day's `aiCovers` budget or the time runs out.
+ * other themes), three at a time, with Workers AI and then Agnes AI, until both budgets
+ * (`aiCovers`, `agnesCovers`) or the time run out.
  * Books painted on other days are skipped, so every book is painted once.
  */
 export const maxDuration = 300;
 /** Stop starting new paintings after this long, so the run ends within its time. */
 const RUN_MS = 240_000;
-const AT_ONCE = 2;
+/** Paintings at once: Agnes takes about 15 s each, so three keep the run within its time. */
+const AT_ONCE = 3;
 /** Trailers voiced per day, from the top of each theme in season. */
 const VOICED_TRAILERS = 3;
 
