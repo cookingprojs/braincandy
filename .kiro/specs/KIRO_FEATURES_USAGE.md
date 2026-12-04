@@ -14,9 +14,7 @@ The `.kiro/` directory documents how we used Kiro. This file tracks every Kiro f
 
 | Spec File                                       | Purpose                                                                                                  | Created Date | Last Updated |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------ |
-| `.kiro/specs/PROJECT_IDEA.md`                   | BrainCandy concept, Frankenstein category justification                                                  | 2026-11-20   | 2026-11-20   |
 | `.kiro/specs/TEMPLATE.md`                       | Template for future specs                                                                                | 2026-11-20   | 2026-11-20   |
-| `.kiro/specs/RESEARCH_AND_DOPAMINE_DESIGN.md`   | Dopamine psychology and UX research                                                                      | 2026-11-20   | 2026-11-20   |
 | `.kiro/specs/braincandy-core/requirements.md`   | Numbered requirements R1 to R12 with acceptance statements, from the 53-page product spec and amendments | 2026-11-20   | 2026-11-27   |
 | `.kiro/specs/braincandy-core/design.md`         | Architecture, module map, key technical decisions                                                        | 2026-11-27   | 2026-11-27   |
 | `.kiro/specs/braincandy-core/tasks.md`          | Task plan; every task references requirement IDs and is ticked off as it ships                           | 2026-11-27   | 2026-11-27   |
@@ -42,10 +40,6 @@ The `.kiro/` directory documents how we used Kiro. This file tracks every Kiro f
 | `.kiro/steering/hackathon-standards.md`    | Judging criteria, engineering, accessibility, licensing, submission standards                 | always    | 2026-11-20   | 2026-11-27   |
 | `.kiro/steering/free-tier-guardrails.md`   | Permanent rules that keep every service inside its free plan: budgets, rate limits, no table scans, add-only writes, caching | always    | 2026-11-27   | 2026-11-27   |
 | `.kiro/steering/COMMON_RULES.md`           | Coding standards, git conventions, testing requirements                                       | always    | 2026-11-20   | 2026-11-20   |
-| `.kiro/steering/PROJECT_PLAN.md`           | Early tech stack options and requirements                                                     | manual    | 2026-11-20   | 2026-11-20   |
-| `.kiro/steering/TASK_LIST.md`              | Phase-by-phase hackathon checklist                                                            | manual    | 2026-11-20   | 2026-11-20   |
-| `.kiro/steering/SESSION_HISTORY.md`        | Early session progress notes                                                                  | manual    | 2026-11-20   | 2026-11-20   |
-| `.kiro/steering/PROTECTION_STRATEGY.md`    | Open source compliance, copyright rules, web scraping policy                                  | manual    | 2026-11-20   | 2026-11-20   |
 
 ### How It Helped
 
@@ -152,11 +146,8 @@ Powers install globally, not per repository, so there is nothing to commit for t
 
 | Conversation Topic             | Kiro Help                                                                                                                                                        | Result                                                       |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Project concept                | Helped define the Frankenstein category fit                                                                                                                      | `PROJECT_IDEA.md`                                            |
 | Product spec                   | Turned a 53-page product specification and its amendment memos into steering files and numbered requirements                                                     | `product-vision.md`, `requirements.md`                       |
 | Tech stack                     | Checked every dependency's license before adding it                                                                                                              | `ASSETS.md`, decision log                                    |
-| Dopamine design                | Research on psychology and UX                                                                                                                                    | `RESEARCH_AND_DOPAMINE_DESIGN.md`                            |
-| Open source rules              | Documented compliance strategy                                                                                                                                   | `PROTECTION_STRATEGY.md`                                     |
 | Book sources                   | Researched which libraries allow automated access and how they mark public domain. Rejected uploader-set licence labels after finding a modern comic marked public domain. | Gutenberg and Internet Archive adapters                      |
 | Cover artwork                  | Compared free image models by license and free quota                                                                                                             | FLUX.1 schnell (Apache-2.0) chosen, requirement R12          |
 | Payments                       | Checked which payment providers are available across countries                                                                                                   | Demo checkout for the hackathon, provider interface for later |
