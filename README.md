@@ -112,13 +112,9 @@ The checks include 219 Vitest tests, including property-based tests with fast-ch
 
 GitHub Actions runs the checks and a production build on every push. Screens were also checked in a headless browser at phone (390×844) and desktop (1440×900) sizes.
 
-## Built with Kiro, on a phone
+## Built with Kiro
 
-BrainCandy was built entirely with **Kiro Web**, in a phone browser. In the owner's words:
-
-> I enjoyed Kiro to the point that I don't have a single complaint; it's just perfect. Unfortunately, I was only able to work with Kiro Web on my phone. This whole project was built on my phone alone, because I couldn't afford a laptop or desktop that can run the Kiro app or CLI. The only computer I have is my dad's old laptop, which can't even run Chrome. That is the only reason I haven't tried the other Kiro clients; I'm sure I'd love them too, as I loved Kiro Web.
-
-Every spec, review, and pull request went through Kiro Web. Kiro ran the builds, tests, and headless-browser checks in its sandbox, and the owner reviewed screenshots and the live site on the same phone. The `.kiro/` directory holds the build history:
+BrainCandy was built with **Kiro Web**. Every spec, review, and pull request went through it: Kiro ran the builds, tests, and headless-browser checks in its sandbox, and the owner reviewed screenshots and the live site. The `.kiro/` directory holds the build history:
 
 - **Specs:** `.kiro/specs/braincandy-core/` has the requirements, design, and tasks, written before each feature. `DECISION_LOG.md` records each decision, its reason, and its cost.
 - **Steering:** `.kiro/steering/` has the product vision and its 19 principles, the main rules, engineering standards, the permanent free-tier guardrails, and a session handoff so any session can resume.
@@ -126,6 +122,8 @@ Every spec, review, and pull request went through Kiro Web. Kiro ran the builds,
 - **Custom agents:** `spec-reviewer` reviewed changes against the requirements, and `license-auditor` audited every asset and dependency.
 - **Skills:** asset licensing, scene rules, and public-repo safety.
 - **Property-based tests:** fast-check properties turn the product's rules into tests.
+
+MCP servers and Kiro Powers weren't used: this project didn't need them.
 
 The full write-up, with a build timeline of what was built, what went wrong, and how it was checked, is in `.kiro/specs/KIRO_FEATURES_USAGE.md`.
 
