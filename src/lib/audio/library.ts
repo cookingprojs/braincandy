@@ -145,6 +145,27 @@ export const KIDS_MUSIC: Track[] = [
     gain: 0.25,
     moods: ["sorrow", "calm"],
   },
+  {
+    id: "kids-pixel-peeker-polka-faster",
+    title: "Pixel Peeker Polka - faster",
+    file: "/audio/music/kids-pixel-peeker-polka-faster.mp3",
+    gain: 0.22,
+    moods: ["joy", "mystery"],
+  },
+  {
+    id: "kids-merry-go",
+    title: "Merry Go",
+    file: "/audio/music/kids-merry-go.mp3",
+    gain: 0.25,
+    moods: ["joy", "wonder", "snow"],
+  },
+  {
+    id: "kids-run-amok",
+    title: "Run Amok",
+    file: "/audio/music/kids-run-amok.mp3",
+    gain: 0.22,
+    moods: ["dread", "night", "mystery"],
+  },
 ];
 
 /** What a chapter feels like overall: its most frequent mood and setting. */

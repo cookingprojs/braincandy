@@ -148,7 +148,8 @@ function Comment({
 /**
  * The discussion for a book, in the style of Threads: comments with replies one level deep,
  * joined by a thread line. Opens over the page as a bottom sheet on phones and a side panel
- * on desktop. Spoilers are blurred until tapped.
+ * on desktop. Comments marked as spoilers are left out until the reader turns on Show
+ * spoilers; then each is still blurred until tapped.
  */
 export function CommentSheet({ book, onClose, onPosted }: CommentSheetProps) {
   const dialog = useRef<HTMLDialogElement | null>(null);
@@ -158,6 +159,8 @@ export function CommentSheet({ book, onClose, onPosted }: CommentSheetProps) {
   const [name, setName] = useState(() => (typeof window === "undefined" ? "" : (localStorage.getItem(NAME_KEY) ?? "")));
   const [askName] = useState(() => !name);
   const [spoiler, setSpoiler] = useState(false);
+  // Spoilers are left out of the list until the reader chooses to see them.
+  const [showSpoilers, setShowSpoilers] = useState(false);
   const [replyTo, setReplyTo] = useState<CommentView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [posting, setPosting] = useState(false);
@@ -230,6 +233,9 @@ export function CommentSheet({ book, onClose, onPosted }: CommentSheetProps) {
     }
   }
 
+  const spoilerCount =
+    comments?.reduce((n, c) => n + (c.spoiler ? 1 : 0) + c.replies.filter((r) => r.spoiler).length, 0) ?? 0;
+
   return (
     <dialog
       ref={dialog}
@@ -260,18 +266,32 @@ export function CommentSheet({ book, onClose, onPosted }: CommentSheetProps) {
           ) : null}
           {!failed && comments === null ? <p className={styles.empty}>Loading comments…</p> : null}
           {comments?.length === 0 ? <p className={styles.empty}>No comments yet. Start the conversation.</p> : null}
-          {comments?.map((thread) => (
-            <div key={thread.id} className={styles.thread}>
-              <Comment comment={thread} onReply={startReply} onChange={update} />
-              {thread.replies.length > 0 ? (
-                <div className={styles.replies}>
-                  {thread.replies.map((reply) => (
-                    <Comment key={reply.id} comment={reply} onChange={update} />
-                  ))}
+          {spoilerCount > 0 ? (
+            <label className={styles.spoilerFilter}>
+              <input type="checkbox" checked={showSpoilers} onChange={(e) => setShowSpoilers(e.target.checked)} />
+              Show spoilers ({spoilerCount})
+            </label>
+          ) : null}
+          {comments
+            ?.filter((thread) => showSpoilers || !thread.spoiler)
+            .map((thread) => {
+              const replies = thread.replies.filter((r) => showSpoilers || !r.spoiler);
+              return (
+                <div key={thread.id} className={styles.thread}>
+                  <Comment comment={thread} onReply={startReply} onChange={update} />
+                  {replies.length > 0 ? (
+                    <div className={styles.replies}>
+                      {replies.map((reply) => (
+                        <Comment key={reply.id} comment={reply} onChange={update} />
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
-          ))}
+              );
+            })}
+          {comments && comments.length > 0 && !showSpoilers && comments.every((c) => c.spoiler) ? (
+            <p className={styles.empty}>Every comment here has spoilers. Turn on Show spoilers to read them.</p>
+          ) : null}
         </div>
 
         <form className={styles.composer} onSubmit={post}>

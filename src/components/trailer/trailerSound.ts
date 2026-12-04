@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { AmbientEngine } from "@/components/audio/AmbientEngine";
-import { MUSIC, type Track } from "@/lib/audio/library";
+import { KIDS_MUSIC, MUSIC, type Track } from "@/lib/audio/library";
 import {
   NATURAL_PREFIX,
   naturalReady,
@@ -36,6 +36,12 @@ const MUSIC_FOR_STYLE: Record<TrailerStyleId, string> = {
   adventure: "celtic-impulse",
   classic: "gymnopedie-no-1",
 };
+
+function hashOf(text: string): number {
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
 
 const EMPTY_STATE = { environment: null, weather: null, time: null, mood: null, action: null, cast: 0 };
 
@@ -151,7 +157,10 @@ function wakeOnFirstTap() {
 }
 
 /** The trailer being watched takes the sound; `player` identifies that player on the page. */
-export function playTrailerSound(player: string, scene: { atmosphere: AtmosphereId; style: TrailerStyleId }): void {
+export function playTrailerSound(
+  player: string,
+  scene: { atmosphere: AtmosphereId; style: TrailerStyleId; kids?: boolean; bookId?: string },
+): void {
   wakeOnFirstTap();
   if (owner !== player) stopVoice?.();
   // The trailer owns the narrator even with music and scene sound off: they are separate switches.
@@ -159,7 +168,11 @@ export function playTrailerSound(player: string, scene: { atmosphere: Atmosphere
   if (!current()) return;
   engine ??= new AmbientEngine();
   void engine.start();
-  const track: Track | null = MUSIC.find((t) => t.id === MUSIC_FOR_STYLE[scene.style]) ?? null;
+  // Kids' trailers play the kids' set, a different piece for each book, so a kids' shelf
+  // does not repeat one tune from trailer to trailer.
+  const track: Track | null = scene.kids
+    ? KIDS_MUSIC[hashOf(scene.bookId ?? player) % KIDS_MUSIC.length]!
+    : (MUSIC.find((t) => t.id === MUSIC_FOR_STYLE[scene.style]) ?? null);
   engine.setTexture(pickTexture(EMPTY_STATE, scene.atmosphere), CUT_SECONDS);
   engine.setMusic(track, CUT_SECONDS, player);
 }

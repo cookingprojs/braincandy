@@ -11,6 +11,8 @@ interface ThemeOption {
   name: string;
   look: ThemeLook;
   blurb?: string;
+  /** When it is in season ("In season Oct 31 to Feb 28", "Opens Mar 14 to Apr 2"). */
+  season?: string;
 }
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -23,10 +25,19 @@ function applyTheme(next: ThemeOption): void {
 
 /**
  * The theme menu: everyday reading and every holiday in season (Kiroween, Christmas,
- * Hanukkah…). A theme changes both the look and the books in the feed. With only two
- * themes to choose from, one tap switches; with more, the button opens the menu.
+ * Hanukkah…), each with its dates, then the holidays still to come with when they open.
+ * A theme changes both the look and the books in the feed.
  */
-export function ThemeToggle({ current, options }: { current: ThemeOption; options: ThemeOption[] }) {
+export function ThemeToggle({
+  current,
+  options,
+  upcoming = [],
+}: {
+  current: ThemeOption;
+  options: ThemeOption[];
+  /** Holidays out of season, shown with when they open; they cannot be chosen yet. */
+  upcoming?: ThemeOption[];
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -56,7 +67,7 @@ export function ThemeToggle({ current, options }: { current: ThemeOption; option
   }
 
   const other = options.find((o) => o.id !== current.id)!;
-  if (options.length === 2)
+  if (options.length === 2 && upcoming.length === 0)
     return (
       <button
         type="button"
@@ -104,9 +115,27 @@ export function ThemeToggle({ current, options }: { current: ThemeOption; option
               <span className={styles.optionText}>
                 <span className={styles.optionName}>{o.name}</span>
                 {o.blurb ? <span className={styles.optionBlurb}>{o.blurb}</span> : null}
+                {o.season ? <span className={styles.optionSeason}>{o.season}</span> : null}
               </span>
             </button>
           ))}
+          {upcoming.length ? (
+            <>
+              <p className={styles.menuTitle}>Coming up</p>
+              {upcoming.map((o) => (
+                <div key={o.id} className={`${styles.option} ${styles.later}`} aria-disabled="true">
+                  <span className={styles.optionIcon} data-look={o.look}>
+                    <HolidayIcon look={o.look} size={22} />
+                  </span>
+                  <span className={styles.optionText}>
+                    <span className={styles.optionName}>{o.name}</span>
+                    {o.blurb ? <span className={styles.optionBlurb}>{o.blurb}</span> : null}
+                    {o.season ? <span className={styles.optionSeason}>{o.season}</span> : null}
+                  </span>
+                </div>
+              ))}
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>

@@ -71,6 +71,16 @@
   animation: open var(--duration-m) var(--ease-soft);
 }
 
+/* Wide screens: the playing trailer opens larger, so it reads as the thing to watch. */
+@media (min-width: 1200px) {
+  .playing {
+    width: 440px;
+  }
+  .playing .trailer {
+    height: 248px;
+  }
+}
+
 @keyframes open {
   from {
     opacity: 0.4;

@@ -5,14 +5,31 @@ import { GhostLogo } from "@/components/brand/GhostLogo";
 import { HomeLayoutToggle } from "@/components/home/HomeLayoutToggle";
 import { AddOwnBookButton } from "@/components/library/AddOwnBookButton";
 import { currentTheme } from "@/lib/themes/current";
-import { availableThemes } from "@/lib/themes/themes";
+import { availableThemes, themeSeason, upcomingHolidays } from "@/lib/themes/themes";
 import { ThemeToggle } from "./ThemeToggle";
 import styles from "./SiteHeader.module.css";
 
 /** Floating header over the discovery screens: wordmark, search, and theme switch. */
 export async function SiteHeader({ home = false }: { home?: boolean }) {
   const theme = await currentTheme();
-  const options = availableThemes().map(({ id, name, look, blurb }) => ({ id, name, look, blurb }));
+  // Every theme in season, with its dates; the holidays still to come are listed with when they open.
+  const options = availableThemes().map((t) => {
+    const season = themeSeason(t);
+    return {
+      id: t.id,
+      name: t.name,
+      look: t.look,
+      blurb: t.blurb,
+      season: season ? `In season ${season.label}` : undefined,
+    };
+  });
+  const upcoming = upcomingHolidays().map(({ theme, label }) => ({
+    id: theme.id,
+    name: theme.name,
+    look: theme.look,
+    blurb: theme.blurb,
+    season: `Opens ${label}`,
+  }));
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.wordmark} aria-label="BrainCandy, discover">
@@ -43,7 +60,11 @@ export async function SiteHeader({ home = false }: { home?: boolean }) {
           </span>
         </Link>
         {options.length > 1 ? (
-          <ThemeToggle current={{ id: theme.id, name: theme.name, look: theme.look }} options={options} />
+          <ThemeToggle
+            current={{ id: theme.id, name: theme.name, look: theme.look }}
+            options={options}
+            upcoming={upcoming}
+          />
         ) : null}
       </nav>
     </header>

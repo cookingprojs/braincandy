@@ -164,8 +164,8 @@ export function TrailerPlayer({ book, look, active, variant, onEnded, kids: kids
       return;
     }
     // Music and scene sound follow the speaker switch; the narrator has its own.
-    playTrailerSound(player, { atmosphere, style: styleId });
-  }, [soundOn, playing, atmosphere, styleId, player]);
+    playTrailerSound(player, { atmosphere, style: styleId, kids, bookId: book.id });
+  }, [soundOn, playing, atmosphere, styleId, player, kids, book.id]);
   useEffect(() => () => stopTrailerSound(player), [player]);
 
   // The voice-over reads each line as it appears, then the title and author, then readers.

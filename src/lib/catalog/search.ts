@@ -54,9 +54,32 @@ export async function searchBooks(text: string): Promise<SearchResult> {
   const query = text.trim().slice(0, 100);
   if (query.length < MIN_QUERY) return { books: [], pending: [] };
   await ensureStarterShelf();
+  const books = dedupeWorks(await getBooksByIds(await readyMatches(query)));
+  return { books, pending: [] };
+}
 
-  // Live library searches draw on a daily budget. When it is used up, search still returns
-  // every matching book that has already passed its checks.
+// Queries this server has already looked up in the libraries recently.
+const looked = new Map<string, number>();
+const LOOK_AGAIN_MS = 30 * 60_000;
+
+/** Whether a query still needs a library lookup (one per query per half hour per server). */
+export function needsLookup(text: string): boolean {
+  const query = text.trim().slice(0, 100).toLowerCase();
+  if (query.length < MIN_QUERY) return false;
+  const at = looked.get(query);
+  return !at || Date.now() - at > LOOK_AGAIN_MS;
+}
+
+/**
+ * Looks the query up in the libraries, adds what they have as candidates, and checks a few,
+ * after the answer has gone back: search answers at once with the books already checked,
+ * and the page asks again for the ones this finds. Live searches draw on a daily budget.
+ */
+export async function lookUpInLibraries(text: string): Promise<void> {
+  const query = text.trim().slice(0, 100);
+  if (query.length < MIN_QUERY) return;
+  looked.set(query.toLowerCase(), Date.now());
+  if (looked.size > 2000) looked.delete(looked.keys().next().value!);
   const found = await Promise.all(
     SOURCES.map(async (s) =>
       (await spendBudget("librarySearches")) ? s.search(query, PER_SOURCE).catch(() => []) : [],
@@ -65,9 +88,7 @@ export async function searchBooks(text: string): Promise<SearchResult> {
   const fromSources = found.flat();
   await addCandidates(fromSources, SEARCH_THEME);
   const pending = (await candidateIds(fromSources.map((b) => b.id))).slice(0, CHECK_PER_SEARCH);
-
-  const books = dedupeWorks(await getBooksByIds(await readyMatches(query)));
-  return { books, pending };
+  await checkPending(pending);
 }
 
 /** Checks pending search matches one source at a time, as the feed does. */

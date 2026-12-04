@@ -30,6 +30,12 @@ const SHOTS = [
     phone: true,
   },
   {
+    src: "/landing/library.jpg",
+    alt: "The Library: Continue reading, your own books with Add your own book, and saved books",
+    caption: "Bring your own books",
+    phone: true,
+  },
+  {
     src: "/landing/home.jpg",
     alt: "The desktop home: a featured trailer and rows of book covers",
     caption: "A home made for browsing",

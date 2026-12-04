@@ -347,3 +347,21 @@
   color: #ffc94d;
   vertical-align: -2px;
 }
+
+/* Spoilers are left out of the list by default; this turns them on. */
+.spoilerFilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin: 0 0 var(--space-3, 12px);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.spoilerFilter input {
+  accent-color: var(--accent);
+}

@@ -17,8 +17,16 @@ interface Step {
 const STEPS: Step[] = [
   { id: "tap", gesture: "tap", text: "Tap anywhere to pause, and tap again to play." },
   { id: "swipe", gesture: "swipe", text: "Swipe sideways for the next or the previous passage." },
-  { id: "left", gesture: "drag", text: "Slide up or down on the left for brightness or speed." },
-  { id: "right", gesture: "drag", text: "Slide up or down on the right for music, sounds, or narration." },
+  {
+    id: "left",
+    gesture: "drag",
+    text: "Slide up or down on the left for brightness or speed, or pause and use the slider there.",
+  },
+  {
+    id: "right",
+    gesture: "drag",
+    text: "Slide up or down on the right for music, sounds, or narration, or pause and use its slider.",
+  },
   { id: "doubletap", gesture: "doubletap", text: "Double tap for full screen." },
 ];
 
