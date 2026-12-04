@@ -15,7 +15,11 @@ const romance =
 
 describe("bookCharacter", () => {
   it("knows a book that talks to the reader from one that tells a story", () => {
-    expect(bookCharacter(chapter(Array(12).fill(selfHelp)))).toEqual({ expository: true, dark: false });
+    expect(bookCharacter(chapter(Array(12).fill(selfHelp)))).toEqual({
+      expository: true,
+      dark: false,
+      kind: "selfhelp",
+    });
     expect(bookCharacter(chapter(Array(12).fill(romance))).expository).toBe(false);
   });
 
@@ -24,7 +28,14 @@ describe("bookCharacter", () => {
     expect(bookCharacter(chapter(Array(12).fill(romance))).dark).toBe(false);
   });
 
+  it("knows a business book", () => {
+    const business =
+      "A business grows when its customers trust it. The merchant who keeps his prices fair and his credit good will see profit return; capital invested in a sound enterprise earns income, and the firm that manages its costs well can pay fair wages to every employee. ";
+    expect(bookCharacter(chapter(Array(12).fill(business))).kind).toBe("business");
+    expect(bookCharacter(chapter(Array(12).fill(romance))).kind).toBe("story");
+  });
+
   it("says nothing about a very short text", () => {
-    expect(bookCharacter(chapter(["A short note."]))).toEqual({ expository: false, dark: false });
+    expect(bookCharacter(chapter(["A short note."]))).toEqual({ expository: false, dark: false, kind: "story" });
   });
 });

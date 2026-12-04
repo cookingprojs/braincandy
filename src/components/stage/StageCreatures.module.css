@@ -1,0 +1,175 @@
+/* The stage's creatures sit at the edges of the frame, behind the words. */
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.creature {
+  position: absolute;
+  display: block;
+  /* A rim of moonlight, so dark silhouettes read against a night sky. */
+  filter: drop-shadow(0 0 1.2px rgba(236, 228, 255, 0.95)) drop-shadow(0 0 10px rgba(180, 150, 255, 0.5));
+}
+.creature svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.left {
+  left: calc(4% + var(--n) * 6%);
+}
+.right {
+  right: calc(4% + var(--n) * 6%);
+}
+
+/* Bats cross the top of the sky. */
+.bat {
+  top: calc(8% + var(--n) * 7%);
+  width: clamp(42px, 11vw, 66px);
+}
+.playing .bat {
+  animation: flit 9s ease-in-out infinite;
+  animation-delay: calc(var(--n) * -3s);
+}
+.wings {
+  transform-origin: 30px 14px;
+}
+.playing .wings {
+  animation: flap 0.32s ease-in-out infinite alternate;
+}
+
+/* Ghosts rise and sink in the lower corners. */
+.ghost {
+  bottom: 14%;
+  width: clamp(46px, 12vw, 76px);
+  opacity: 0.85;
+}
+.playing .ghost {
+  animation: haunt 6s ease-in-out infinite;
+  animation-delay: calc(var(--n) * -2.4s);
+}
+
+/* A spider dangles from a top corner. */
+.spider {
+  top: 0;
+  width: clamp(24px, 6vw, 36px);
+}
+.playing .spider {
+  animation: dangle 7s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+
+/* Ground creatures sit at the side. */
+.owl,
+.crow,
+.cat,
+.wolf {
+  bottom: 6%;
+}
+.owl {
+  width: clamp(52px, 13vw, 78px);
+}
+.crow {
+  width: clamp(48px, 12vw, 70px);
+}
+.cat {
+  width: clamp(50px, 13vw, 74px);
+}
+.wolf {
+  width: clamp(70px, 18vw, 104px);
+}
+.playing .wolf {
+  animation: howl 8s ease-in-out infinite;
+  transform-origin: 30% 100%;
+}
+.tail {
+  transform-origin: 44px 40px;
+}
+.playing .tail {
+  animation: swish 2.4s ease-in-out infinite alternate;
+}
+
+/* Eyes blink in the dark. */
+.eyes {
+  bottom: 22%;
+  width: clamp(32px, 8vw, 48px);
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.playing .blink {
+  animation: blink 5s infinite;
+}
+
+@keyframes flit {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(40%, 30%);
+  }
+  70% {
+    transform: translate(-30%, -20%);
+  }
+}
+@keyframes flap {
+  to {
+    transform: scaleY(0.5);
+  }
+}
+@keyframes haunt {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-40%);
+    opacity: 0.45;
+  }
+}
+@keyframes dangle {
+  0%,
+  100% {
+    transform: translateY(-20%);
+  }
+  50% {
+    transform: translateY(6%);
+  }
+}
+@keyframes howl {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0);
+  }
+  88% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes swish {
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creature,
+  .creature * {
+    animation: none !important;
+  }
+}

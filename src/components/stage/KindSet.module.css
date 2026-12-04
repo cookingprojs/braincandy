@@ -1,0 +1,150 @@
+.set {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.business {
+  background: linear-gradient(#2a2230, #3b2c2a);
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.window,
+.bar,
+.trend,
+.hand,
+.steam,
+.rays,
+.sun,
+.birds,
+.leaf,
+.flame {
+  transform-box: fill-box;
+}
+.bar {
+  transform-origin: 50% 100%;
+}
+.playing .bar {
+  animation: rise 6s ease-in-out infinite alternate;
+}
+.playing .trend {
+  stroke-dasharray: 30;
+  animation: draw 6s ease-in-out infinite alternate;
+}
+.playing .window {
+  animation: lights 11s steps(1) infinite;
+}
+.hand {
+  transform-origin: 50% 100%;
+}
+.playing .hand {
+  animation: tick 60s steps(60) infinite;
+}
+.playing .steam {
+  animation: steam 3s ease-in-out infinite;
+}
+.rays {
+  transform-origin: 50% 100%;
+}
+.playing .rays {
+  animation: turn 80s linear infinite;
+}
+.playing .sun {
+  animation: glow 7s ease-in-out infinite alternate;
+}
+.playing .birds {
+  animation: glide 14s ease-in-out infinite alternate;
+}
+.leaf {
+  transform-origin: 50% 100%;
+}
+.playing .leaf {
+  animation: sway 5s ease-in-out infinite alternate;
+}
+.playing .flame {
+  animation: flicker 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes rise {
+  from {
+    scale: 1 0.7;
+  }
+  to {
+    scale: 1 1.15;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lights {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.25;
+  }
+}
+@keyframes tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(1px);
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes glow {
+  to {
+    opacity: 0.8;
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes glide {
+  to {
+    transform: translateX(6px);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes flicker {
+  to {
+    transform: scaleY(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set * {
+    animation: none !important;
+  }
+}
