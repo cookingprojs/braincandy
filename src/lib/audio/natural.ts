@@ -445,8 +445,11 @@ if (typeof document !== "undefined") {
   window.addEventListener("pagehide", () => void context?.suspend());
 }
 
-/** Pieces asked for ahead of the one being heard, so there is no gap between them. */
-const AHEAD = 6;
+/**
+ * Pieces asked for ahead of the one being heard, so there is no gap between them: about a
+ * page, made while the voice reads, nearest first.
+ */
+const AHEAD = 12;
 
 /**
  * Speaks sentences one after another with a natural voice that is ready. `onSentence(i)`
