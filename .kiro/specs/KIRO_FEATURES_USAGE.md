@@ -80,8 +80,8 @@ The `.kiro/` directory documents how we used Kiro. This file tracks every Kiro f
 | Agent Name           | Purpose                                                                                                 | When Used                                                                                                                                                       |
 | -------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `spec-reviewer`      | Read-only review of changes against requirement IDs, the principles, and architecture rules             | 2026-11-27, on the content pipeline and scene engine before any UI was built. Reported 4 blocking and 17 should-fix findings.                                    |
-| `license-auditor`    | Checks dependencies, assets, and book sources for commercial-use licenses and a complete `ASSETS.md`    | Planned before the repository is made public                                                                                                                    |
-| `a11y-ux-reviewer`   | Checks the running app for accessibility, responsive layout, reduced motion, and text overlap           | Planned once the reader settings and living pages exist                                                                                                         |
+| `license-auditor`    | Checks dependencies, assets, and book sources for commercial-use licenses and a complete `ASSETS.md`    | Audited every dependency, asset, and book source in `ASSETS.md` before the license flip |
+| `a11y-ux-reviewer`   | Checks the running app for accessibility, responsive layout, reduced motion, and text overlap           | Declared; not run during the hackathon |
 | `introspect` (built in) | Answers questions from the official Kiro documentation                                               | 2026-11-27, to get the exact formats for agents, skills, steering inclusion modes, hooks, and MCP before creating them                                         |
 
 Skills (`.kiro/skills/`), created 2026-11-27: `asset-licensing` (procedure for adding any asset, book source, or dependency), `scene-rules` (how to extend the scene engine without per-book triggers), `public-repo-safety` (pre-commit check that nothing private or inaccurate is published).
@@ -124,13 +124,13 @@ Tool: fast-check (MIT), run by Vitest. 70 tests in total, including the property
 
 | MCP Tool          | Purpose                                                                | Configuration                                                       |
 | ----------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Playwright MCP    | Lets the `a11y-ux-reviewer` agent drive a real browser                 | Declared inside `.kiro/agents/a11y-ux-reviewer.json` (not yet run)  |
+| Playwright MCP    | Lets the `a11y-ux-reviewer` agent drive a real browser                 | Declared inside `.kiro/agents/a11y-ux-reviewer.json`; not run during the hackathon |
 
 The workspace `.kiro/settings/mcp.json` is write-protected in Kiro Web, so the server is declared in the agent's own configuration, which Kiro supports.
 
 ### How It Helped
 
-- (pending: record here once the accessibility review runs through MCP)
+- Not used during the hackathon: accessibility and layout were checked with headless-browser scripts run in Kiro's sandbox instead.
 
 ---
 
@@ -140,7 +140,7 @@ The workspace `.kiro/settings/mcp.json` is write-protected in Kiro Web, so the s
 
 | Power       | Purpose | When Used |
 | ----------- | ------- | --------- |
-| (pending)   |         |           |
+| Not used |         |           |
 
 Powers install globally, not per repository, so there is nothing to commit for them.
 
