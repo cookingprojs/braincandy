@@ -1,5 +1,6 @@
 "use client";
 
+import { studioBookOf, useNarrator } from "@/lib/audio/studio";
 import type { BookCharacter } from "@/lib/scene/character";
 import { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { TranslationContext } from "@/components/translate/TranslationContext";
@@ -237,12 +238,12 @@ export function PerformView({
   // With narration on, the voice reads each passage and the next one comes when it is spoken.
   const canSpeak = useSpeechSupported();
   const [voiceBlocked, setVoiceBlocked] = useState(false);
-  // Candy reads aloud with a device voice, unless the reader chose no narrator or their audiobook.
+  // Candy reads aloud with the book's studio narration or a device voice, unless the reader
+  // chose no narrator or their audiobook.
+  const narrator = useNarrator();
+  const studio = studioBookOf(narrator) !== null;
   const narrating =
-    settings.candyNarration &&
-    canSpeak &&
-    settings.narrationVoice !== NO_NARRATOR &&
-    settings.narrationVoice !== AUDIOBOOK_NARRATOR;
+    settings.candyNarration && (canSpeak || studio) && narrator !== NO_NARRATOR && narrator !== AUDIOBOOK_NARRATOR;
   const advanceRef = useRef(forward);
   useEffect(() => {
     advanceRef.current = forward;
@@ -255,16 +256,19 @@ export function PerformView({
   // A natural voice prepares the next passage's opening while it reads this one.
   const upcoming = passages[index + 1] ?? null;
   const upcomingChapter = upcoming ? (chapters.find((c) => c.index === upcoming.chapter) ?? null) : null;
+  // Studio clips are only fetched, so the whole next passage is; a voice made on the phone
+  // prepares only its first sentence, to spare the phone.
   const nextOpening = useMemo(
-    () => (upcoming && upcomingChapter ? passageSentences(upcoming, upcomingChapter).slice(0, 1) : []),
-    [upcoming, upcomingChapter],
+    () =>
+      upcoming && upcomingChapter ? passageSentences(upcoming, upcomingChapter).slice(0, studio ? undefined : 1) : [],
+    [upcoming, upcomingChapter, studio],
   );
   useEffect(() => {
     if (!narrating || phase !== "passages" || !playing || showingTutorial || sentences.length === 0 || atEnd) return;
     // The whole passage is queued with the voice at once, so there is no gap between sentences.
     return speakSequence(
       sentences,
-      { rate: settings.narrationRate, volume: settings.narrationVolume, voiceName: settings.narrationVoice },
+      { rate: settings.narrationRate, volume: settings.narrationVolume, voiceName: narrator },
       () => {},
       () => advanceRef.current(),
       // The device wants a tap before it speaks: pause and say so.
@@ -282,7 +286,7 @@ export function PerformView({
     atEnd,
     settings.narrationRate,
     settings.narrationVolume,
-    settings.narrationVoice,
+    narrator,
   ]);
   // The show pauses when the page is hidden, so the voice never reads on in the background.
   useEffect(() => {
@@ -297,9 +301,8 @@ export function PerformView({
   }, [playing]);
   // After this passage's sentences are asked for, the next passage's opening is prepared.
   useEffect(() => {
-    if (narrating && phase === "passages" && playing)
-      prepareAhead(settings.narrationVoice, nextOpening, settings.narrationRate);
-  }, [narrating, phase, playing, nextOpening, settings.narrationVoice, settings.narrationRate]);
+    if (narrating && phase === "passages" && playing) prepareAhead(narrator, nextOpening, settings.narrationRate);
+  }, [narrating, phase, playing, nextOpening, narrator, settings.narrationRate]);
 
   const holdMs = passage
     ? readingTimeMs(passage.words, settings.pace, MIN_PASSAGE_MS) + settings.passagePause * 1000

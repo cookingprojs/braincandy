@@ -60,6 +60,8 @@ export interface ReaderSettings {
   /** How fast the voice reads, 1 being the voice's natural speed. Separate from the reading pace. */
   narrationRate: number;
   candyNarration: boolean;
+  /** Books with studio narration read with it, unless the reader chose another narrator there. */
+  studioNarrator: boolean;
   /** Translation target language code ("" means the reader's own language). */
   translateTo: string;
 }
@@ -106,6 +108,7 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   narrationVolume: 1,
   narrationRate: 1,
   candyNarration: false,
+  studioNarrator: true,
   translateTo: "",
 };
 
@@ -173,6 +176,7 @@ export function sanitizeSettings(value: unknown): ReaderSettings {
     narrationVolume: clampTo(v.narrationVolume, LIMITS.narrationVolume, DEFAULT_SETTINGS.narrationVolume),
     narrationRate: clampTo(v.narrationRate, LIMITS.narrationRate, DEFAULT_SETTINGS.narrationRate),
     candyNarration: flag(v.candyNarration, DEFAULT_SETTINGS.candyNarration),
+    studioNarrator: flag(v.studioNarrator, DEFAULT_SETTINGS.studioNarrator),
     translateTo: typeof v.translateTo === "string" && /^[a-z]{2}$/.test(v.translateTo) ? v.translateTo : "",
   };
 }

@@ -148,11 +148,11 @@ export async function coverQueue(): Promise<CatalogBook[]> {
 export const TRAILER_SPEAKER = "orion";
 
 /**
- * Voices a trailer's voice-over may be kept in, in order of preference: Workers AI's narrator,
- * then "norman", the app's own natural voice (Piper, "Man, American"), recorded ahead of time
- * for the top of the feeds so those trailers play at once on any device.
+ * Voices a trailer's voice-over may be kept in, in order of preference: the studio voice the
+ * books are narrated in ("heart", Kokoro-82M, recorded ahead of time), Workers AI's narrator,
+ * then "norman", the app's own natural voice (Piper), so a trailer and its book sound alike.
  */
-export const RECORDED_SPEAKERS: readonly string[] = [TRAILER_SPEAKER, "norman"];
+export const RECORDED_SPEAKERS: readonly string[] = ["heart", TRAILER_SPEAKER, "norman"];
 
 /** The lines a trailer's voice-over reads, in order: its beats, then the title and author. */
 export function trailerVoiceLines(book: CatalogBook, beats: { text: string }[]): string[] {

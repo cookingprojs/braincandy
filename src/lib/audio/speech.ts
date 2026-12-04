@@ -1,5 +1,6 @@
 "use client";
 
+import { speakStudio, studioBookOf, unlockStudio } from "./studio";
 import { diagnose } from "@/lib/diagnostics";
 import {
   naturalDownloaded,
@@ -91,6 +92,7 @@ let unlocked = false;
 export function unlockSpeech(): void {
   // A natural voice plays through the page's audio, which also needs the tap.
   unlockNatural();
+  unlockStudio();
   if (!speechSupported() || unlocked) return;
   try {
     const silent = new SpeechSynthesisUtterance(" ");
@@ -149,6 +151,8 @@ export function speakSentence(
   onDone: () => void,
   onBlocked?: () => void,
 ): () => void {
+  const studio = studioBookOf(options.voiceName);
+  if (studio) return speakStudio(studio, [text], options, () => {}, onDone, onBlocked);
   const { natural, loading, fallback } = readyNatural(options.voiceName);
   if (natural && loading)
     return afterLoading(
@@ -223,6 +227,8 @@ export function speakSequence(
   onDone: () => void,
   onBlocked?: () => void,
 ): () => void {
+  const studio = studioBookOf(options.voiceName);
+  if (studio) return speakStudio(studio, texts, options, onSentence, onDone, onBlocked);
   const { natural, loading, fallback } = readyNatural(options.voiceName);
   if (natural && loading && texts.length > 0)
     return afterLoading(

@@ -1,5 +1,6 @@
 "use client";
 
+import { useNarrator } from "@/lib/audio/studio";
 import { diagnose } from "@/lib/diagnostics";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Chapter } from "@/lib/content/types";
@@ -23,7 +24,9 @@ import { useTicker } from "./useTicker";
 const NARRATION_RUN = 30;
 
 export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHandle | null>, finished: boolean) {
-  const { pace, narrationVoice, narrationVolume, narrationRate } = useReaderSettings();
+  const { pace, narrationVolume, narrationRate } = useReaderSettings();
+  // The book's studio narration where it has one, otherwise the reader's chosen voice.
+  const narrationVoice = useNarrator();
   const [narrating, setNarrating] = useState(false);
   const [active, setActive] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -170,6 +173,20 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
     });
   }, [chapters, narrating, playing]);
 
+  /**
+   * The reader chose a chapter or a search result: reading carries on from there, playing if
+   * it was playing, so the voice moves with them instead of stopping.
+   */
+  const jumpTo = useCallback((place: { chapter: number; block: number }) => {
+    const at = firstSentenceFrom(chaptersRef.current, place);
+    if (!at) return false;
+    waitingForMore.current = false;
+    positionRef.current = at;
+    setPosition(at);
+    setRun((r) => r + 1);
+    return true;
+  }, []);
+
   // Keep the highlighted sentence in view.
   useEffect(() => {
     if (active && position) view.current?.reveal(position);
@@ -188,6 +205,7 @@ export function useFollowAlong(chapters: Chapter[], view: RefObject<ReaderViewHa
     play,
     pause,
     interrupt,
+    jumpTo,
     setPace,
     setNarrating,
   };

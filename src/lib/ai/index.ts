@@ -2,6 +2,7 @@ import { db } from "@/lib/db/client";
 import { TRAILER_VERSION } from "@/lib/trailers/build";
 import { getTrailer } from "@/lib/trailers/store";
 import { RECORDED_SPEAKERS } from "./media";
+import { narratedBooks } from "./narration";
 
 /**
  * Which books have an AI cover painting, and which trailers have every line of their
@@ -14,6 +15,8 @@ let cached: { at: number; value: Promise<Loaded> } | null = null;
 export interface MediaIndex {
   covers: string[];
   voiced: string[];
+  /** Books with studio narration, and the chapters it covers. */
+  narrated: Record<string, number[]>;
 }
 
 interface Loaded {
@@ -50,12 +53,16 @@ async function load(): Promise<Loaded> {
     const speaker = RECORDED_SPEAKERS.find((s) => (bySpeaker.get(s)?.size ?? 0) >= needed);
     if (speaker) speakers.set(bookId, speaker);
   }
-  return { index: { covers, voiced: [...speakers.keys()] }, speakers };
+  const narrated = await narratedBooks().catch(() => ({}));
+  return { index: { covers, voiced: [...speakers.keys()], narrated }, speakers };
 }
 
 function loaded(): Promise<Loaded> {
   if (!cached || Date.now() - cached.at > KEEP_MS) {
-    const value = load().catch(() => ({ index: { covers: [], voiced: [] }, speakers: new Map<string, string>() }));
+    const value = load().catch(() => ({
+      index: { covers: [], voiced: [], narrated: {} },
+      speakers: new Map<string, string>(),
+    }));
     cached = { at: Date.now(), value };
   }
   return cached.value;

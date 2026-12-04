@@ -50,6 +50,8 @@ export const RATE_LIMITS = {
   diagnostics: 60,
   covers: 240,
   voice: 120,
+  // Studio narration clips: about 15 sentences a minute while listening, plus a few ahead.
+  narration: 240,
 } as const;
 
 export type RateLimitKey = keyof typeof RATE_LIMITS;
